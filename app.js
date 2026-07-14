@@ -635,18 +635,20 @@ function renderAll(){
  applyLanguage();
 }
 function renderDashboard(){
- const revenue=projects.reduce((s,p)=>s+projectTotal(p),0), cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
+ const revenue=projects.reduce((s,p)=>s+projectTotal(p),0);
+ const netProfit=projects.reduce((s,p)=>s+profit(p),0);
+ const cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
  const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
  const pct=Math.round(completedRoad/roadmap.length*100);
  document.getElementById('kpis').innerHTML=[
-  [tr('kpi.revenue'),money(revenue)],[tr('kpi.profit'),money(revenue-cost)],[tr('kpi.active'),active],[tr('kpi.progress'),pct+'%']
+  [tr('kpi.revenue'),money(revenue)],[tr('kpi.profit'),money(netProfit)],[tr('kpi.active'),active],[tr('kpi.progress'),pct+'%']
  ].map(x=>`<div class="kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
  const statuses=['Planning','In Progress','Review','Completed'];
  document.getElementById('pipeline').innerHTML=statuses.map(s=>{const n=projects.filter(p=>p.status===s).length;const pc=projects.length?Math.round(n/projects.length*100):0;return `<div class="progressrow"><div class="meta"><span>${tr('status.'+s)}</span><b>${n}</b></div><div class="track"><i style="width:${pc}%"></i></div></div>`}).join('');
  document.getElementById('roadmapPercent').textContent=pct+'%';document.getElementById('roadmapBar').style.width=pct+'%';
  document.getElementById('weeks').innerHTML=[1,2,3,4,5,6,7,8].map(w=>{let rows=roadmap.filter(r=>r.week===w),x=Math.round(rows.filter(r=>r.status==='Completed').length/rows.length*100);return `<div class="weekline"><span>${tr('common.week')} ${w}</span><div><i style="width:${x}%"></i></div><b>${x}%</b></div>`}).join('');
  document.getElementById('upcoming').innerHTML=roadmap.filter(r=>r.status!=='Completed').slice(0,6).map(r=>{const x=roadmapText(r);return `<div class="progressrow"><div class="meta"><span><b>${tr('common.day')} ${r.day}</b> · ${x.title}</span><span>${tr('status.'+r.status)}</span></div></div>`}).join('')||tr('message.allCompleted');
- document.getElementById('financial').innerHTML=`<div class="result"><b>${money(revenue)}</b> ${tr('common.revenue')}<br><b>${money(cost)}</b> ${tr('common.cost')}<br><b>${money(revenue-cost)}</b> ${tr('common.profit')}</div>`;
+ document.getElementById('financial').innerHTML=`<div class="result"><b>${money(revenue)}</b> ${tr('common.revenue')}<br><b>${money(cost)}</b> ${tr('common.cost')}<br><b>${money(netProfit)}</b> ${tr('common.profit')}</div>`;
 }
 function renderRoadmap(){
  const wf=document.getElementById('weekFilter').value,sf=document.getElementById('statusFilter').value;
@@ -848,6 +850,7 @@ function renderFinance(){
 
 function renderReports(){
  const revenue=projects.reduce((s,p)=>s+projectTotal(p),0);
+ const netProfit=projects.reduce((s,p)=>s+profit(p),0);
  const totalCost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
  const completed=projects.filter(p=>p.status==='Completed').length;
  const margins=projects.filter(p=>projectSubtotal(p)>0).map(p=>profit(p)/projectSubtotal(p)*100);
@@ -858,7 +861,7 @@ function renderReports(){
  const kpis=document.getElementById('reportKpis');
  if(kpis) kpis.innerHTML=[
   [tr('kpi.revenue'),money(revenue)],
-  [tr('kpi.profit'),money(revenue-totalCost)],
+  [tr('kpi.profit'),money(netProfit)],
   [tr('reports.completedProjects'),completed],
   [tr('reports.avgMargin'),avgMargin+'%']
  ].map(x=>`<div class="kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
@@ -867,7 +870,7 @@ function renderReports(){
  if(monthly) monthly.innerHTML=`
   <div class="report-stat"><span>${tr('common.revenue')}</span><b>${money(revenue)}</b></div>
   <div class="report-stat"><span>${tr('common.cost')}</span><b>${money(totalCost)}</b></div>
-  <div class="report-stat"><span>${tr('common.profit')}</span><b>${money(revenue-totalCost)}</b></div>`;
+  <div class="report-stat"><span>${tr('common.profit')}</span><b>${money(netProfit)}</b></div>`;
 
  const pp=document.getElementById('projectPerformance');
  if(pp) pp.innerHTML=projects.map(p=>{
