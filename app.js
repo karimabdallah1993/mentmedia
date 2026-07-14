@@ -141,6 +141,7 @@ function applyPermissions(){
  document.getElementById('accountRole').textContent=currentUser?.role||'';
 }
 function showLogin(){
+ setMobileMenu(false);
  document.getElementById('loginScreen').classList.add('show');
  document.querySelector('aside').style.display='none';
  document.querySelector('main').style.display='none';
@@ -175,7 +176,7 @@ async function login(email,password){
  }
  hideLogin();
  applyPermissions();
- const requested=location.hash.replace('#','');
+ const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
  navigateTo(canAccess(requested)?requested:permission().pages[0]);
  return true;
 }
@@ -334,11 +335,42 @@ function formatDate(value){
  return new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);
 }
 
+function setMobileMenu(open){
+ const sidebar=document.getElementById('appSidebar')||document.querySelector('aside');
+ const button=document.getElementById('mobileMenuBtn');
+ const overlay=document.getElementById('mobileMenuOverlay');
+ if(!sidebar||!button||!overlay)return;
+ sidebar.classList.toggle('mobile-open',open);
+ overlay.classList.toggle('show',open);
+ document.body.classList.toggle('menu-open',open);
+ button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'×':'☰';
+ overlay.setAttribute('aria-hidden',String(!open));
+}
+
+function initMobileNavigation(){
+ const button=document.getElementById('mobileMenuBtn');
+ const overlay=document.getElementById('mobileMenuOverlay');
+ if(!button||!overlay)return;
+ button.addEventListener('click',()=>{
+   const sidebar=document.getElementById('appSidebar')||document.querySelector('aside');
+   setMobileMenu(!sidebar?.classList.contains('mobile-open'));
+ });
+ overlay.addEventListener('click',()=>setMobileMenu(false));
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape')setMobileMenu(false);
+ });
+ window.addEventListener('resize',()=>{
+   if(window.innerWidth>620)setMobileMenu(false);
+ });
+}
+
 document.getElementById('navRoot')?.addEventListener('click',(event)=>{
  const button=event.target.closest('.nav');
  if(!button)return;
  event.preventDefault();
  navigateTo(button.dataset.page);
+ if(window.innerWidth<=620)setMobileMenu(false);
 });
 document.getElementById('weekFilter').onchange=renderRoadmap;
 document.getElementById('statusFilter').onchange=renderRoadmap;
@@ -391,7 +423,9 @@ function navigateTo(id){
  document.getElementById('title').textContent=activeButton?activeButton.textContent:id;
  document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
  history.replaceState(null,'',`#${id}`);
- window.scrollTo({top:0,behavior:'instant'});
+ localStorage.setItem('ment_last_page',id);
+ if(window.innerWidth<=620)setMobileMenu(false);
+ window.scrollTo({top:0,behavior:'auto'});
  renderAll();
 }
 function renderAll(){renderDashboard();renderRoadmap();renderProjects();renderTasks();renderVendors();renderEquipment();renderFinance();renderReports();renderUsers();applyPermissions();applyLanguage()}
@@ -734,6 +768,7 @@ function exportData(){const data={roadmap,projects,tasks,vendors,equipment};cons
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['roadmap','projects','tasks','vendors','equipment'].forEach(k=>{if(d[k]){localStorage.setItem('ment_'+k,JSON.stringify(d[k]))}});location.reload()}catch{alert('Invalid JSON file')}};r.readAsText(f)}
 function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل البيانات؟':'Reset all data to demo defaults?')){Object.keys(localStorage).filter(k=>k.startsWith('ment_')).forEach(k=>localStorage.removeItem(k));location.reload()}}
 document.addEventListener('DOMContentLoaded',async()=>{
+ initMobileNavigation();
  applyLanguage();
  if(cloudEnabled){
    try{
@@ -762,6 +797,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
  if(!currentUser){showLogin();return}
  hideLogin();
  applyPermissions();
- const requested=location.hash.replace('#','');
+ const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
  navigateTo(canAccess(requested)?requested:permission().pages[0]);
 });
