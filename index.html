@@ -26,7 +26,7 @@
   </div>
 </div>
 
-<aside>
+<aside id="appSidebar">
   <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b><small>Media </small></div></div>
   <nav id="navRoot">
     <button class="nav active" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
@@ -173,4 +173,17 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="cloud.js"></script>
 <script src="app.js?v=1783993148"></script>
 </body>
-</html>
+</html><button
+  id="mobileMenuBtn"
+  class="mobile-menu-btn"
+  type="button"
+  aria-label="Open navigation menu"
+  aria-controls="appSidebar"
+  aria-expanded="false"
+>☰</button>
+
+<div
+  id="mobileMenuOverlay"
+  class="mobile-menu-overlay"
+  aria-hidden="true"
+></div>
