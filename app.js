@@ -204,9 +204,9 @@ async function login(email,password){
    tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
    localStorage.setItem('ment_tasks',JSON.stringify(tasks));
    vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
-   equipment=mergeMediaAssetsIntoEquipment(
-     Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
-   );
+   equipment=Array.isArray(cloudState?.equipment)
+     ? cloudState.equipment
+     : db.get('equipment',SEED_EQUIPMENT);
    localStorage.setItem('ment_equipment',JSON.stringify(equipment));
    cloudReady=true;
  }else{
@@ -481,8 +481,7 @@ function normalizeTasksCollection(collection){
 }
 
 let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
-tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=mergeMediaAssetsIntoEquipment(db.get('equipment',SEED_EQUIPMENT));
-db.set('equipment',equipment);
+tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=db.get('equipment',SEED_EQUIPMENT);
 projects=projects.map(p=>({projectDate:'',brief:'',...p}));
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
@@ -932,7 +931,36 @@ function saveForm(e){
    navigateTo('tasks');
  }
 }
-function del(type,i){if(!permission().edit)return;if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;if(type==='projects'){projects.splice(i,1);db.set('projects',projects)}if(type==='vendors'){vendors.splice(i,1);db.set('vendors',vendors)}if(type==='equipment'){equipment.splice(i,1);db.set('equipment',equipment)}renderAll()}
+async function del(type,i){
+ if(!permission().edit)return;
+ if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;
+
+ if(type==='projects'){
+   projects.splice(i,1);
+   localStorage.setItem('ment_projects',JSON.stringify(projects));
+ }else if(type==='vendors'){
+   vendors.splice(i,1);
+   localStorage.setItem('ment_vendors',JSON.stringify(vendors));
+ }else if(type==='equipment'){
+   equipment.splice(i,1);
+   localStorage.setItem('ment_equipment',JSON.stringify(equipment));
+ }
+
+ renderCurrentPage(type);
+
+ if(cloudEnabled && currentUser && cloudReady && cloudLoadSucceeded){
+   try{
+     await window.MentCloud.saveState({roadmap,projects,tasks,vendors,equipment});
+     const el=document.getElementById('cloudStatus');
+     if(el)el.textContent='Saved to cloud';
+   }catch(error){
+     console.error('Delete cloud save failed:',error);
+     showTaskMessage(currentLang==='ar'?'تم الحذف محليًا لكن فشل الحفظ على السحابة':'Deleted locally, but cloud save failed',true);
+   }
+ }else{
+   scheduleCloudSave();
+ }
+}
 
 function getBrowserState(){
  return {
@@ -1032,9 +1060,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
        tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
        localStorage.setItem('ment_tasks',JSON.stringify(tasks));
        vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
-       equipment=mergeMediaAssetsIntoEquipment(
-         Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
-       );
+       equipment=Array.isArray(cloudState?.equipment)
+         ? cloudState.equipment
+         : db.get('equipment',SEED_EQUIPMENT);
        localStorage.setItem('ment_equipment',JSON.stringify(equipment));
        cloudReady=true;
      }
