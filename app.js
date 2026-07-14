@@ -77,7 +77,8 @@ function applyLanguage(){
  document.documentElement.lang=currentLang;
  document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
- document.querySelector('.brand small').textContent=tr('brand.subtitle');
+ const brandSubtitle=document.querySelector('.brand small');
+ if(brandSubtitle) brandSubtitle.textContent=tr('brand.subtitle');
  document.getElementById('languageToggle').textContent=tr('language');
  document.getElementById('quickAdd').textContent=tr('actions.quickAdd');
  const active=document.querySelector('.nav.active');
@@ -543,30 +544,71 @@ document.getElementById('languageToggle').onclick=()=>{
  navigateTo(active?active.dataset.page:'roadmap');
 };
 
+function safeRender(name, fn){
+ try{
+   if(typeof fn==='function') fn();
+ }catch(error){
+   console.error(`Render failed: ${name}`, error);
+ }
+}
+
+function renderCurrentPage(id){
+ const renderers={
+   dashboard:()=>renderDashboard(),
+   roadmap:()=>renderRoadmap(),
+   projects:()=>renderProjects(),
+   tasks:()=>renderTasks(),
+   vendors:()=>renderVendors(),
+   equipment:()=>renderEquipment(),
+   finance:()=>renderFinance(),
+   reports:()=>renderReports(),
+   users:()=>renderUsers(),
+   data:()=>{}
+ };
+ safeRender(id,renderers[id]);
+}
+
 function navigateTo(id){
- if(!canAccess(id)){id=permission().pages[0]||'tasks'}
+ const allowed=permission().pages;
+ if(!allowed.includes(id)) id=allowed[0]||'tasks';
  const target=document.getElementById(id);
  if(!target){
    console.error('Page not found:',id);
    return;
  }
+
  document.querySelectorAll('.nav').forEach(button=>{
    button.classList.toggle('active',button.dataset.page===id);
  });
  document.querySelectorAll('main > .page').forEach(page=>{
-   page.classList.toggle('active',page.id===id);
-   page.hidden=page.id!==id;
+   const isActive=page.id===id;
+   page.classList.toggle('active',isActive);
+   page.hidden=!isActive;
+   page.style.display=isActive?'':'none';
  });
+
  const activeButton=document.querySelector(`.nav[data-page="${id}"]`);
- document.getElementById('title').textContent=activeButton?activeButton.textContent:id;
- document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
+ const title=document.getElementById('title');
+ const subtitle=document.getElementById('subtitle');
+ if(title) title.textContent=activeButton?.textContent?.trim()||id;
+ if(subtitle) subtitle.textContent=tr('page.dashboard.subtitle');
+
  history.replaceState(null,'',`#${id}`);
  localStorage.setItem('ment_last_page',id);
  if(window.innerWidth<=620)setMobileMenu(false);
  window.scrollTo({top:0,behavior:'auto'});
- renderAll();
+
+ renderCurrentPage(id);
+ applyPermissions();
+ applyLanguage();
 }
-function renderAll(){renderDashboard();renderRoadmap();renderProjects();renderTasks();renderVendors();renderEquipment();renderFinance();renderReports();renderUsers();applyPermissions();applyLanguage()}
+
+function renderAll(){
+ ['dashboard','roadmap','projects','tasks','vendors','equipment','finance','reports','users']
+   .forEach(id=>renderCurrentPage(id));
+ applyPermissions();
+ applyLanguage();
+}
 function renderDashboard(){
  const revenue=projects.reduce((s,p)=>s+Number(p.revenue||0),0), cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
  const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
