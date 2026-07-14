@@ -752,7 +752,11 @@ function renderEquipment(){
    return;
  }
 
- rows.innerHTML=items.map((e,i)=>`<tr>
+ const totalAssetValue=items.reduce((sum,item)=>sum+Number(item.assetValue||0),0);
+ const totalAdditions=items.reduce((sum,item)=>sum+Number(item.additions||0),0);
+ const grandTotal=totalAssetValue+totalAdditions;
+
+ const equipmentRows=items.map((e,i)=>`<tr>
    <td>${escapeHtml(e.asset||'')}</td>
    <td><b>${escapeHtml(e.name||'')}</b></td>
    <td>${escapeHtml(e.category||'')}</td>
@@ -765,6 +769,16 @@ function renderEquipment(){
    <td>${escapeHtml(e.assigned||'')}</td>
    <td><div class="row-actions"><button class="iconbtn" onclick="editRecord('equipment',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('equipment',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td>
  </tr>`).join('');
+
+ const totalsRow=`<tr class="equipment-total-row">
+   <td colspan="5"><b>${currentLang==='ar'?'الإجمالي':'Total'} (${items.length} ${currentLang==='ar'?'معدة':'items'})</b></td>
+   <td><b>${money(totalAssetValue)}</b></td>
+   <td><b>${money(totalAdditions)}</b></td>
+   <td colspan="3"><b>${currentLang==='ar'?'الإجمالي الكلي':'Grand Total'}: ${money(grandTotal)}</b></td>
+   <td></td>
+ </tr>`;
+
+ rows.innerHTML=equipmentRows+totalsRow;
 }
 function renderFinance(){
  document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
@@ -990,6 +1004,21 @@ function restoreSavedSnapshot(){
 function exportData(){const data={roadmap,projects,tasks,vendors,equipment};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='ment-backup.json';a.click()}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['roadmap','projects','tasks','vendors','equipment'].forEach(k=>{if(d[k]){localStorage.setItem('ment_'+k,JSON.stringify(d[k]))}});location.reload()}catch{alert('Invalid JSON file')}};r.readAsText(f)}
 function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل البيانات؟':'Reset all data to demo defaults?')){Object.keys(localStorage).filter(k=>k.startsWith('ment_')).forEach(k=>localStorage.removeItem(k));location.reload()}}
+
+
+// Equipment totals styling (kept here so only app.js needs replacement)
+(function addEquipmentTotalsStyle(){
+ if(document.getElementById('equipmentTotalsStyle'))return;
+ const style=document.createElement('style');
+ style.id='equipmentTotalsStyle';
+ style.textContent=`
+   .equipment-total-row td{background:#eef1f7;font-weight:700;border-top:2px solid #cfd5e3;}
+   .equipment-total-row td:nth-child(6),
+   .equipment-total-row td:nth-child(7){white-space:nowrap;}
+ `;
+ document.head.appendChild(style);
+})();
+
 document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();
  applyLanguage();
