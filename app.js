@@ -752,17 +752,13 @@ function renderEquipment(){
    return;
  }
 
- const totalAssetValue=items.reduce((sum,item)=>sum+Number(item.assetValue||0),0);
  const totalAdditions=items.reduce((sum,item)=>sum+Number(item.additions||0),0);
- const grandTotal=totalAssetValue+totalAdditions;
 
  const equipmentRows=items.map((e,i)=>`<tr>
    <td>${escapeHtml(e.asset||'')}</td>
    <td><b>${escapeHtml(e.name||'')}</b></td>
-   <td>${escapeHtml(e.category||'')}</td>
    <td>${escapeHtml(e.location||'')}</td>
    <td>${e.acquisitionDate?formatDate(e.acquisitionDate):'-'}</td>
-   <td>${money(e.assetValue??0)}</td>
    <td>${money(e.additions??0)}</td>
    <td>${escapeHtml(e.condition||'')}</td>
    <td>${escapeHtml(e.status||'')}</td>
@@ -771,11 +767,9 @@ function renderEquipment(){
  </tr>`).join('');
 
  const totalsRow=`<tr class="equipment-total-row">
-   <td colspan="5"><b>${currentLang==='ar'?'الإجمالي':'Total'} (${items.length} ${currentLang==='ar'?'معدة':'items'})</b></td>
-   <td><b>${money(totalAssetValue)}</b></td>
+   <td colspan="4"><b>${currentLang==='ar'?'الإجمالي':'Total'} (${items.length} ${currentLang==='ar'?'معدة':'items'})</b></td>
    <td><b>${money(totalAdditions)}</b></td>
-   <td colspan="3"><b>${currentLang==='ar'?'الإجمالي الكلي':'Grand Total'}: ${money(grandTotal)}</b></td>
-   <td></td>
+   <td colspan="4"></td>
  </tr>`;
 
  rows.innerHTML=equipmentRows+totalsRow;
@@ -848,7 +842,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['status',tr('form.status'),'task-status',true]
  ]],
  vendor:[tr('form.newVendor'),[[ 'name',tr('form.vendorName')],['category',tr('form.category')],['phone',tr('form.phone')],['rate',tr('form.dayRate'),'number'],['rating',tr('form.rating'),'number']]],
- equipment:[tr('form.newEquipment'),[['asset',tr('form.assetId')],['name',tr('form.equipmentName')],['category',tr('form.category')],['location',tr('form.location')],['acquisitionDate',tr('form.acquisitionDate'),'date'],['assetValue',tr('form.assetValue'),'number'],['additions',tr('form.additions'),'number'],['condition',tr('form.condition')],['status',tr('form.status')],['assigned',tr('form.assignedTo')]]]
+ equipment:[tr('form.newEquipment'),[['asset',tr('form.assetId')],['name',tr('form.equipmentName')],['location',tr('form.location')],['acquisitionDate',tr('form.acquisitionDate'),'date'],['additions',tr('form.additions'),'number'],['condition',tr('form.condition')],['status',tr('form.status')],['assigned',tr('form.assignedTo')]]]
  };
  const isEdit=editIndex!==null;
  title.textContent=(isEdit?(currentLang==='ar'?'تعديل ':'Edit '):'')+defs[type][0];
@@ -1013,8 +1007,7 @@ function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل ال�
  style.id='equipmentTotalsStyle';
  style.textContent=`
    .equipment-total-row td{background:#eef1f7;font-weight:700;border-top:2px solid #cfd5e3;}
-   .equipment-total-row td:nth-child(6),
-   .equipment-total-row td:nth-child(7){white-space:nowrap;}
+   .equipment-total-row td:nth-child(5){white-space:nowrap;}
  `;
  document.head.appendChild(style);
 })();
