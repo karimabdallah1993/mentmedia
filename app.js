@@ -198,14 +198,16 @@ async function login(email,password){
      role:result.profile.role,
      permissions:Array.isArray(result.profile.permissions)?result.profile.permissions:[]
    };
-   await loadCloudStateIntoLocal();
-   roadmap=db.get('roadmap',SEED_ROADMAP);
-   projects=db.get('projects',SEED_PROJECTS).map(p=>({projectDate:'',brief:'',...p}));
-   tasks=normalizeTasksCollection(db.get('tasks',[]));
+   const cloudState=await loadCloudStateIntoLocal();
+   roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
+   projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',...p}));
+   tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
    localStorage.setItem('ment_tasks',JSON.stringify(tasks));
-   vendors=db.get('vendors',[]);
-   equipment=mergeMediaAssetsIntoEquipment(db.get('equipment',SEED_EQUIPMENT));
-   db.set('equipment',equipment);
+   vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
+   equipment=mergeMediaAssetsIntoEquipment(
+     Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
+   );
+   localStorage.setItem('ment_equipment',JSON.stringify(equipment));
    cloudReady=true;
  }else{
    const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===password&&u.active);
@@ -738,14 +740,26 @@ function renderVendors(){
  document.getElementById('vendorRows').innerHTML=vendors.map((v,i)=>`<tr><td><b>${v.name}</b></td><td>${v.category}</td><td>${v.phone||''}</td><td>${money(v.rate)}</td><td>${v.rating||'-'}/5</td><td><div class="row-actions"><button class="iconbtn" onclick="editRecord('vendor',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('vendors',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td></tr>`).join('');
 }
 function renderEquipment(){
- document.getElementById('equipmentRows').innerHTML=equipment.map((e,i)=>`<tr>
+ const rows=document.getElementById('equipmentRows');
+ if(!rows)return;
+
+ const items=Array.isArray(equipment)
+   ? equipment
+   : db.get('equipment',[]);
+
+ if(!Array.isArray(items) || items.length===0){
+   rows.innerHTML=`<tr><td colspan="11" class="muted">${currentLang==='ar'?'لا توجد معدات متاحة':'No equipment found'}</td></tr>`;
+   return;
+ }
+
+ rows.innerHTML=items.map((e,i)=>`<tr>
    <td>${escapeHtml(e.asset||'')}</td>
    <td><b>${escapeHtml(e.name||'')}</b></td>
    <td>${escapeHtml(e.category||'')}</td>
    <td>${escapeHtml(e.location||'')}</td>
-   <td>${formatDate(e.acquisitionDate)}</td>
-   <td>${money(e.assetValue||0)}</td>
-   <td>${money(e.additions||0)}</td>
+   <td>${e.acquisitionDate?formatDate(e.acquisitionDate):'-'}</td>
+   <td>${money(e.assetValue??0)}</td>
+   <td>${money(e.additions??0)}</td>
    <td>${escapeHtml(e.condition||'')}</td>
    <td>${escapeHtml(e.status||'')}</td>
    <td>${escapeHtml(e.assigned||'')}</td>
@@ -990,13 +1004,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
          role:session.profile.role,
          permissions:Array.isArray(session.profile.permissions)?session.profile.permissions:[]
        };
-       await loadCloudStateIntoLocal();
-       roadmap=db.get('roadmap',SEED_ROADMAP);
-       projects=db.get('projects',SEED_PROJECTS).map(p=>({projectDate:'',brief:'',...p}));
-       tasks=normalizeTasksCollection(db.get('tasks',[]));
+       const cloudState=await loadCloudStateIntoLocal();
+       roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
+       projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',...p}));
+       tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
        localStorage.setItem('ment_tasks',JSON.stringify(tasks));
-       vendors=db.get('vendors',[]);
-       equipment=db.get('equipment',SEED_EQUIPMENT);
+       vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
+       equipment=mergeMediaAssetsIntoEquipment(
+         Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
+       );
+       localStorage.setItem('ment_equipment',JSON.stringify(equipment));
        cloudReady=true;
      }
    }catch(error){
