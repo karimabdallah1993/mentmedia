@@ -82,7 +82,7 @@ function applyLanguage(){
  document.getElementById('languageToggle').textContent=tr('language');
  document.getElementById('quickAdd').textContent=tr('actions.quickAdd');
  const exportBtn=document.getElementById('exportReportsBtn');
- if(exportBtn) exportBtn.textContent=currentLang==='ar'?'تصدير تقرير المشروعات':'Export Project Report';
+ if(exportBtn) exportBtn.textContent=currentLang==='ar'?'تصدير تقرير Excel':'Export Excel Report';
  const active=document.querySelector('.nav.active');
  if(active) document.getElementById('title').textContent=active.textContent;
  document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
@@ -848,12 +848,12 @@ function renderFinance(){
  document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=projectSubtotal(p)?Math.round(profit(p)/projectSubtotal(p)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
 }
 
-function csvCell(value){
- const text=String(value??'');
- return '"'+text.replace(/"/g,'""')+'"';
-}
+function exportReportsXLSX(){
+ if(typeof XLSX==='undefined'){
+   alert(currentLang==='ar'?'تعذر تحميل مكتبة Excel. تأكد من اتصال الإنترنت ثم أعد المحاولة.':'Excel library could not be loaded. Check your internet connection and try again.');
+   return;
+ }
 
-function exportReportsCSV(){
  const headers=[
    'Project','Client','Type','Project Date','Status',
    'Base Revenue','Company %','Company Fee','VAT 14%','Total Invoice','Cost','Net Profit','Profit Margin %'
@@ -865,7 +865,7 @@ function exportReportsCSV(){
    const margin=subtotal?netProfit/subtotal*100:0;
    return [
      p.name||'',p.client||'',p.type||'',p.projectDate||'',p.status||'',
-     projectBaseRevenue(p),projectCompanyPercent(p),projectCompanyFee(p),projectVat(p),projectTotal(p),Number(p.cost||0),netProfit,margin.toFixed(2)
+     projectBaseRevenue(p),projectCompanyPercent(p),projectCompanyFee(p),projectVat(p),projectTotal(p),Number(p.cost||0),netProfit,margin/100
    ];
  });
 
@@ -875,21 +875,34 @@ function exportReportsCSV(){
  const totalInvoice=projects.reduce((sum,p)=>sum+projectTotal(p),0);
  const totalCost=projects.reduce((sum,p)=>sum+Number(p.cost||0),0);
  const totalProfit=projects.reduce((sum,p)=>sum+profit(p),0);
- const totalMargin=(totalBase+totalCompanyFee)?totalProfit/(totalBase+totalCompanyFee)*100:0;
+ const totalMargin=(totalBase+totalCompanyFee)?totalProfit/(totalBase+totalCompanyFee):0;
 
- rows.push([]);
- rows.push(['TOTAL','','','','',totalBase,'',totalCompanyFee,totalVat,totalInvoice,totalCost,totalProfit,totalMargin.toFixed(2)]);
+ const data=[headers,...rows,[],['TOTAL','','','','',totalBase,'',totalCompanyFee,totalVat,totalInvoice,totalCost,totalProfit,totalMargin]];
+ const sheet=XLSX.utils.aoa_to_sheet(data);
 
- const csv='\uFEFF'+[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob);
- const link=document.createElement('a');
- link.href=url;
- link.download=`ment-reports-${new Date().toISOString().slice(0,10)}.csv`;
- document.body.appendChild(link);
- link.click();
- link.remove();
- URL.revokeObjectURL(url);
+ sheet['!cols']=[
+   {wch:30},{wch:20},{wch:20},{wch:14},{wch:14},
+   {wch:16},{wch:12},{wch:16},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16}
+ ];
+ sheet['!autofilter']={ref:`A1:M${Math.max(1,rows.length+1)}`};
+ sheet['!freeze']={xSplit:0,ySplit:1};
+
+ const currencyColumns=['F','H','I','J','K','L'];
+ const lastRow=data.length;
+ currencyColumns.forEach(col=>{
+   for(let row=2;row<=lastRow;row++){
+     const cell=sheet[`${col}${row}`];
+     if(cell && typeof cell.v==='number') cell.z='#,##0.00 "EGP"';
+   }
+ });
+ for(let row=2;row<=lastRow;row++){
+   const percent=sheet[`M${row}`];
+   if(percent && typeof percent.v==='number') percent.z='0.00%';
+ }
+
+ const workbook=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(workbook,sheet,'Projects Report');
+ XLSX.writeFile(workbook,`Ment_Projects_Report_${new Date().toISOString().slice(0,10)}.xlsx`,{compression:true});
 }
 
 function ensureReportsExportButton(){
@@ -899,8 +912,8 @@ function ensureReportsExportButton(){
  button.id='exportReportsBtn';
  button.type='button';
  button.className='primary';
- button.textContent=currentLang==='ar'?'تصدير تقرير المشروعات':'Export Project Report';
- button.addEventListener('click',exportReportsCSV);
+ button.textContent=currentLang==='ar'?'تصدير تقرير Excel':'Export Excel Report';
+ button.addEventListener('click',exportReportsXLSX);
  const toolbar=document.createElement('div');
  toolbar.className='toolbar';
  toolbar.style.justifyContent='flex-end';
