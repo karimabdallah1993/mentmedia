@@ -118,11 +118,32 @@ const ROLE_PERMISSIONS={
  Staff:{pages:['roadmap','projects','tasks','equipment','dashboard'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
+const ACCESS_PAGES=[
+ {id:'roadmap',label:'40-Day Roadmap'},
+ {id:'projects',label:'Projects'},
+ {id:'tasks',label:'Tasks'},
+ {id:'vendors',label:'Vendors'},
+ {id:'equipment',label:'Equipment'},
+ {id:'finance',label:'Finance'},
+ {id:'reports',label:'Reports'},
+ {id:'dashboard',label:'Dashboard'},
+ {id:'users',label:'Users & Access'},
+ {id:'data',label:'Data & Backup'}
+];
+
 let users=db.get('users',DEFAULT_USERS);
 let currentUser=db.get('session',null);
 
 function permission(){
- return currentUser?ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer:{pages:[],edit:false,finance:false,manageUsers:false};
+ if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
+ const base=ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer;
+ const pages=Array.isArray(currentUser.permissions)?currentUser.permissions:base.pages;
+ return {
+   ...base,
+   pages,
+   finance:pages.includes('finance'),
+   manageUsers:currentUser.role==='Admin' && pages.includes('users')
+ };
 }
 function canAccess(page){return permission().pages.includes(page)}
 function applyPermissions(){
@@ -158,7 +179,8 @@ async function login(email,password){
      id:result.user.id,
      name:result.profile.full_name,
      email:result.user.email,
-     role:result.profile.role
+     role:result.profile.role,
+     permissions:Array.isArray(result.profile.permissions)?result.profile.permissions:[]
    };
    await loadCloudStateIntoLocal();
    roadmap=db.get('roadmap',SEED_ROADMAP);
@@ -176,6 +198,7 @@ async function login(email,password){
  }
  hideLogin();
  applyPermissions();
+ if(permission().manageUsers) await loadUsersFromCloud();
  const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
  navigateTo(canAccess(requested)?requested:permission().pages[0]);
  return true;
@@ -186,37 +209,152 @@ async function logout(){
  currentUser=null;
  showLogin();
 }
+
+let profilesLoaded=false;
+
+async function loadUsersFromCloud(){
+ if(!cloudEnabled || !currentUser || currentUser.role!=='Admin')return;
+ try{
+   const profiles=await window.MentCloud.listProfiles();
+   users=(profiles||[]).map(profile=>({
+     id:profile.id,
+     name:profile.full_name||profile.email,
+     email:profile.email||'',
+     role:profile.role||'Staff',
+     active:profile.active!==false,
+     permissions:Array.isArray(profile.permissions)?profile.permissions:[]
+   }));
+   profilesLoaded=true;
+   renderUsers();
+ }catch(error){
+   console.error('Unable to load profiles:',error);
+   showTaskMessage(error.message||'Unable to load users',true);
+ }
+}
+
+function permissionCheckboxes(selected=[]){
+ const selectedSet=new Set(Array.isArray(selected)?selected:[]);
+ return `<fieldset class="permission-fieldset">
+   <legend>Page Access</legend>
+   <div class="permission-grid">
+     ${ACCESS_PAGES.map(page=>`
+       <label class="permission-option">
+         <input type="checkbox" name="permissions" value="${page.id}" ${selectedSet.has(page.id)?'checked':''}>
+         <span>${page.label}</span>
+       </label>`).join('')}
+   </div>
+ </fieldset>`;
+}
+
+async function saveUserAccessForm(event){
+ event.preventDefault();
+ if(!permission().manageUsers)return;
+ const form=event.currentTarget;
+ const index=Number(form.dataset.editIndex);
+ const user=users[index];
+ if(!user)return;
+
+ const data=new FormData(form);
+ const permissions=data.getAll('permissions');
+ if(user.id===currentUser.id && !permissions.includes('users')){
+   showTaskMessage('You cannot remove your own Users & Access permission.',true);
+   return;
+ }
+ if(user.id===currentUser.id && data.get('active')!=='true'){
+   showTaskMessage('You cannot deactivate your own account.',true);
+   return;
+ }
+
+ const updates={
+   full_name:String(data.get('name')||'').trim(),
+   role:String(data.get('role')||'Staff'),
+   active:data.get('active')==='true',
+   permissions
+ };
+
+ const submit=form.querySelector('button[type="submit"]');
+ if(submit){submit.disabled=true;submit.textContent='Saving...';}
+ try{
+   const saved=await window.MentCloud.updateProfile(user.id,updates);
+   users[index]={
+     ...user,
+     name:saved.full_name||saved.email,
+     email:saved.email||user.email,
+     role:saved.role,
+     active:saved.active,
+     permissions:Array.isArray(saved.permissions)?saved.permissions:[]
+   };
+   if(user.id===currentUser.id){
+     currentUser={
+       ...currentUser,
+       name:users[index].name,
+       role:users[index].role,
+       permissions:users[index].permissions
+     };
+     applyPermissions();
+   }
+   closeModal();
+   renderUsers();
+   showTaskMessage(currentLang==='ar'?'تم حفظ الصلاحيات':'Permissions saved');
+ }catch(error){
+   console.error(error);
+   showTaskMessage(error.message||'Could not save permissions',true);
+ }finally{
+   if(submit){submit.disabled=false;submit.textContent='Save Permissions';}
+ }
+}
+
 function openUserModal(index=null){
  if(!permission().manageUsers)return;
- const user=index===null?null:users[index];
+ if(index===null){
+   alert('Create the login account from Supabase Authentication first, then edit its access here.');
+   return;
+ }
+ const user=users[index];
+ if(!user)return;
  const form=document.getElementById('form');
- document.getElementById('modalTitle').textContent=index===null?'New User':'Edit User';
- form.dataset.type='user';
- form.dataset.editIndex=index===null?'':index;
+ document.getElementById('modalTitle').textContent='Edit User Access';
+ form.dataset.type='user-access';
+ form.dataset.editIndex=String(index);
  form.innerHTML=`
-  <label>Name<input name="name" value="${user?escapeHtml(user.name):''}" required></label>
-  <label>Email<input name="email" type="email" value="${user?escapeHtml(user.email):''}" required></label>
-  <label>Password<input name="password" type="text" value="${user?escapeHtml(user.password):'123456'}" required></label>
+  <label>Name<input name="name" value="${escapeHtml(user.name||'')}" required></label>
+  <label>Email<input value="${escapeHtml(user.email||'')}" disabled></label>
   <label>Role<select name="role">
-    ${['Admin','Manager','Staff','Freelancer'].map(r=>`<option ${user&&user.role===r?'selected':''}>${r}</option>`).join('')}
+    ${['Admin','Manager','Staff','Freelancer'].map(role=>`<option value="${role}" ${user.role===role?'selected':''}>${role}</option>`).join('')}
   </select></label>
-  <label>Status<select name="active"><option value="true" ${!user||user.active?'selected':''}>Active</option><option value="false" ${user&&!user.active?'selected':''}>Inactive</option></select></label>
-  <button class="primary" type="submit">Save</button>`;
- form.onsubmit=saveForm;
+  <label>Status<select name="active">
+    <option value="true" ${user.active?'selected':''}>Active</option>
+    <option value="false" ${!user.active?'selected':''}>Inactive</option>
+  </select></label>
+  ${permissionCheckboxes(user.permissions)}
+  <button class="primary" type="submit">Save Permissions</button>`;
+ form.onsubmit=saveUserAccessForm;
  document.getElementById('modal').classList.add('show');
 }
 function renderUsers(){
  const rows=document.getElementById('userRows');
  if(!rows)return;
- rows.innerHTML=users.map((u,i)=>{
-   const perms=ROLE_PERMISSIONS[u.role];
-   return `<tr><td><b>${escapeHtml(u.name)}</b></td><td>${escapeHtml(u.email)}</td><td>${u.role}</td><td>${u.active?'Active':'Inactive'}</td><td>${perms.pages.join(', ')}</td><td><div class="row-actions"><button class="iconbtn" onclick="openUserModal(${i})">Edit</button>${u.id!==currentUser?.id?`<button class="iconbtn danger-soft" onclick="deleteUser(${i})">Delete</button>`:''}</div></td></tr>`;
+ if(cloudEnabled && currentUser?.role==='Admin' && !profilesLoaded){
+   rows.innerHTML='<tr><td colspan="6">Loading users...</td></tr>';
+   loadUsersFromCloud();
+   return;
+ }
+ rows.innerHTML=users.map((user,index)=>{
+   const pages=Array.isArray(user.permissions)?user.permissions:[];
+   return `<tr>
+     <td><b>${escapeHtml(user.name||'')}</b></td>
+     <td>${escapeHtml(user.email||'')}</td>
+     <td>${escapeHtml(user.role||'')}</td>
+     <td>${user.active?'Active':'Inactive'}</td>
+     <td>${pages.length?pages.map(page=>escapeHtml(page)).join(', '):'<span class="muted">No access</span>'}</td>
+     <td><div class="row-actions">
+       <button class="iconbtn" onclick="openUserModal(${index})">Edit Access</button>
+     </div></td>
+   </tr>`;
  }).join('');
 }
 function deleteUser(index){
- if(!permission().manageUsers)return;
- if(!confirm('Delete this user?'))return;
- users.splice(index,1);db.set('users',users);renderUsers();
+ alert('Delete users from Supabase Authentication.');
 }
 
 
@@ -778,7 +916,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
          id:session.user.id,
          name:session.profile.full_name,
          email:session.user.email,
-         role:session.profile.role
+         role:session.profile.role,
+         permissions:Array.isArray(session.profile.permissions)?session.profile.permissions:[]
        };
        await loadCloudStateIntoLocal();
        roadmap=db.get('roadmap',SEED_ROADMAP);
@@ -797,6 +936,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  if(!currentUser){showLogin();return}
  hideLogin();
  applyPermissions();
+ if(permission().manageUsers) await loadUsersFromCloud();
  const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
  navigateTo(canAccess(requested)?requested:permission().pages[0]);
 });
