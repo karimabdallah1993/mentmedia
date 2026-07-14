@@ -39,7 +39,7 @@ window.MentCloud = (() => {
   async function loadProfile(userId) {
     const { data, error } = await client
       .from("profiles")
-      .select("id, full_name, role, organisation_id, active")
+      .select("id, full_name, email, role, organisation_id, active, permissions")
       .eq("id", userId)
       .single();
     if (error) throw error;
@@ -80,10 +80,33 @@ window.MentCloud = (() => {
     if (error) throw error;
   }
 
+
+  async function updateProfile(userId, updates) {
+    if (!client || !profile) throw new Error("Not signed in.");
+    const allowed = {};
+    if (Object.prototype.hasOwnProperty.call(updates, "full_name")) allowed.full_name = updates.full_name;
+    if (Object.prototype.hasOwnProperty.call(updates, "role")) allowed.role = updates.role;
+    if (Object.prototype.hasOwnProperty.call(updates, "active")) allowed.active = Boolean(updates.active);
+    if (Object.prototype.hasOwnProperty.call(updates, "permissions")) {
+      allowed.permissions = Array.isArray(updates.permissions) ? updates.permissions : [];
+    }
+
+    const { data, error } = await client
+      .from("profiles")
+      .update(allowed)
+      .eq("id", userId)
+      .select("id, full_name, email, role, active, permissions")
+      .single();
+    if (error) throw error;
+
+    if (profile.id === userId) profile = { ...profile, ...data };
+    return data;
+  }
+
   async function listProfiles() {
     const { data, error } = await client
       .from("profiles")
-      .select("id, full_name, email, role, active")
+      .select("id, full_name, email, role, active, permissions")
       .order("full_name");
     if (error) throw error;
     return data;
@@ -91,7 +114,7 @@ window.MentCloud = (() => {
 
   return {
     init, configured, signIn, signOut, resetPassword,
-    currentSession, loadState, saveState, listProfiles,
+    currentSession, loadState, saveState, listProfiles, updateProfile,
     get profile() { return profile; }
   };
 })();
