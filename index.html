@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=1783993148">
+<link rel="stylesheet" href="styles.css?v=1784031001">
 </head>
 <body>
 
@@ -26,8 +26,11 @@
   </div>
 </div>
 
+<button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-controls="appSidebar" aria-expanded="false">☰</button>
+<div id="mobileMenuOverlay" class="mobile-menu-overlay" aria-hidden="true"></div>
+
 <aside id="appSidebar">
-<div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b><small>Media </small></div></div>
+  <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b></div></div>
   <nav id="navRoot">
     <button class="nav active" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
@@ -80,6 +83,7 @@
 </section>
 
 <section id="tasks" class="page">
+  <div id="taskMessage" class="task-message" role="status" aria-live="polite"></div>
   <div class="toolbar"><button class="primary" id="newTaskBtn" type="button"><span data-i18n="actions.newTask">+ New Task</span></button></div>
   <div class="kanban" id="taskBoard"></div>
 </section>
@@ -171,19 +175,6 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js"></script>
-<script src="app.js?v=1783993148"></script>
+<script src="app.js?v=1784031001"></script>
 </body>
-</html><button
-  id="mobileMenuBtn"
-  class="mobile-menu-btn"
-  type="button"
-  aria-label="Open navigation menu"
-  aria-controls="appSidebar"
-  aria-expanded="false"
->☰</button>
-
-<div
-  id="mobileMenuOverlay"
-  class="mobile-menu-overlay"
-  aria-hidden="true"
-></div>
+</html>
