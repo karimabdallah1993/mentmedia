@@ -1,0 +1,767 @@
+
+const translations={
+ en:{
+  "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects",
+  "nav.tasks":"Tasks","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
+  "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
+  "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
+  "dashboard.financeSnapshot":"Financial Snapshot","actions.newProject":"+ New Project","actions.newTask":"+ New Task",
+  "actions.newVendor":"+ New Vendor","actions.newEquipment":"+ New Equipment","finance.calculator":"Event Cost Calculator",
+  "finance.suggested":"Suggested Pricing","finance.profitability":"Project Profitability","data.backup":"Data Backup",
+  "kpi.revenue":"Total Revenue","kpi.profit":"Net Profit","kpi.active":"Active Projects","kpi.progress":"Roadmap Progress",
+  "status.Planning":"Planning","status.In Progress":"In Progress","status.Review":"Review","status.Completed":"Completed","status.To Do":"To Do",
+  "common.week":"Week","common.day":"Day","common.deliverable":"Deliverable","common.revenue":"revenue","common.cost":"cost","common.profit":"profit",
+  "message.allCompleted":"All roadmap tasks completed.","language":"العربية",
+  "finance.totalCost":"Total Cost","finance.suggestedPrice":"Suggested Price","finance.expectedProfit":"Expected Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Revenue","table.cost":"Cost","table.profit":"Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.rate":"Rate","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Revenue","form.actualCost":"Actual Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.dayRate":"Day Rate","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
+ },
+ ar:{
+  "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات",
+  "nav.tasks":"المهام","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
+  "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
+  "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
+  "dashboard.financeSnapshot":"ملخص مالي","actions.newProject":"+ مشروع جديد","actions.newTask":"+ مهمة جديدة",
+  "actions.newVendor":"+ مورد جديد","actions.newEquipment":"+ معدة جديدة","finance.calculator":"حاسبة تكلفة الفعالية",
+  "finance.suggested":"التسعير المقترح","finance.profitability":"ربحية المشروعات","data.backup":"النسخ الاحتياطي للبيانات",
+  "kpi.revenue":"إجمالي الإيرادات","kpi.profit":"صافي الربح","kpi.active":"المشروعات النشطة","kpi.progress":"تقدم الخطة",
+  "status.Planning":"تخطيط","status.In Progress":"قيد التنفيذ","status.Review":"مراجعة","status.Completed":"مكتمل","status.To Do":"لم يبدأ",
+  "common.week":"الأسبوع","common.day":"اليوم","common.deliverable":"المخرج المطلوب","common.revenue":"إيرادات","common.cost":"تكلفة","common.profit":"ربح",
+  "message.allCompleted":"تم الانتهاء من جميع مهام الخطة.","language":"English",
+  "finance.totalCost":"إجمالي التكلفة","finance.suggestedPrice":"السعر المقترح","finance.expectedProfit":"الربح المتوقع","table.project":"المشروع","table.client":"العميل","table.type":"النوع","table.projectDate":"تاريخ المشروع","table.brief":"البريف","table.status":"الحالة","table.revenue":"الإيراد","table.cost":"التكلفة","table.profit":"الربح","table.name":"الاسم","table.category":"التصنيف","table.phone":"الهاتف","table.rate":"السعر","table.rating":"التقييم","table.assetId":"كود المعدة","table.equipment":"المعدة","table.condition":"الحالة الفنية","table.assignedTo":"مُسند إلى","finance.crewCost":"تكلفة الفريق","finance.equipmentCost":"تكلفة المعدات","finance.transportation":"الانتقالات","finance.postProduction":"ما بعد الإنتاج","finance.margin":"هامش الربح %","actions.calculate":"احسب","actions.exportJson":"تصدير JSON","actions.importJson":"استيراد JSON","actions.resetData":"إعادة ضبط البيانات","data.recovery":"استعادة البيانات","data.recoveryHelp":"استخدم هذه الخيارات فقط إذا لم تظهر بياناتك بعد تحديث الموقع.","data.restoreBrowser":"استعادة بيانات المتصفح إلى السحابة","data.restoreSnapshot":"استعادة النسخة المحفوظة","form.projectName":"اسم المشروع","form.client":"العميل","form.projectType":"نوع المشروع","form.projectDate":"تاريخ المشروع","form.projectBrief":"بريف المشروع","form.status":"الحالة","form.revenue":"الإيراد","form.actualCost":"التكلفة الفعلية","form.taskTitle":"اسم المهمة","form.project":"المشروع","form.owner":"المسؤول","form.dueDate":"تاريخ التسليم","form.description":"الوصف","form.vendorName":"اسم المورد","form.category":"التصنيف","form.phone":"الهاتف","form.dayRate":"سعر اليوم","form.rating":"التقييم من 1 إلى 5","form.equipmentName":"اسم المعدة","form.assetId":"كود المعدة","form.condition":"الحالة الفنية","form.assignedTo":"مُسند إلى","form.save":"حفظ","form.saveChanges":"حفظ التعديلات","form.saveTask":"حفظ المهمة","form.newProject":"مشروع جديد","form.newTask":"مهمة جديدة","form.newVendor":"مورد جديد","form.newEquipment":"معدة جديدة","reports.monthlyPerformance":"الأداء الشهري","reports.projectPerformance":"أداء المشروعات","reports.vendorPerformance":"أداء الموردين","reports.roadmapPerformance":"أداء خطة الـ40 يوم","reports.completedProjects":"المشروعات المكتملة","reports.avgMargin":"متوسط هامش الربح","reports.topVendor":"أفضل مورد","reports.roadmapDone":"المهام المكتملة من الخطة"
+ }
+};
+const roadmapArabic={
+1:["جلسة التكامل الاستراتيجي","تحديد أولويات الربع السنوي، أهم 3 مشروعات، وتقويم الإنتاج المشترك"],
+2:["جرد ومعايرة المعدات","سجل كامل للمعدات وحالتها والقطع الناقصة وقواعد الشحن"],
+3:["تحديد مواصفات الوظائف","بطاقات تقييم لوظيفتي صانع الريلز والمنتج المساعد"],
+4:["اختبار ضغط المعدات","لقطات اختبار وقياس الاستقرار وسرعة نقل الملفات"],
+5:["هيكلة وحماية الأصول","نظام تسمية الملفات ومسارات الإدخال والنسخ الاحتياطي"],
+6:["جدولة الأسبوع واستقبال الطلبات","جدول التنفيذ الأسبوعي والأولويات"],
+7:["دراسة السوق والبحث عن الموردين","إضافة خمسة متخصصين خارجيين جدد"],
+8:["فرز المتقدمين للتوظيف","اختيار أفضل خمسة ملفات أعمال"],
+9:["التواصل التجاري الخارجي","جمع الأسعار وقوائم المعدات ومواعيد التوفر"],
+10:["تجميع قاعدة البيانات","قاعدة بيانات الموردين وملفات المقابلات"],
+11:["معايير المقابلات وتوحيد البريف","أسئلة فنية واختبارات مواقف"],
+12:["تنفيذ محتوى داخلي مميز","محتوى خلف الكواليس وثقافة المكتب"],
+13:["المقابلات الفنية للمرشحين","بطاقات تقييم المقابلات"],
+14:["خطة شراء المعدات على مراحل","أهم ثلاثة استثمارات مع الأسعار والتوفر"],
+15:["مراجعة المشتريات والتقييم النهائي","قرارات التوظيف والمعدات"],
+16:["إعداد نظام تهيئة الفريق","خطة تهيئة من اليوم الأول إلى الخامس"],
+17:["التفاوض مع شركات تأجير المعدات","ثلاث قوائم أسعار مؤسسية"],
+18:["إنهاء العقود وتجهيز البداية","العقود ومواعيد البدء ومساحات العمل"],
+19:["إعداد دليل هيكلة الملفات","دليل صفحة واحدة لإدارة الملفات"],
+20:["مراجعة تشغيل الشهر الأول","تقرير الأداء والاستعداد للتوسع"],
+21:["بدء تهيئة الفريق","تعريف الفريق بالأنظمة ومسارات العمل"],
+22:["جلسة إشراف إخراجي","أول تصوير تجريبي تحت الإشراف"],
+23:["مراجعة النسخة الأولية والتغذية الراجعة","ملاحظات منظمة وفق هوية العلامة"],
+24:["تفويض إدارة شبكة الموردين","تفويض التواصل للمنتج المساعد"],
+25:["التحقق من تكامل مسار العمل","التأكد من الالتزام بالإجراءات"],
+26:["تحليل استراتيجية مشروع العميل","تحديد اللحظات والمراحل الأساسية للتصوير"],
+27:["كتابة وتجهيز ما قبل الإنتاج","قائمة لقطات وسيناريو بصري وخطة لوجستية"],
+28:["اختبار استقلال المحتوى الداخلي","تقييم استقلالية صانع الريلز"],
+29:["تنفيذ تصوير عرض مشروع العميل","قيادة التصوير كمدير إبداعي"],
+30:["إدارة إدخال ونسخ ملفات ما بعد الإنتاج","نسخ احتياطي وجدول المونتاج والمراجعة"],
+31:["مراجعة الاتجاهات العالمية","اختيار فكرة بصرية جديدة للاختبار"],
+32:["تصوير محتوى تجريبي مبتكر","إعلان تجريبي قصير"],
+33:["مراجعة الجدوى التجارية","تحويل الفكرة إلى باقة قابلة للبيع"],
+34:["مصفوفة تكاليف الإنتاج","نموذج تكلفة وتسعير إعلان 30 ثانية"],
+35:["تقييم قدرات القسم","تقييم استقلال الفريق وكفاءة التشغيل"],
+36:["تحسين خارطة الطريق الربع سنوية","تقويم إنتاج متقدم لأربعة أسابيع"],
+37:["تجميع أدلة القسم ومراجعة الأصول","دليل تشغيل قسم الميديا"],
+38:["اختبار تنفيذ مستقل بالكامل","تنفيذ إنتاج بدون وجود المدير في الموقع"],
+39:["مراجعات الأداء والتقييم","جلسات فردية وأهداف الربع القادم"],
+40:["المراجعة الاستراتيجية النهائية","عرض نتائج التحول ومؤشرات الأداء"]
+};
+let currentLang=localStorage.getItem('ment_language')||'en';
+const tr=(key)=>translations[currentLang][key]||translations.en[key]||key;
+function applyLanguage(){
+ document.documentElement.lang=currentLang;
+ document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+ document.querySelector('.brand small').textContent=tr('brand.subtitle');
+ document.getElementById('languageToggle').textContent=tr('language');
+ document.getElementById('quickAdd').textContent=tr('actions.quickAdd');
+ const active=document.querySelector('.nav.active');
+ if(active) document.getElementById('title').textContent=active.textContent;
+ document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
+}
+function roadmapText(r){
+ if(currentLang==='ar'){
+   const fallback=roadmapArabic[r.day]||[r.title,r.deliverable];
+   return {
+     title:(r.ar&&r.ar.title)||fallback[0],
+     deliverable:(r.ar&&r.ar.deliverable)||fallback[1]
+   };
+ }
+ return {title:r.title,deliverable:r.deliverable};
+}
+
+
+const db={
+ get(k,seed=[]){const v=localStorage.getItem('ment_'+k);return v?JSON.parse(v):seed},
+ set(k,v){
+   localStorage.setItem('ment_'+k,JSON.stringify(v));
+   if(cloudReady && cloudLoadSucceeded && !isHydrating){
+     setTimeout(()=>{if(typeof scheduleCloudSave==='function')scheduleCloudSave()},0);
+   }
+ }
+};
+
+const DEFAULT_USERS=[
+ {id:'u1',name:'Karim Admin',email:'admin@ment.local',password:'123456',role:'Admin',active:true},
+ {id:'u2',name:'Media Manager',email:'manager@ment.local',password:'123456',role:'Manager',active:true},
+ {id:'u3',name:'Team Staff',email:'staff@ment.local',password:'123456',role:'Staff',active:true},
+ {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
+];
+const ROLE_PERMISSIONS={
+ Admin:{pages:['roadmap','projects','tasks','vendors','equipment','finance','reports','dashboard','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['roadmap','projects','tasks','vendors','equipment','reports','dashboard','data'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['roadmap','projects','tasks','equipment','dashboard'],edit:true,finance:false,manageUsers:false},
+ Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
+};
+let users=db.get('users',DEFAULT_USERS);
+let currentUser=db.get('session',null);
+
+function permission(){
+ return currentUser?ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer:{pages:[],edit:false,finance:false,manageUsers:false};
+}
+function canAccess(page){return permission().pages.includes(page)}
+function applyPermissions(){
+ const p=permission();
+ document.querySelectorAll('.nav').forEach(btn=>{
+   btn.style.display=p.pages.includes(btn.dataset.page)?'block':'none';
+ });
+ document.querySelectorAll('.admin-only').forEach(el=>{
+   el.style.display=p.manageUsers?'':'none';
+ });
+ document.querySelectorAll('[data-sensitive="finance"]').forEach(el=>{
+   el.style.display=p.finance?'':'none';
+ });
+ document.body.classList.toggle('read-only',!p.edit);
+ document.getElementById('accountName').textContent=currentUser?.name||'';
+ document.getElementById('accountRole').textContent=currentUser?.role||'';
+}
+function showLogin(){
+ document.getElementById('loginScreen').classList.add('show');
+ document.querySelector('aside').style.display='none';
+ document.querySelector('main').style.display='none';
+}
+function hideLogin(){
+ document.getElementById('loginScreen').classList.remove('show');
+ document.querySelector('aside').style.display='';
+ document.querySelector('main').style.display='';
+}
+async function login(email,password){
+ if(cloudEnabled){
+   const result=await window.MentCloud.signIn(email,password);
+   currentUser={
+     id:result.user.id,
+     name:result.profile.full_name,
+     email:result.user.email,
+     role:result.profile.role
+   };
+   await loadCloudStateIntoLocal();
+   roadmap=db.get('roadmap',SEED_ROADMAP);
+   projects=db.get('projects',SEED_PROJECTS).map(p=>({projectDate:'',brief:'',...p}));
+   tasks=normalizeTasksCollection(db.get('tasks',[]));
+   localStorage.setItem('ment_tasks',JSON.stringify(tasks));
+   vendors=db.get('vendors',[]);
+   equipment=db.get('equipment',SEED_EQUIPMENT);
+   cloudReady=true;
+ }else{
+   const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===password&&u.active);
+   if(!user) throw new Error("Invalid email or password");
+   currentUser={id:user.id,name:user.name,email:user.email,role:user.role};
+   db.set('session',currentUser);
+ }
+ hideLogin();
+ applyPermissions();
+ const requested=location.hash.replace('#','');
+ navigateTo(canAccess(requested)?requested:permission().pages[0]);
+ return true;
+}
+async function logout(){
+ if(cloudEnabled) await window.MentCloud.signOut();
+ localStorage.removeItem('ment_session');
+ currentUser=null;
+ showLogin();
+}
+function openUserModal(index=null){
+ if(!permission().manageUsers)return;
+ const user=index===null?null:users[index];
+ const form=document.getElementById('form');
+ document.getElementById('modalTitle').textContent=index===null?'New User':'Edit User';
+ form.dataset.type='user';
+ form.dataset.editIndex=index===null?'':index;
+ form.innerHTML=`
+  <label>Name<input name="name" value="${user?escapeHtml(user.name):''}" required></label>
+  <label>Email<input name="email" type="email" value="${user?escapeHtml(user.email):''}" required></label>
+  <label>Password<input name="password" type="text" value="${user?escapeHtml(user.password):'123456'}" required></label>
+  <label>Role<select name="role">
+    ${['Admin','Manager','Staff','Freelancer'].map(r=>`<option ${user&&user.role===r?'selected':''}>${r}</option>`).join('')}
+  </select></label>
+  <label>Status<select name="active"><option value="true" ${!user||user.active?'selected':''}>Active</option><option value="false" ${user&&!user.active?'selected':''}>Inactive</option></select></label>
+  <button class="primary" type="submit">Save</button>`;
+ form.onsubmit=saveForm;
+ document.getElementById('modal').classList.add('show');
+}
+function renderUsers(){
+ const rows=document.getElementById('userRows');
+ if(!rows)return;
+ rows.innerHTML=users.map((u,i)=>{
+   const perms=ROLE_PERMISSIONS[u.role];
+   return `<tr><td><b>${escapeHtml(u.name)}</b></td><td>${escapeHtml(u.email)}</td><td>${u.role}</td><td>${u.active?'Active':'Inactive'}</td><td>${perms.pages.join(', ')}</td><td><div class="row-actions"><button class="iconbtn" onclick="openUserModal(${i})">Edit</button>${u.id!==currentUser?.id?`<button class="iconbtn danger-soft" onclick="deleteUser(${i})">Delete</button>`:''}</div></td></tr>`;
+ }).join('');
+}
+function deleteUser(index){
+ if(!permission().manageUsers)return;
+ if(!confirm('Delete this user?'))return;
+ users.splice(index,1);db.set('users',users);renderUsers();
+}
+
+
+const cloudEnabled = window.MentCloud && window.MentCloud.init();
+let cloudSaveTimer = null;
+let cloudReady = false;
+let cloudLoadSucceeded = false;
+let isHydrating = false;
+
+async function loadCloudStateIntoLocal(){
+ if(!cloudEnabled)return null;
+ isHydrating=true;
+ cloudLoadSucceeded=false;
+ try{
+   const state=await window.MentCloud.loadState();
+   if(!state)return null;
+
+   localStorage.setItem('ment_cloud_snapshot',JSON.stringify({
+     savedAt:new Date().toISOString(),
+     state
+   }));
+
+   ['roadmap','projects','tasks','vendors','equipment'].forEach(key=>{
+     if(Object.prototype.hasOwnProperty.call(state,key)){
+       localStorage.setItem('ment_'+key,JSON.stringify(state[key]));
+     }
+   });
+
+   cloudLoadSucceeded=true;
+   return state;
+ }finally{
+   isHydrating=false;
+ }
+}
+
+function scheduleCloudSave(){
+ if(!cloudEnabled || !currentUser || !cloudReady || !cloudLoadSucceeded || isHydrating)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{
+   try{
+     const nextState={roadmap,projects,tasks,vendors,equipment};
+
+     localStorage.setItem('ment_before_cloud_save',JSON.stringify({
+       savedAt:new Date().toISOString(),
+       state:nextState
+     }));
+
+     await window.MentCloud.saveState(nextState);
+
+     localStorage.setItem('ment_last_successful_save',JSON.stringify({
+       savedAt:new Date().toISOString(),
+       state:nextState
+     }));
+
+     const el=document.getElementById('cloudStatus');
+     if(el)el.textContent='Saved to cloud';
+     showTaskMessage(currentLang==='ar'?'تم الحفظ على السحابة':'Saved to cloud');
+   }catch(error){
+     console.error(error);
+     const el=document.getElementById('cloudStatus');
+     if(el)el.textContent='Cloud save failed';
+   }
+ },600);
+}
+
+
+function normalizeTaskStatus(value){
+ const raw=String(value||'').trim().toLowerCase();
+ const compact=raw.replace(/[^a-z\u0600-\u06ff]/g,'');
+
+ if(
+   ['completed','complete','done','finished','مكتمل','تم','منتهي'].includes(raw) ||
+   compact.includes('complet') || compact.includes('finish')
+ ) return 'Completed';
+
+ if(
+   ['review','under review','مراجعة','قيد المراجعة'].includes(raw) ||
+   compact.includes('review')
+ ) return 'Review';
+
+ if(
+   ['in progress','inprogress','in proses','in progrees','progress','working','قيد التنفيذ','جاري التنفيذ'].includes(raw) ||
+   compact.includes('progress') || compact.includes('progres') ||
+   compact.includes('proses') || compact.includes('working')
+ ) return 'In Progress';
+
+ if(
+   ['to do','todo','new','pending','لم يبدأ','جديد','معلق'].includes(raw) ||
+   compact.includes('todo') || compact.includes('pending')
+ ) return 'To Do';
+
+ return 'To Do';
+}
+
+function normalizeTasksCollection(collection){
+ return (Array.isArray(collection)?collection:[]).map(task=>({
+   id:task.id || ((typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString()),
+   owner:String(task.owner||'').trim(),
+   title:String(task.title||'Untitled Task').trim(),
+   status:normalizeTaskStatus(task.status),
+   project:String(task.project||'General / Internal').trim(),
+   dueDate:task.dueDate||'',
+   description:task.description||''
+ }));
+}
+
+let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
+tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=db.get('equipment',SEED_EQUIPMENT);
+projects=projects.map(p=>({projectDate:'',brief:'',...p}));
+
+const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
+const profit=p=>Number(p.revenue||0)-Number(p.cost||0);
+function formatDate(value){
+ if(!value)return '-';
+ const d=new Date(value+'T00:00:00');
+ return new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);
+}
+
+document.getElementById('navRoot')?.addEventListener('click',(event)=>{
+ const button=event.target.closest('.nav');
+ if(!button)return;
+ event.preventDefault();
+ navigateTo(button.dataset.page);
+});
+document.getElementById('weekFilter').onchange=renderRoadmap;
+document.getElementById('statusFilter').onchange=renderRoadmap;
+document.getElementById('quickAdd').onclick=()=>openModal('project');
+document.getElementById('newTaskBtn').addEventListener('click',()=>openModal('task'));
+document.getElementById('importFile').onchange=importData;
+document.getElementById('loginForm').onsubmit=async(e)=>{
+ e.preventDefault();
+ const errorBox=document.getElementById('loginError');
+ errorBox.textContent='';
+ try{
+   await login(document.getElementById('loginEmail').value,document.getElementById('loginPassword').value);
+ }catch(error){
+   errorBox.textContent=error.message||'Login failed';
+ }
+};
+document.getElementById('logoutBtn').onclick=logout;
+document.getElementById('resetPasswordBtn').onclick=async()=>{
+ const email=document.getElementById('loginEmail').value;
+ const box=document.getElementById('loginError');
+ if(!email){box.textContent='Enter your email first';return}
+ try{
+   await window.MentCloud.resetPassword(email);
+   box.textContent='Password reset email sent';
+ }catch(error){box.textContent=error.message}
+};
+document.getElementById('languageToggle').onclick=()=>{
+ currentLang=currentLang==='en'?'ar':'en';
+ localStorage.setItem('ment_language',currentLang);
+ applyLanguage();
+ const active=document.querySelector('.nav.active');
+ navigateTo(active?active.dataset.page:'roadmap');
+};
+
+function navigateTo(id){
+ if(!canAccess(id)){id=permission().pages[0]||'tasks'}
+ const target=document.getElementById(id);
+ if(!target){
+   console.error('Page not found:',id);
+   return;
+ }
+ document.querySelectorAll('.nav').forEach(button=>{
+   button.classList.toggle('active',button.dataset.page===id);
+ });
+ document.querySelectorAll('main > .page').forEach(page=>{
+   page.classList.toggle('active',page.id===id);
+   page.hidden=page.id!==id;
+ });
+ const activeButton=document.querySelector(`.nav[data-page="${id}"]`);
+ document.getElementById('title').textContent=activeButton?activeButton.textContent:id;
+ document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
+ history.replaceState(null,'',`#${id}`);
+ window.scrollTo({top:0,behavior:'instant'});
+ renderAll();
+}
+function renderAll(){renderDashboard();renderRoadmap();renderProjects();renderTasks();renderVendors();renderEquipment();renderFinance();renderReports();renderUsers();applyPermissions();applyLanguage()}
+function renderDashboard(){
+ const revenue=projects.reduce((s,p)=>s+Number(p.revenue||0),0), cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
+ const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
+ const pct=Math.round(completedRoad/roadmap.length*100);
+ document.getElementById('kpis').innerHTML=[
+  [tr('kpi.revenue'),money(revenue)],[tr('kpi.profit'),money(revenue-cost)],[tr('kpi.active'),active],[tr('kpi.progress'),pct+'%']
+ ].map(x=>`<div class="kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+ const statuses=['Planning','In Progress','Review','Completed'];
+ document.getElementById('pipeline').innerHTML=statuses.map(s=>{const n=projects.filter(p=>p.status===s).length;const pc=projects.length?Math.round(n/projects.length*100):0;return `<div class="progressrow"><div class="meta"><span>${tr('status.'+s)}</span><b>${n}</b></div><div class="track"><i style="width:${pc}%"></i></div></div>`}).join('');
+ document.getElementById('roadmapPercent').textContent=pct+'%';document.getElementById('roadmapBar').style.width=pct+'%';
+ document.getElementById('weeks').innerHTML=[1,2,3,4,5,6,7,8].map(w=>{let rows=roadmap.filter(r=>r.week===w),x=Math.round(rows.filter(r=>r.status==='Completed').length/rows.length*100);return `<div class="weekline"><span>${tr('common.week')} ${w}</span><div><i style="width:${x}%"></i></div><b>${x}%</b></div>`}).join('');
+ document.getElementById('upcoming').innerHTML=roadmap.filter(r=>r.status!=='Completed').slice(0,6).map(r=>{const x=roadmapText(r);return `<div class="progressrow"><div class="meta"><span><b>${tr('common.day')} ${r.day}</b> · ${x.title}</span><span>${tr('status.'+r.status)}</span></div></div>`}).join('')||tr('message.allCompleted');
+ document.getElementById('financial').innerHTML=`<div class="result"><b>${money(revenue)}</b> ${tr('common.revenue')}<br><b>${money(cost)}</b> ${tr('common.cost')}<br><b>${money(revenue-cost)}</b> ${tr('common.profit')}</div>`;
+}
+function renderRoadmap(){
+ const wf=document.getElementById('weekFilter').value,sf=document.getElementById('statusFilter').value;
+ const rows=roadmap.filter(r=>(wf==='all'||r.week==wf)&&(sf==='all'||r.status===sf));
+ document.getElementById('roadmapList').innerHTML=rows.map(r=>{const x=roadmapText(r);return `<div class="roadcard">
+  <div class="day">${tr('common.day')} ${r.day}<small style="display:block;font-size:12px;color:#777">${tr('common.week')} ${r.week}</small></div>
+  <div>
+    <input class="editable-title" value="${escapeHtml(x.title)}" onchange="updateRoadmapText(${r.day},'title',this.value)" aria-label="Roadmap title">
+    <input class="editable-category" value="${escapeHtml(r.category||'')}" onchange="updateRoadmapText(${r.day},'category',this.value)" aria-label="Category">
+    <label class="editable-label">${tr('common.deliverable')}</label>
+    <textarea class="editable-deliverable" onchange="updateRoadmapText(${r.day},'deliverable',this.value)">${escapeHtml(x.deliverable)}</textarea>
+  </div>
+  <div><select onchange="updateRoadmap(${r.day},this.value)"><option value="To Do" ${r.status==='To Do'?'selected':''}>${tr('status.To Do')}</option><option value="In Progress" ${r.status==='In Progress'?'selected':''}>${tr('status.In Progress')}</option><option value="Completed" ${r.status==='Completed'?'selected':''}>${tr('status.Completed')}</option></select>
+  <textarea placeholder="${currentLang==='ar'?'ملاحظات':'Notes'}" onchange="updateRoadmapNote(${r.day},this.value)">${escapeHtml(r.notes||'')}</textarea></div></div>`}).join('');
+}
+
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function updateRoadmapText(day,field,value){if(!permission().edit)return;
+ const r=roadmap.find(x=>x.day===day);
+ if(!r)return;
+ if(currentLang==='ar'){
+   r.ar=r.ar||{};
+   r.ar[field]=value;
+ }else{
+   r[field]=value;
+ }
+ db.set('roadmap',roadmap);
+ renderDashboard();
+}
+
+function updateRoadmap(day,status){if(!permission().edit)return;const r=roadmap.find(x=>x.day===day);r.status=status;r.completionDate=status==='Completed'?new Date().toISOString().slice(0,10):'';db.set('roadmap',roadmap);renderAll()}
+function updateRoadmapNote(day,note){if(!permission().edit)return;roadmap.find(x=>x.day===day).notes=note;db.set('roadmap',roadmap)}
+function renderProjects(){
+ document.getElementById('projectRows').innerHTML=projects.map((p,i)=>`<tr>
+<td><b>${escapeHtml(p.name||'')}</b></td>
+<td>${escapeHtml(p.client||'')}</td>
+<td>${escapeHtml(p.type||'')}</td>
+<td>${p.projectDate?formatDate(p.projectDate):'-'}</td>
+<td><div class="brief-preview" title="${escapeHtml(p.brief||'')}">${escapeHtml(p.brief||'-')}</div></td>
+<td><span class="pill ${p.status==='Completed'?'completed':'progress'}">${escapeHtml(p.status||'')}</span></td>
+${permission().finance?`<td>${money(p.revenue)}</td><td>${money(p.cost)}</td><td><b>${money(profit(p))}</b></td>`:`<td colspan="3">Restricted</td>`}
+<td><div class="row-actions"><button class="iconbtn" onclick="editRecord('project',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('projects',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td>
+</tr>`).join('');
+}
+function renderTasks(){
+ tasks=normalizeTasksCollection(tasks);
+ const cols=['To Do','In Progress','Review','Completed'];
+ const board=document.getElementById('taskBoard');
+ if(!board)return;
+ board.innerHTML=cols.map(c=>`<div class="column">
+   <h3>${tr('status.'+c)} (${tasks.filter(t=>t.status===c).length})</h3>
+   ${tasks.filter(t=>t.status===c).map(t=>{
+     const realIndex=tasks.findIndex(item=>item.id===t.id);
+     return `<div class="taskcard">
+       <b>${escapeHtml(t.title||'')}</b>
+       <small>${escapeHtml(t.project|| (currentLang==='ar'?'عام / داخلي':'General / Internal'))} · ${escapeHtml(t.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}</small>
+       ${t.dueDate?`<small>${currentLang==='ar'?'التسليم':'Due'}: ${formatDate(t.dueDate)}</small>`:''}
+       ${t.description?`<p>${escapeHtml(t.description)}</p>`:''}
+       <select onchange="moveTask('${t.id}',this.value)">
+         ${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}
+       </select>
+       <div class="task-actions">
+         <button class="iconbtn" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button>
+         <button class="iconbtn danger-soft" onclick="deleteTask('${t.id}')">${currentLang==='ar'?'حذف':'Delete'}</button>
+       </div>
+     </div>`;
+   }).join('')}
+ </div>`).join('');
+}
+function deleteTask(id){
+ if(!permission().edit)return;
+ if(!confirm(currentLang==='ar'?'حذف المهمة؟':'Delete this task?'))return;
+ tasks=tasks.filter(task=>task.id!==id);
+ db.set('tasks',tasks);
+ showTaskMessage(currentLang==='ar'?'تم حذف المهمة':'Task deleted');
+ renderTasks();
+}
+function showTaskMessage(message,isError=false){
+ const box=document.getElementById('taskMessage');
+ if(!box)return;
+ box.textContent=message;
+ box.classList.toggle('error',isError);
+ box.classList.add('show');
+ clearTimeout(window.taskMessageTimer);
+ window.taskMessageTimer=setTimeout(()=>box.classList.remove('show'),3000);
+}
+function moveTask(id,status){
+ const task=tasks.find(t=>t.id===id);
+ if(!task)return;
+ task.status=normalizeTaskStatus(status);
+ db.set('tasks',tasks);
+ renderTasks();
+}
+function renderVendors(){
+ document.getElementById('vendorRows').innerHTML=vendors.map((v,i)=>`<tr><td><b>${v.name}</b></td><td>${v.category}</td><td>${v.phone||''}</td><td>${money(v.rate)}</td><td>${v.rating||'-'}/5</td><td><div class="row-actions"><button class="iconbtn" onclick="editRecord('vendor',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('vendors',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td></tr>`).join('');
+}
+function renderEquipment(){
+ document.getElementById('equipmentRows').innerHTML=equipment.map((e,i)=>`<tr><td>${e.asset}</td><td><b>${e.name}</b></td><td>${e.category}</td><td>${e.condition}</td><td>${e.status}</td><td>${e.assigned||''}</td><td><div class="row-actions"><button class="iconbtn" onclick="editRecord('equipment',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('equipment',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td></tr>`).join('');
+}
+function renderFinance(){
+ document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
+}
+
+function renderReports(){
+ const revenue=projects.reduce((s,p)=>s+Number(p.revenue||0),0);
+ const totalCost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
+ const completed=projects.filter(p=>p.status==='Completed').length;
+ const margins=projects.filter(p=>Number(p.revenue)>0).map(p=>profit(p)/Number(p.revenue)*100);
+ const avgMargin=margins.length?Math.round(margins.reduce((a,b)=>a+b,0)/margins.length):0;
+ const done=roadmap.filter(r=>r.status==='Completed').length;
+ const topVendor=[...vendors].sort((a,b)=>Number(b.rating||0)-Number(a.rating||0))[0];
+
+ const kpis=document.getElementById('reportKpis');
+ if(kpis) kpis.innerHTML=[
+  [tr('kpi.revenue'),money(revenue)],
+  [tr('kpi.profit'),money(revenue-totalCost)],
+  [tr('reports.completedProjects'),completed],
+  [tr('reports.avgMargin'),avgMargin+'%']
+ ].map(x=>`<div class="kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+
+ const monthly=document.getElementById('monthlyPerformance');
+ if(monthly) monthly.innerHTML=`
+  <div class="report-stat"><span>${tr('common.revenue')}</span><b>${money(revenue)}</b></div>
+  <div class="report-stat"><span>${tr('common.cost')}</span><b>${money(totalCost)}</b></div>
+  <div class="report-stat"><span>${tr('common.profit')}</span><b>${money(revenue-totalCost)}</b></div>`;
+
+ const pp=document.getElementById('projectPerformance');
+ if(pp) pp.innerHTML=projects.map(p=>{
+  const margin=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;
+  return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${margin}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,margin))}%"></i></div></div>`;
+ }).join('')||'-';
+
+ const vp=document.getElementById('vendorPerformance');
+ if(vp) vp.innerHTML=topVendor
+  ? `<div class="result"><b>${topVendor.name}</b><br>${topVendor.category||''}<br>${topVendor.rating||'-'}/5</div>`
+  : `<div class="result">-</div>`;
+
+ const rp=document.getElementById('roadmapPerformance');
+ if(rp){
+  const pct=Math.round(done/roadmap.length*100);
+  rp.innerHTML=`<div class="big-progress"><span>${pct}%</span><div><i style="width:${pct}%"></i></div></div><p>${done} / ${roadmap.length} ${tr('reports.roadmapDone')}</p>`;
+ }
+}
+
+function calculatePrice(){const cost=['crewCost','gearCost','transportCost','postCost'].reduce((s,id)=>s+Number(document.getElementById(id).value||0),0),m=Number(document.getElementById('margin').value||0),price=m>=100?cost:cost/(1-m/100);document.getElementById('priceResult').innerHTML=`${tr('finance.totalCost')}: <b>${money(cost)}</b><br>${tr('finance.suggestedPrice')}: <b>${money(price)}</b><br>${tr('finance.expectedProfit')}: <b>${money(price-cost)}</b>`}
+function openModal(type,editIndex=null){if(!permission().edit)return;
+ const form=document.getElementById('form'),title=document.getElementById('modalTitle');form.dataset.type=type;form.dataset.editIndex=editIndex===null?'':editIndex;
+ const defs={
+ project:['New Project',[
+ ['name','Project Name'],
+ ['client','Client'],
+ ['type','Project Type'],
+ ['projectDate','Project Date','date'],
+ ['brief','Project Brief','textarea'],
+ ['status','Status'],
+ ['revenue','Revenue','number'],
+ ['cost','Actual Cost','number']
+]],
+ task:[tr('form.newTask'),[
+ ['title',tr('form.taskTitle'),'text',true],
+ ['project',tr('form.project'),'project-combobox',false],
+ ['owner',tr('form.owner'),'text',false],
+ ['dueDate',tr('form.dueDate'),'date',false],
+ ['description',tr('form.description'),'textarea',false],
+ ['status',tr('form.status'),'task-status',true]
+ ]],
+ vendor:[tr('form.newVendor'),[[ 'name',tr('form.vendorName')],['category',tr('form.category')],['phone',tr('form.phone')],['rate',tr('form.dayRate'),'number'],['rating',tr('form.rating'),'number']]],
+ equipment:[tr('form.newEquipment'),[['asset',tr('form.assetId')],['name',tr('form.equipmentName')],['category',tr('form.category')],['condition',tr('form.condition')],['status',tr('form.status')],['assigned',tr('form.assignedTo')]]]
+ };
+ const isEdit=editIndex!==null;
+ title.textContent=(isEdit?(currentLang==='ar'?'تعديل ':'Edit '):'')+defs[type][0];
+ let source=null;
+ if(type==='project')source=projects[editIndex];
+ if(type==='vendor')source=vendors[editIndex];
+ if(type==='equipment')source=equipment[editIndex];
+ if(type==='task')source=tasks[editIndex];
+ form.innerHTML=defs[type][1].map(f=>{
+   const value=source?escapeHtml(source[f[0]]??''):'';
+   const required=f[3]?'required':'';
+
+   if(f[2]==='textarea'){
+     return `<label>${f[1]}<textarea name="${f[0]}" rows="4" ${required}>${value}</textarea></label>`;
+   }
+
+   if(f[2]==='project-combobox'){
+     const listId='taskProjectSuggestions';
+     const options=projects.map(p=>`<option value="${escapeHtml(p.name)}"></option>`).join('');
+     return `<label>${f[1]}
+       <input
+         name="${f[0]}"
+         type="text"
+         list="${listId}"
+         value="${value}"
+         placeholder="${currentLang==='ar'?'اختر مشروعًا موجودًا أو اكتب اسمًا جديدًا':'Select an existing project or type a new one'}"
+         autocomplete="off"
+       >
+       <datalist id="${listId}">${options}</datalist>
+       <small class="field-help">${currentLang==='ar'?'يمكنك كتابة أي اسم حتى لو لم يكن المشروع مسجلًا.':'You can type any project name, even if it is not registered.'}</small>
+     </label>`;
+   }
+
+   if(f[2]==='task-status'){
+     const statuses=['To Do','In Progress','Review','Completed'];
+     return `<label>${f[1]}<select name="${f[0]}" ${required}>
+       ${statuses.map(status=>`<option value="${status}" ${(source&&source.status===status)||(!source&&status==='To Do')?'selected':''}>${tr('status.'+status)}</option>`).join('')}
+     </select></label>`;
+   }
+
+   return `<label>${f[1]}<input name="${f[0]}" type="${f[2]||'text'}" value="${value}" ${required}></label>`;
+ }).join('')+`<button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button>`;
+ form.onsubmit=saveForm;document.getElementById('modal').classList.add('show');
+}
+
+function editRecord(type,index){if(permission().edit)openModal(type,index)}
+
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function saveForm(e){
+ e.preventDefault();
+ const obj=Object.fromEntries(new FormData(e.target).entries()),type=e.target.dataset.type;
+ const idx=e.target.dataset.editIndex===''?null:Number(e.target.dataset.editIndex);
+ if(type==='project'){idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};db.set('projects',projects)}
+ if(type==='task'){
+   const allowedStatuses=['To Do','In Progress','Review','Completed'];
+   obj.title=(obj.title||'').trim();
+   obj.project=(obj.project||'').trim();
+   obj.owner=(obj.owner||'').trim();
+   obj.description=(obj.description||'').trim();
+   if(!obj.title){
+     showTaskMessage(currentLang==='ar'?'اكتب اسم المهمة':'Enter a task title',true);
+     return;
+   }
+   if(!obj.project){
+     obj.project=currentLang==='ar'?'عام / داخلي':'General / Internal';
+   }
+   if(!allowedStatuses.includes(obj.status)) obj.status='To Do';
+   if(idx===null){
+     obj.id=(typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString();
+     tasks.push(obj);
+   }else{
+     tasks[idx]={...tasks[idx],...obj};
+   }
+   db.set('tasks',tasks);
+ }
+ if(type==='vendor'){idx===null?vendors.push(obj):vendors[idx]={...vendors[idx],...obj};db.set('vendors',vendors)}
+ if(type==='equipment'){idx===null?equipment.push(obj):equipment[idx]={...equipment[idx],...obj};db.set('equipment',equipment)}
+ if(type==='user'){
+   obj.active=obj.active==='true';
+   if(idx===null){obj.id='u'+Date.now();users.push(obj)}else{users[idx]={...users[idx],...obj}}
+   db.set('users',users);
+ }
+ closeModal();
+ renderAll();
+ if(type==='task'){
+   showTaskMessage(currentLang==='ar'?'تمت إضافة المهمة وحفظها':'Task added and saved');
+   navigateTo('tasks');
+ }
+}
+function del(type,i){if(!permission().edit)return;if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;if(type==='projects'){projects.splice(i,1);db.set('projects',projects)}if(type==='vendors'){vendors.splice(i,1);db.set('vendors',vendors)}if(type==='equipment'){equipment.splice(i,1);db.set('equipment',equipment)}renderAll()}
+
+function getBrowserState(){
+ return {
+   roadmap:db.get('roadmap',[]),
+   projects:db.get('projects',[]),
+   tasks:normalizeTasksCollection(db.get('tasks',[])),
+   vendors:db.get('vendors',[]),
+   equipment:db.get('equipment',[])
+ };
+}
+
+async function restoreBrowserDataToCloud(){
+ if(!cloudEnabled || !currentUser){
+   alert(currentLang==='ar'?'سجل الدخول أولاً.':'Sign in first.');
+   return;
+ }
+ const state=getBrowserState();
+ const total=(state.projects?.length||0)+(state.tasks?.length||0)+(state.vendors?.length||0)+(state.equipment?.length||0);
+ if(!confirm(`Restore browser data to Supabase? Found ${total} records.`))return;
+
+ isHydrating=true;
+ try{
+   await window.MentCloud.saveState(state);
+   cloudLoadSucceeded=true;
+   cloudReady=true;
+   localStorage.setItem('ment_last_successful_save',JSON.stringify({
+     savedAt:new Date().toISOString(),
+     state
+   }));
+   alert('Browser data restored to Supabase successfully.');
+ }catch(error){
+   console.error(error);
+   alert('Restore failed: '+(error.message||error));
+ }finally{
+   isHydrating=false;
+ }
+}
+
+function restoreSavedSnapshot(){
+ const keys=['ment_last_successful_save','ment_before_cloud_save','ment_cloud_snapshot'];
+ let backup=null;
+ for(const key of keys){
+   try{
+     const value=JSON.parse(localStorage.getItem(key)||'null');
+     if(value?.state){backup=value;break}
+   }catch{}
+ }
+ if(!backup){
+   alert(currentLang==='ar'?'لا توجد نسخة استعادة محفوظة في هذا المتصفح.':'No recovery snapshot was found in this browser.');
+   return;
+ }
+ if(!confirm(`Restore snapshot saved at ${backup.savedAt||'unknown time'}?`))return;
+
+ const state=backup.state;
+ ['roadmap','projects','tasks','vendors','equipment'].forEach(key=>{
+   if(Object.prototype.hasOwnProperty.call(state,key)){
+     localStorage.setItem('ment_'+key,JSON.stringify(state[key]));
+   }
+ });
+ location.reload();
+}
+
+function exportData(){const data={roadmap,projects,tasks,vendors,equipment};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='ment-backup.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['roadmap','projects','tasks','vendors','equipment'].forEach(k=>{if(d[k]){localStorage.setItem('ment_'+k,JSON.stringify(d[k]))}});location.reload()}catch{alert('Invalid JSON file')}};r.readAsText(f)}
+function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل البيانات؟':'Reset all data to demo defaults?')){Object.keys(localStorage).filter(k=>k.startsWith('ment_')).forEach(k=>localStorage.removeItem(k));location.reload()}}
+document.addEventListener('DOMContentLoaded',async()=>{
+ applyLanguage();
+ if(cloudEnabled){
+   try{
+     const session=await window.MentCloud.currentSession();
+     if(session){
+       currentUser={
+         id:session.user.id,
+         name:session.profile.full_name,
+         email:session.user.email,
+         role:session.profile.role
+       };
+       await loadCloudStateIntoLocal();
+       roadmap=db.get('roadmap',SEED_ROADMAP);
+       projects=db.get('projects',SEED_PROJECTS).map(p=>({projectDate:'',brief:'',...p}));
+       tasks=normalizeTasksCollection(db.get('tasks',[]));
+       localStorage.setItem('ment_tasks',JSON.stringify(tasks));
+       vendors=db.get('vendors',[]);
+       equipment=db.get('equipment',SEED_EQUIPMENT);
+       cloudReady=true;
+     }
+   }catch(error){
+     console.error(error);
+     cloudReady=false;
+   }
+ }
+ if(!currentUser){showLogin();return}
+ hideLogin();
+ applyPermissions();
+ const requested=location.hash.replace('#','');
+ navigateTo(canAccess(requested)?requested:permission().pages[0]);
+});

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ment</title>
+<link rel="stylesheet" href="styles.css?v=1783993148">
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="assets/ment-logo.jpg" alt="MENT">
+      <div><strong>MENT</strong><span>Media </span></div>
+    </div>
+    <h2 data-i18n="auth.loginTitle">Sign in</h2>
+    <p data-i18n="auth.loginSubtitle">Sign in with your Ment account.</p>
+    <form id="loginForm">
+      <label>Email<input id="loginEmail" type="email" required ></label>
+      <label>Password<input id="loginPassword" type="password" required ></label>
+      <button class="primary full" type="submit" data-i18n="auth.signIn">Sign in</button>
+      <button class="link-btn" id="resetPasswordBtn" type="button">Forgot password?</button>
+    </form>
+    <div class="demo-accounts"><small>Accounts are created by the administrator.</small></div>
+    <div id="loginError" class="login-error"></div><div id="cloudStatus" class="cloud-status"></div>
+  </div>
+</div>
+
+<aside>
+  <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b><small>Media </small></div></div>
+  <nav id="navRoot">
+    <button class="nav active" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
+    <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
+    <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
+    <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
+    <button class="nav" data-page="equipment" data-i18n="nav.equipment">Equipment</button>
+    <button class="nav" data-page="finance" data-i18n="nav.finance">Finance</button>
+    <button class="nav" data-page="reports" data-i18n="nav.reports">Reports</button>
+    <button class="nav" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
+    <button class="nav admin-only" data-page="users" data-i18n="nav.users">Users & Access</button>
+    <button class="nav" data-page="data" data-i18n="nav.data">Data & Backup</button>
+  </nav>
+  <div id="accountPanel" class="account-panel">
+    <div><strong id="accountName">User</strong><small id="accountRole">Role</small></div>
+    <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+  </div>
+</aside>
+<main>
+<header>
+      <div><h1 id="title">Dashboard</h1><p id="subtitle">Ment Media Department control center</p></div>
+      <div class="header-actions">
+        <button class="language-btn" id="languageToggle" type="button">العربية</button>
+        <button class="primary" id="quickAdd">+ Quick Add</button>
+      </div>
+    </header>
+
+<section id="dashboard" class="page">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <article><h3 data-i18n="dashboard.pipeline">Project Pipeline</h3><div id="pipeline"></div></article>
+    <article><h3 data-i18n="dashboard.roadmapProgress">40-Day Progress</h3><div class="big-progress"><span id="roadmapPercent">0%</span><div><i id="roadmapBar"></i></div></div><div id="weeks"></div></article>
+  </div>
+  <div class="grid">
+    <article><h3 data-i18n="dashboard.upcoming">Upcoming Roadmap Tasks</h3><div id="upcoming"></div></article>
+    <article><h3 data-i18n="dashboard.financeSnapshot">Financial Snapshot</h3><div id="financial"></div></article>
+  </div>
+</section>
+
+<section id="roadmap" class="page">
+<div class="toolbar">
+    <select id="weekFilter"><option value="all">All weeks</option><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option></select>
+    <select id="statusFilter"><option value="all">All statuses</option><option>To Do</option><option>In Progress</option><option>Completed</option></select>
+  </div>
+  <div id="roadmapList"></div>
+</section>
+
+<section id="projects" class="page">
+  <div class="toolbar"><button class="primary" onclick="openModal('project')"><span data-i18n="actions.newProject">+ New Project</span></button></div>
+  <div class="tablewrap"><table><thead><tr><th data-i18n="table.project">Project</th><th data-i18n="table.client">Client</th><th data-i18n="table.type">Type</th><th data-i18n="table.projectDate">Project Date</th><th data-i18n="table.brief">Brief</th><th data-i18n="table.status">Status</th><th data-i18n="table.revenue">Revenue</th><th data-i18n="table.cost">Cost</th><th data-i18n="table.profit">Profit</th><th></th></tr></thead><tbody id="projectRows"></tbody></table></div>
+</section>
+
+<section id="tasks" class="page">
+  <div class="toolbar"><button class="primary" id="newTaskBtn" type="button"><span data-i18n="actions.newTask">+ New Task</span></button></div>
+  <div class="kanban" id="taskBoard"></div>
+</section>
+
+<section id="vendors" class="page">
+  <div class="toolbar"><button class="primary" onclick="openModal('vendor')"><span data-i18n="actions.newVendor">+ New Vendor</span></button></div>
+  <div class="tablewrap"><table><thead><tr><th data-i18n="table.name">Name</th><th data-i18n="table.category">Category</th><th data-i18n="table.phone">Phone</th><th data-i18n="table.rate">Rate</th><th data-i18n="table.rating">Rating</th><th></th></tr></thead><tbody id="vendorRows"></tbody></table></div>
+</section>
+
+<section id="equipment" class="page">
+  <div class="toolbar"><button class="primary" onclick="openModal('equipment')"><span data-i18n="actions.newEquipment">+ New Equipment</span></button></div>
+  <div class="tablewrap"><table><thead><tr><th data-i18n="table.assetId">Asset ID</th><th data-i18n="table.equipment">Equipment</th><th data-i18n="table.category">Category</th><th data-i18n="table.condition">Condition</th><th data-i18n="table.status">Status</th><th data-i18n="table.assignedTo">Assigned To</th><th></th></tr></thead><tbody id="equipmentRows"></tbody></table></div>
+</section>
+
+<section id="finance" class="page" data-sensitive="finance">
+  <div class="grid">
+    <article><h3 data-i18n="finance.calculator">Event Cost Calculator</h3>
+      <label><span data-i18n="finance.crewCost">Crew Cost</span><input type="number" id="crewCost" value="0"></label>
+      <label><span data-i18n="finance.equipmentCost">Equipment Cost</span><input type="number" id="gearCost" value="0"></label>
+      <label><span data-i18n="finance.transportation">Transportation</span><input type="number" id="transportCost" value="0"></label>
+      <label><span data-i18n="finance.postProduction">Post-production</span><input type="number" id="postCost" value="0"></label>
+      <label><span data-i18n="finance.margin">Profit Margin %</span><input type="number" id="margin" value="30"></label>
+      <button class="primary" onclick="calculatePrice()" data-i18n="actions.calculate">Calculate</button>
+    </article>
+    <article><h3 data-i18n="finance.suggested">Suggested Pricing</h3><div id="priceResult" class="result">Enter the costs, then calculate.</div></article>
+  </div>
+  <article><h3 data-i18n="finance.profitability">Project Profitability</h3><div id="profitability"></div></article>
+</section>
+
+
+<section id="reports" class="page">
+  <div class="kpis" id="reportKpis"></div>
+  <div class="grid">
+    <article>
+      <h3 data-i18n="reports.monthlyPerformance">Monthly Performance</h3>
+      <div id="monthlyPerformance"></div>
+    </article>
+    <article>
+      <h3 data-i18n="reports.projectPerformance">Project Performance</h3>
+      <div id="projectPerformance"></div>
+    </article>
+  </div>
+  <div class="grid">
+    <article>
+      <h3 data-i18n="reports.vendorPerformance">Vendor Performance</h3>
+      <div id="vendorPerformance"></div>
+    </article>
+    <article>
+      <h3 data-i18n="reports.roadmapPerformance">Roadmap Performance</h3>
+      <div id="roadmapPerformance"></div>
+    </article>
+  </div>
+</section>
+
+
+<section id="users" class="page">
+  <div class="toolbar"><button class="primary admin-only" onclick="openUserModal()">+ New User</button></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th data-i18n="table.name">Name</th><th>Email</th><th>Role</th><th data-i18n="table.status">Status</th><th>Permissions</th><th></th></tr></thead>
+      <tbody id="userRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="data" class="page">
+  <article class="recovery-card">
+    <h3 data-i18n="data.recovery">Data Recovery</h3>
+    <p data-i18n="data.recoveryHelp">Use these options only if your data does not appear after updating the website.</p>
+    <div class="row-actions">
+      <button class="primary" type="button" onclick="restoreBrowserDataToCloud()"><span data-i18n="data.restoreBrowser">Restore Browser Data to Cloud</span></button>
+      <button class="iconbtn" type="button" onclick="restoreSavedSnapshot()"><span data-i18n="data.restoreSnapshot">Restore Saved Snapshot</span></button>
+    </div>
+  </article>
+
+  <article>
+    <h3 data-i18n="data.backup">Data Backup</h3><p>All entries are stored in this browser using local storage.</p>
+    <div class="actions"><button class="primary" onclick="exportData()" data-i18n="actions.exportJson">Export JSON</button><label class="upload"><span data-i18n="actions.importJson">Import JSON</span><input type="file" id="importFile" accept=".json"></label><button class="danger" onclick="resetData()" data-i18n="actions.resetData">Reset Demo Data</button></div>
+  </article>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle"></h2><form id="form"></form></div></div>
+<script>
+const SEED_ROADMAP=[{"day": 1, "week": 1, "title": "Strategic Integration Session", "category": "Planning", "deliverable": "Quarterly priorities, top 3 projects, shared production calendar", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 2, "week": 1, "title": "Hardware Inventory & Calibration", "category": "Equipment", "deliverable": "Complete gear log, missing parts, charging rules", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 3, "week": 1, "title": "Talent Specification Mapping", "category": "Hiring", "deliverable": "Role scorecards for Reel Creator and Junior Producer", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 4, "week": 1, "title": "Equipment Baseline Stress Test", "category": "Equipment", "deliverable": "Test clips and transfer/stability benchmark", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 5, "week": 1, "title": "Asset Architecture & Verification", "category": "Workflow", "deliverable": "File naming, ingest paths, server backup structure", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 6, "week": 2, "title": "Weekly Scheduling & Agile Intake", "category": "Planning", "deliverable": "Weekly execution schedule", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 7, "week": 2, "title": "Market Mapping & Vendor Research", "category": "Vendors", "deliverable": "Five new external professionals", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 8, "week": 2, "title": "Recruitment Pipeline Vetting", "category": "Hiring", "deliverable": "Top five portfolios shortlisted", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 9, "week": 2, "title": "Outbound Commercial Outreach", "category": "Vendors", "deliverable": "Rate cards, gear lists, availability", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 10, "week": 2, "title": "Database Consolidation & Prep", "category": "Vendors", "deliverable": "External talent database", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 11, "week": 3, "title": "Interview Criteria & Brief Alignment", "category": "Hiring", "deliverable": "Technical questionnaire and scenarios", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 12, "week": 3, "title": "Internal Highlight Execution", "category": "Production", "deliverable": "Office BTS and culture content", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 13, "week": 3, "title": "Technical Candidate Interviews", "category": "Hiring", "deliverable": "Candidate interview scorecards", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 14, "week": 3, "title": "Phased Procurement Roadmap", "category": "Equipment", "deliverable": "Top three gear investments", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 15, "week": 3, "title": "Procurement Review & Vetting Synthesis", "category": "Management", "deliverable": "Hiring and procurement decisions", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 16, "week": 4, "title": "Onboarding System Preparation", "category": "Team", "deliverable": "Day 1–5 onboarding plan", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 17, "week": 4, "title": "Rental House Rate Negotiation", "category": "Vendors", "deliverable": "Three rental rate cards", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 18, "week": 4, "title": "Contract Finalization & Kickoff Setup", "category": "Hiring", "deliverable": "Contracts, start dates, workspace", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 19, "week": 4, "title": "File Architecture SOP Drafting", "category": "SOP", "deliverable": "One-page file architecture SOP", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 20, "week": 4, "title": "First Month Operational Review", "category": "Management", "deliverable": "Month 1 performance report", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 21, "week": 5, "title": "Team Onboarding Kickoff", "category": "Team", "deliverable": "Team inducted into systems", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 22, "week": 5, "title": "Directorial Supervision Session", "category": "Creative Direction", "deliverable": "First supervised internal test shoot", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 23, "week": 5, "title": "Rough Cut Review & Feedback Loop", "category": "Post-production", "deliverable": "Structured brand feedback", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 24, "week": 5, "title": "Vendor Network Delegation", "category": "Vendors", "deliverable": "Vendor follow-up delegated", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 25, "week": 5, "title": "Pipeline Integration Validation", "category": "Workflow", "deliverable": "SOP compliance confirmed", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 26, "week": 6, "title": "Client Case Strategy Deconstruction", "category": "Strategy", "deliverable": "Capture moments and milestones", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 27, "week": 6, "title": "Pre-Production Scripting & Scoping", "category": "Pre-production", "deliverable": "Shot list, visual script, logistics", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 28, "week": 6, "title": "Internal Stream Independence Check", "category": "Team", "deliverable": "Reel Creator autonomy assessment", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 29, "week": 6, "title": "Client Showcase Production Execution", "category": "Production", "deliverable": "Client showcase shoot", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 30, "week": 6, "title": "Post-Production Ingestion & Management", "category": "Post-production", "deliverable": "Backup and edit timeline", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 31, "week": 7, "title": "Global Trend Sync", "category": "Research", "deliverable": "Selected trend-test concept", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 32, "week": 7, "title": "Trend Content Innovation Shoot", "category": "Production", "deliverable": "Experimental mock ad", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 33, "week": 7, "title": "Commercial Feasibility Review", "category": "Productization", "deliverable": "Repeatable service package", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 34, "week": 7, "title": "Production Cost Template Matrix", "category": "Finance", "deliverable": "30-second micro-ad pricing model", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 35, "week": 7, "title": "Department Capability Evaluation", "category": "Management", "deliverable": "Team autonomy assessment", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 36, "week": 8, "title": "Quarterly Roadmap Optimization", "category": "Planning", "deliverable": "Advanced four-week calendar", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 37, "week": 8, "title": "Media Handbooks & Asset Audit", "category": "SOP", "deliverable": "Agency Media Department Handbook", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 38, "week": 8, "title": "Autonomous Execution Field Test", "category": "Team", "deliverable": "Production run without manager presence", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 39, "week": 8, "title": "Performance Feedback & Vetting", "category": "Team", "deliverable": "1-on-1 reviews and quarterly goals", "status": "To Do", "notes": "", "completionDate": ""}, {"day": 40, "week": 8, "title": "Strategic Integration Review", "category": "Management", "deliverable": "Final transition presentation", "status": "To Do", "notes": "", "completionDate": ""}];
+const SEED_PROJECTS=[{"name": "BYD Golf Tournament", "client": "BYD", "type": "Event", "status": "Completed", "revenue": 30000, "cost": 21000}, {"name": "Soueast Suhoor Event", "client": "Soueast", "type": "Event", "status": "Completed", "revenue": 20000, "cost": 13500}, {"name": "Cascade Soma Bay", "client": "PepsiCo", "type": "Event Coverage", "status": "Completed", "revenue": 160000, "cost": 112000}, {"name": "Club One Content Production", "client": "Club One", "type": "Content Production", "status": "In Progress", "revenue": 0, "cost": 0}];
+const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camera", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-002", "name": "DJI Ronin R2", "category": "Stabilizer", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-003", "name": "SmallHD Cine 7", "category": "Monitor", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-004", "name": "Nanlite Forza 720", "category": "Lighting", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-005", "name": "ARRI SkyPanel 360", "category": "Lighting", "condition": "Good", "status": "Available", "assigned": ""}];
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js?v=1783993148"></script>
+</body>
+</html>
