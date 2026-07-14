@@ -204,9 +204,9 @@ async function login(email,password){
    tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
    localStorage.setItem('ment_tasks',JSON.stringify(tasks));
    vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
-   equipment=Array.isArray(cloudState?.equipment)
-     ? cloudState.equipment
-     : db.get('equipment',SEED_EQUIPMENT);
+   equipment=mergeMediaAssetsIntoEquipment(
+     Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
+   );
    localStorage.setItem('ment_equipment',JSON.stringify(equipment));
    cloudReady=true;
  }else{
@@ -481,7 +481,8 @@ function normalizeTasksCollection(collection){
 }
 
 let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
-tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=db.get('equipment',SEED_EQUIPMENT);
+tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=mergeMediaAssetsIntoEquipment(db.get('equipment',SEED_EQUIPMENT));
+db.set('equipment',equipment);
 projects=projects.map(p=>({projectDate:'',brief:'',...p}));
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
@@ -738,31 +739,101 @@ function moveTask(id,status){
 function renderVendors(){
  document.getElementById('vendorRows').innerHTML=vendors.map((v,i)=>`<tr><td><b>${v.name}</b></td><td>${v.category}</td><td>${v.phone||''}</td><td>${money(v.rate)}</td><td>${v.rating||'-'}/5</td><td><div class="row-actions"><button class="iconbtn" onclick="editRecord('vendor',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('vendors',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td></tr>`).join('');
 }
+let draggedEquipmentIndex=null;
+
+function persistEquipmentOrder(){
+ localStorage.setItem('ment_equipment',JSON.stringify(equipment));
+ if(cloudReady && cloudLoadSucceeded && !isHydrating && typeof scheduleCloudSave==='function'){
+   scheduleCloudSave();
+ }
+}
+
+function moveEquipment(fromIndex,toIndex){
+ if(!permission().edit)return;
+ if(fromIndex===toIndex || fromIndex<0 || toIndex<0 || fromIndex>=equipment.length || toIndex>=equipment.length)return;
+ const [moved]=equipment.splice(fromIndex,1);
+ equipment.splice(toIndex,0,moved);
+ persistEquipmentOrder();
+ renderEquipment();
+}
+
+function moveEquipmentUp(index){
+ if(index>0) moveEquipment(index,index-1);
+}
+
+function moveEquipmentDown(index){
+ if(index<equipment.length-1) moveEquipment(index,index+1);
+}
+
+function equipmentDragStart(event,index){
+ if(!permission().edit){event.preventDefault();return;}
+ draggedEquipmentIndex=index;
+ event.currentTarget.classList.add('equipment-dragging');
+ if(event.dataTransfer){
+   event.dataTransfer.effectAllowed='move';
+   event.dataTransfer.setData('text/plain',String(index));
+ }
+}
+
+function equipmentDragOver(event){
+ if(draggedEquipmentIndex===null)return;
+ event.preventDefault();
+ if(event.dataTransfer) event.dataTransfer.dropEffect='move';
+ event.currentTarget.classList.add('equipment-drag-over');
+}
+
+function equipmentDragLeave(event){
+ event.currentTarget.classList.remove('equipment-drag-over');
+}
+
+function equipmentDrop(event,toIndex){
+ event.preventDefault();
+ event.currentTarget.classList.remove('equipment-drag-over');
+ const fromIndex=draggedEquipmentIndex;
+ draggedEquipmentIndex=null;
+ if(fromIndex===null)return;
+ moveEquipment(fromIndex,toIndex);
+}
+
+function equipmentDragEnd(event){
+ draggedEquipmentIndex=null;
+ event.currentTarget.classList.remove('equipment-dragging');
+ document.querySelectorAll('.equipment-drag-over').forEach(row=>row.classList.remove('equipment-drag-over'));
+}
+
 function renderEquipment(){
  const rows=document.getElementById('equipmentRows');
  if(!rows)return;
 
- const items=Array.isArray(equipment)
-   ? equipment
-   : db.get('equipment',[]);
+ const items=Array.isArray(equipment)?equipment:db.get('equipment',[]);
 
  if(!Array.isArray(items) || items.length===0){
-   rows.innerHTML=`<tr><td colspan="11" class="muted">${currentLang==='ar'?'لا توجد معدات متاحة':'No equipment found'}</td></tr>`;
+   rows.innerHTML=`<tr><td colspan="9" class="muted">${currentLang==='ar'?'لا توجد معدات متاحة':'No equipment found'}</td></tr>`;
    return;
  }
 
  const totalAdditions=items.reduce((sum,item)=>sum+Number(item.additions||0),0);
 
- const equipmentRows=items.map((e,i)=>`<tr>
+ const equipmentRows=items.map((e,i)=>`<tr class="equipment-sortable-row" draggable="${permission().edit?'true':'false'}"
+   ondragstart="equipmentDragStart(event,${i})"
+   ondragover="equipmentDragOver(event)"
+   ondragleave="equipmentDragLeave(event)"
+   ondrop="equipmentDrop(event,${i})"
+   ondragend="equipmentDragEnd(event)">
    <td>${escapeHtml(e.asset||'')}</td>
-   <td><b>${escapeHtml(e.name||'')}</b></td>
+   <td><span class="equipment-drag-handle" title="${currentLang==='ar'?'اسحب لتغيير الترتيب':'Drag to reorder'}">☰</span> <b>${escapeHtml(e.name||'')}</b></td>
    <td>${escapeHtml(e.location||'')}</td>
    <td>${e.acquisitionDate?formatDate(e.acquisitionDate):'-'}</td>
    <td>${money(e.additions??0)}</td>
    <td>${escapeHtml(e.condition||'')}</td>
    <td>${escapeHtml(e.status||'')}</td>
    <td>${escapeHtml(e.assigned||'')}</td>
-   <td><div class="row-actions"><button class="iconbtn" onclick="editRecord('equipment',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('equipment',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td>
+   <td><div class="row-actions">
+     <button class="iconbtn equipment-order-btn" type="button" onclick="moveEquipmentUp(${i})" ${i===0?'disabled':''} title="${currentLang==='ar'?'لأعلى':'Move up'}">↑</button>
+     <button class="iconbtn equipment-order-btn" type="button" onclick="moveEquipmentDown(${i})" ${i===items.length-1?'disabled':''} title="${currentLang==='ar'?'لأسفل':'Move down'}">↓</button>
+     <button class="iconbtn" onclick="editRecord('equipment',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button>
+     <button class="iconbtn danger-soft" onclick="del('equipment',${i})">${currentLang==='ar'?'حذف':'Delete'}</button>
+   </div></td>
  </tr>`).join('');
 
  const totalsRow=`<tr class="equipment-total-row">
@@ -773,6 +844,7 @@ function renderEquipment(){
 
  rows.innerHTML=equipmentRows+totalsRow;
 }
+
 function renderFinance(){
  document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
 }
@@ -931,36 +1003,7 @@ function saveForm(e){
    navigateTo('tasks');
  }
 }
-async function del(type,i){
- if(!permission().edit)return;
- if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;
-
- if(type==='projects'){
-   projects.splice(i,1);
-   localStorage.setItem('ment_projects',JSON.stringify(projects));
- }else if(type==='vendors'){
-   vendors.splice(i,1);
-   localStorage.setItem('ment_vendors',JSON.stringify(vendors));
- }else if(type==='equipment'){
-   equipment.splice(i,1);
-   localStorage.setItem('ment_equipment',JSON.stringify(equipment));
- }
-
- renderCurrentPage(type);
-
- if(cloudEnabled && currentUser && cloudReady && cloudLoadSucceeded){
-   try{
-     await window.MentCloud.saveState({roadmap,projects,tasks,vendors,equipment});
-     const el=document.getElementById('cloudStatus');
-     if(el)el.textContent='Saved to cloud';
-   }catch(error){
-     console.error('Delete cloud save failed:',error);
-     showTaskMessage(currentLang==='ar'?'تم الحذف محليًا لكن فشل الحفظ على السحابة':'Deleted locally, but cloud save failed',true);
-   }
- }else{
-   scheduleCloudSave();
- }
-}
+function del(type,i){if(!permission().edit)return;if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;if(type==='projects'){projects.splice(i,1);db.set('projects',projects)}if(type==='vendors'){vendors.splice(i,1);db.set('vendors',vendors)}if(type==='equipment'){equipment.splice(i,1);db.set('equipment',equipment)}renderAll()}
 
 function getBrowserState(){
  return {
@@ -1036,6 +1079,12 @@ function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل ال�
  style.textContent=`
    .equipment-total-row td{background:#eef1f7;font-weight:700;border-top:2px solid #cfd5e3;}
    .equipment-total-row td:nth-child(5){white-space:nowrap;}
+   .equipment-sortable-row{transition:opacity .15s,background .15s;}
+   .equipment-sortable-row.equipment-dragging{opacity:.45;}
+   .equipment-sortable-row.equipment-drag-over td{background:#fff3cf;}
+   .equipment-drag-handle{display:inline-block;cursor:grab;user-select:none;margin-inline-end:7px;color:#70758a;font-size:17px;}
+   .equipment-drag-handle:active{cursor:grabbing;}
+   .equipment-order-btn:disabled{opacity:.35;cursor:not-allowed;}
  `;
  document.head.appendChild(style);
 })();
@@ -1060,9 +1109,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
        tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
        localStorage.setItem('ment_tasks',JSON.stringify(tasks));
        vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
-       equipment=Array.isArray(cloudState?.equipment)
-         ? cloudState.equipment
-         : db.get('equipment',SEED_EQUIPMENT);
+       equipment=mergeMediaAssetsIntoEquipment(
+         Array.isArray(cloudState?.equipment)?cloudState.equipment:db.get('equipment',SEED_EQUIPMENT)
+       );
        localStorage.setItem('ment_equipment',JSON.stringify(equipment));
        cloudReady=true;
      }
