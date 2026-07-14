@@ -12,7 +12,7 @@ const translations={
   "status.Planning":"Planning","status.In Progress":"In Progress","status.Review":"Review","status.Completed":"Completed","status.To Do":"To Do",
   "common.week":"Week","common.day":"Day","common.deliverable":"Deliverable","common.revenue":"revenue","common.cost":"cost","common.profit":"profit",
   "message.allCompleted":"All roadmap tasks completed.","language":"العربية",
-  "finance.totalCost":"Total Cost","finance.suggestedPrice":"Suggested Price","finance.expectedProfit":"Expected Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Revenue","table.cost":"Cost","table.profit":"Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.rate":"Rate","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Additions","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Revenue","form.actualCost":"Actual Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.dayRate":"Day Rate","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Additions","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
+  "finance.totalCost":"Total Cost","finance.suggestedPrice":"Suggested Price","finance.expectedProfit":"Expected Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Base Revenue","table.companyPercent":"Company %","table.vat":"VAT 14%","table.totalRevenue":"Total","table.cost":"Cost","table.profit":"Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.rate":"Rate","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Additions","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Base Revenue","form.companyPercent":"Company Percentage %","form.addVat":"Add VAT 14%?","form.actualCost":"Actual Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.dayRate":"Day Rate","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Additions","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
  },
  ar:{
   "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات",
@@ -26,7 +26,7 @@ const translations={
   "status.Planning":"تخطيط","status.In Progress":"قيد التنفيذ","status.Review":"مراجعة","status.Completed":"مكتمل","status.To Do":"لم يبدأ",
   "common.week":"الأسبوع","common.day":"اليوم","common.deliverable":"المخرج المطلوب","common.revenue":"إيرادات","common.cost":"تكلفة","common.profit":"ربح",
   "message.allCompleted":"تم الانتهاء من جميع مهام الخطة.","language":"English",
-  "finance.totalCost":"إجمالي التكلفة","finance.suggestedPrice":"السعر المقترح","finance.expectedProfit":"الربح المتوقع","table.project":"المشروع","table.client":"العميل","table.type":"النوع","table.projectDate":"تاريخ المشروع","table.brief":"البريف","table.status":"الحالة","table.revenue":"الإيراد","table.cost":"التكلفة","table.profit":"الربح","table.name":"الاسم","table.category":"التصنيف","table.phone":"الهاتف","table.rate":"السعر","table.rating":"التقييم","table.assetId":"كود المعدة","table.equipment":"المعدة","table.condition":"الحالة الفنية","table.assignedTo":"مُسند إلى","table.location":"الموقع","table.acquisitionDate":"تاريخ الاستحواذ","table.assetValue":"قيمة الأصل","table.additions":"الإضافات","finance.crewCost":"تكلفة الفريق","finance.equipmentCost":"تكلفة المعدات","finance.transportation":"الانتقالات","finance.postProduction":"ما بعد الإنتاج","finance.margin":"هامش الربح %","actions.calculate":"احسب","actions.exportJson":"تصدير JSON","actions.importJson":"استيراد JSON","actions.resetData":"إعادة ضبط البيانات","data.recovery":"استعادة البيانات","data.recoveryHelp":"استخدم هذه الخيارات فقط إذا لم تظهر بياناتك بعد تحديث الموقع.","data.restoreBrowser":"استعادة بيانات المتصفح إلى السحابة","data.restoreSnapshot":"استعادة النسخة المحفوظة","form.projectName":"اسم المشروع","form.client":"العميل","form.projectType":"نوع المشروع","form.projectDate":"تاريخ المشروع","form.projectBrief":"بريف المشروع","form.status":"الحالة","form.revenue":"الإيراد","form.actualCost":"التكلفة الفعلية","form.taskTitle":"اسم المهمة","form.project":"المشروع","form.owner":"المسؤول","form.dueDate":"تاريخ التسليم","form.description":"الوصف","form.vendorName":"اسم المورد","form.category":"التصنيف","form.phone":"الهاتف","form.dayRate":"سعر اليوم","form.rating":"التقييم من 1 إلى 5","form.equipmentName":"اسم المعدة","form.assetId":"كود المعدة","form.condition":"الحالة الفنية","form.assignedTo":"مُسند إلى","form.location":"الموقع","form.acquisitionDate":"تاريخ الاستحواذ","form.assetValue":"قيمة الأصل","form.additions":"الإضافات","form.save":"حفظ","form.saveChanges":"حفظ التعديلات","form.saveTask":"حفظ المهمة","form.newProject":"مشروع جديد","form.newTask":"مهمة جديدة","form.newVendor":"مورد جديد","form.newEquipment":"معدة جديدة","reports.monthlyPerformance":"الأداء الشهري","reports.projectPerformance":"أداء المشروعات","reports.vendorPerformance":"أداء الموردين","reports.roadmapPerformance":"أداء خطة الـ40 يوم","reports.completedProjects":"المشروعات المكتملة","reports.avgMargin":"متوسط هامش الربح","reports.topVendor":"أفضل مورد","reports.roadmapDone":"المهام المكتملة من الخطة"
+  "finance.totalCost":"إجمالي التكلفة","finance.suggestedPrice":"السعر المقترح","finance.expectedProfit":"الربح المتوقع","table.project":"المشروع","table.client":"العميل","table.type":"النوع","table.projectDate":"تاريخ المشروع","table.brief":"البريف","table.status":"الحالة","table.revenue":"الإيراد الأساسي","table.companyPercent":"نسبة الشركة %","table.vat":"ضريبة 14%","table.totalRevenue":"الإجمالي","table.cost":"التكلفة","table.profit":"الربح","table.name":"الاسم","table.category":"التصنيف","table.phone":"الهاتف","table.rate":"السعر","table.rating":"التقييم","table.assetId":"كود المعدة","table.equipment":"المعدة","table.condition":"الحالة الفنية","table.assignedTo":"مُسند إلى","table.location":"الموقع","table.acquisitionDate":"تاريخ الاستحواذ","table.assetValue":"قيمة الأصل","table.additions":"الإضافات","finance.crewCost":"تكلفة الفريق","finance.equipmentCost":"تكلفة المعدات","finance.transportation":"الانتقالات","finance.postProduction":"ما بعد الإنتاج","finance.margin":"هامش الربح %","actions.calculate":"احسب","actions.exportJson":"تصدير JSON","actions.importJson":"استيراد JSON","actions.resetData":"إعادة ضبط البيانات","data.recovery":"استعادة البيانات","data.recoveryHelp":"استخدم هذه الخيارات فقط إذا لم تظهر بياناتك بعد تحديث الموقع.","data.restoreBrowser":"استعادة بيانات المتصفح إلى السحابة","data.restoreSnapshot":"استعادة النسخة المحفوظة","form.projectName":"اسم المشروع","form.client":"العميل","form.projectType":"نوع المشروع","form.projectDate":"تاريخ المشروع","form.projectBrief":"بريف المشروع","form.status":"الحالة","form.revenue":"الإيراد الأساسي","form.companyPercent":"نسبة الشركة %","form.addVat":"إضافة ضريبة 14%؟","form.actualCost":"التكلفة الفعلية","form.taskTitle":"اسم المهمة","form.project":"المشروع","form.owner":"المسؤول","form.dueDate":"تاريخ التسليم","form.description":"الوصف","form.vendorName":"اسم المورد","form.category":"التصنيف","form.phone":"الهاتف","form.dayRate":"سعر اليوم","form.rating":"التقييم من 1 إلى 5","form.equipmentName":"اسم المعدة","form.assetId":"كود المعدة","form.condition":"الحالة الفنية","form.assignedTo":"مُسند إلى","form.location":"الموقع","form.acquisitionDate":"تاريخ الاستحواذ","form.assetValue":"قيمة الأصل","form.additions":"الإضافات","form.save":"حفظ","form.saveChanges":"حفظ التعديلات","form.saveTask":"حفظ المهمة","form.newProject":"مشروع جديد","form.newTask":"مهمة جديدة","form.newVendor":"مورد جديد","form.newEquipment":"معدة جديدة","reports.monthlyPerformance":"الأداء الشهري","reports.projectPerformance":"أداء المشروعات","reports.vendorPerformance":"أداء الموردين","reports.roadmapPerformance":"أداء خطة الـ40 يوم","reports.completedProjects":"المشروعات المكتملة","reports.avgMargin":"متوسط هامش الربح","reports.topVendor":"أفضل مورد","reports.roadmapDone":"المهام المكتملة من الخطة"
  }
 };
 const roadmapArabic={
@@ -200,7 +200,7 @@ async function login(email,password){
    };
    const cloudState=await loadCloudStateIntoLocal();
    roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
-   projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',...p}));
+   projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',companyPercent:0,addVat:false,...p}));
    tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
    localStorage.setItem('ment_tasks',JSON.stringify(tasks));
    vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
@@ -482,10 +482,17 @@ function normalizeTasksCollection(collection){
 
 let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
 tasks=normalizeTasksCollection(db.get('tasks',[])), vendors=db.get('vendors',[]), equipment=db.get('equipment',SEED_EQUIPMENT);
-projects=projects.map(p=>({projectDate:'',brief:'',...p}));
+projects=projects.map(p=>({projectDate:'',brief:'',companyPercent:0,addVat:false,...p}));
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
-const profit=p=>Number(p.revenue||0)-Number(p.cost||0);
+const projectBaseRevenue=p=>Number(p.revenue||0);
+const projectCompanyPercent=p=>Number(p.companyPercent||0);
+const projectCompanyFee=p=>projectBaseRevenue(p)*projectCompanyPercent(p)/100;
+const projectSubtotal=p=>projectBaseRevenue(p)+projectCompanyFee(p);
+const projectVat=p=>(p.addVat===true||p.addVat==='true')?projectSubtotal(p)*0.14:0;
+const projectTotal=p=>projectSubtotal(p)+projectVat(p);
+// VAT is not counted as profit because it is payable tax.
+const profit=p=>projectSubtotal(p)-Number(p.cost||0);
 function formatDate(value){
  if(!value)return '-';
  const d=new Date(value+'T00:00:00');
@@ -628,7 +635,7 @@ function renderAll(){
  applyLanguage();
 }
 function renderDashboard(){
- const revenue=projects.reduce((s,p)=>s+Number(p.revenue||0),0), cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
+ const revenue=projects.reduce((s,p)=>s+projectTotal(p),0), cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
  const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
  const pct=Math.round(completedRoad/roadmap.length*100);
  document.getElementById('kpis').innerHTML=[
@@ -682,7 +689,7 @@ function renderProjects(){
 <td>${p.projectDate?formatDate(p.projectDate):'-'}</td>
 <td><div class="brief-preview" title="${escapeHtml(p.brief||'')}">${escapeHtml(p.brief||'-')}</div></td>
 <td><span class="pill ${p.status==='Completed'?'completed':'progress'}">${escapeHtml(p.status||'')}</span></td>
-${permission().finance?`<td>${money(p.revenue)}</td><td>${money(p.cost)}</td><td><b>${money(profit(p))}</b></td>`:`<td colspan="3">Restricted</td>`}
+${permission().finance?`<td>${money(projectBaseRevenue(p))}</td><td>${projectCompanyPercent(p)}%</td><td>${(p.addVat===true||p.addVat==='true')?money(projectVat(p)):'—'}</td><td><b>${money(projectTotal(p))}</b></td><td>${money(p.cost)}</td><td><b>${money(profit(p))}</b></td>`:`<td colspan="6">Restricted</td>`}
 <td><div class="row-actions"><button class="iconbtn" onclick="editRecord('project',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('projects',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td>
 </tr>`).join('');
 }
@@ -836,14 +843,14 @@ function renderEquipment(){
 }
 
 function renderFinance(){
- document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
+ document.getElementById('profitability').innerHTML=projects.map(p=>{const mar=projectSubtotal(p)?Math.round(profit(p)/projectSubtotal(p)*100):0;return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${money(profit(p))} · ${mar}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,mar))}%"></i></div></div>`}).join('');
 }
 
 function renderReports(){
- const revenue=projects.reduce((s,p)=>s+Number(p.revenue||0),0);
+ const revenue=projects.reduce((s,p)=>s+projectTotal(p),0);
  const totalCost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
  const completed=projects.filter(p=>p.status==='Completed').length;
- const margins=projects.filter(p=>Number(p.revenue)>0).map(p=>profit(p)/Number(p.revenue)*100);
+ const margins=projects.filter(p=>projectSubtotal(p)>0).map(p=>profit(p)/projectSubtotal(p)*100);
  const avgMargin=margins.length?Math.round(margins.reduce((a,b)=>a+b,0)/margins.length):0;
  const done=roadmap.filter(r=>r.status==='Completed').length;
  const topVendor=[...vendors].sort((a,b)=>Number(b.rating||0)-Number(a.rating||0))[0];
@@ -864,7 +871,7 @@ function renderReports(){
 
  const pp=document.getElementById('projectPerformance');
  if(pp) pp.innerHTML=projects.map(p=>{
-  const margin=Number(p.revenue)?Math.round(profit(p)/Number(p.revenue)*100):0;
+  const margin=projectSubtotal(p)?Math.round(profit(p)/projectSubtotal(p)*100):0;
   return `<div class="progressrow"><div class="meta"><span>${p.name}</span><b>${margin}%</b></div><div class="track"><i style="width:${Math.max(0,Math.min(100,margin))}%"></i></div></div>`;
  }).join('')||'-';
 
@@ -891,8 +898,10 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['projectDate','Project Date','date'],
  ['brief','Project Brief','textarea'],
  ['status','Status'],
- ['revenue','Revenue','number'],
- ['cost','Actual Cost','number']
+ ['revenue',tr('form.revenue'),'number'],
+ ['companyPercent',tr('form.companyPercent'),'number'],
+ ['addVat',tr('form.addVat'),'vat-select'],
+ ['cost',tr('form.actualCost'),'number']
 ]],
  task:[tr('form.newTask'),[
  ['title',tr('form.taskTitle'),'text',true],
@@ -937,6 +946,14 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
      </label>`;
    }
 
+   if(f[2]==='vat-select'){
+     const enabled=source && (source[f[0]]===true || source[f[0]]==='true');
+     return `<label>${f[1]}<select name="${f[0]}">
+       <option value="false" ${!enabled?'selected':''}>${currentLang==='ar'?'لا':'No'}</option>
+       <option value="true" ${enabled?'selected':''}>${currentLang==='ar'?'نعم — 14%':'Yes — 14%'}</option>
+     </select></label>`;
+   }
+
    if(f[2]==='task-status'){
      const statuses=['To Do','In Progress','Review','Completed'];
      return `<label>${f[1]}<select name="${f[0]}" ${required}>
@@ -956,7 +973,14 @@ function saveForm(e){
  e.preventDefault();
  const obj=Object.fromEntries(new FormData(e.target).entries()),type=e.target.dataset.type;
  const idx=e.target.dataset.editIndex===''?null:Number(e.target.dataset.editIndex);
- if(type==='project'){idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};db.set('projects',projects)}
+ if(type==='project'){
+   obj.revenue=Number(obj.revenue||0);
+   obj.companyPercent=Number(obj.companyPercent||0);
+   obj.cost=Number(obj.cost||0);
+   obj.addVat=obj.addVat==='true';
+   idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};
+   db.set('projects',projects);
+ }
  if(type==='task'){
    const allowedStatuses=['To Do','In Progress','Review','Completed'];
    obj.title=(obj.title||'').trim();
@@ -1125,7 +1149,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
        };
        const cloudState=await loadCloudStateIntoLocal();
        roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
-       projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',...p}));
+       projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(p=>({projectDate:'',brief:'',companyPercent:0,addVat:false,...p}));
        tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
        localStorage.setItem('ment_tasks',JSON.stringify(tasks));
        vendors=Array.isArray(cloudState?.vendors)?cloudState.vendors:db.get('vendors',[]);
