@@ -123,3 +123,18 @@ html[dir="rtl"] .toolbar{direction:rtl}
   #appSidebar{transform:none!important}
   #navRoot .nav{font-size:14px!important}
 }
+
+
+/* Task details upgrade */
+.task-start{margin-top:7px;color:#596176!important}
+.task-info-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.task-info-chip{display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;background:#eef1f7;color:#465066;font-size:10px;font-weight:700}
+.task-link-actions{display:flex;align-items:center;gap:7px;margin:8px 0}
+.task-reference-link{display:inline-flex;align-items:center;text-decoration:none;background:#e7ecff;color:#07145c;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800}
+.task-reference-link:hover{text-decoration:underline}
+.task-note-preview{background:#f7f8fb;border-left:3px solid var(--yellow);padding:8px;border-radius:6px;white-space:pre-wrap;max-height:90px;overflow:auto}
+.dark-mode .task-info-chip{background:#252e42;color:#e8ecf5}
+.dark-mode .task-reference-link{background:#253154;color:#fff}
+.dark-mode .task-note-preview{background:#20283a}
+#modal .modalbox{width:min(680px,100%)}
+#modal textarea[name=\"creativeBrief\"],#modal textarea[name=\"requirements\"],#modal textarea[name=\"deliverables\"],#modal textarea[name=\"executionNotes\"]{min-height:120px}
