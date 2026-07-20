@@ -157,7 +157,18 @@ let currentUser=db.get('session',null);
 function permission(){
  if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
  const base=ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer;
- const pages=Array.isArray(currentUser.permissions)?currentUser.permissions:base.pages;
+
+ // Admin must never lose the sidebar because of an empty/old permissions array.
+ // This also automatically gives the admin access to newly added pages.
+ const storedPages=Array.isArray(currentUser.permissions)
+   ? currentUser.permissions.filter(page=>ACCESS_PAGES.some(item=>item.id===page))
+   : [];
+ const pages=currentUser.role==='Admin'
+   ? [...base.pages]
+   : storedPages.length
+     ? storedPages
+     : [...base.pages];
+
  return {
    ...base,
    pages,
