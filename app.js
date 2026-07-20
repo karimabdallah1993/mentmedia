@@ -496,6 +496,12 @@ function normalizeTasksCollection(collection){
    mentionEmail:task.mentionEmail||'',
    priority:task.priority||'Medium',
    startDate:task.startDate||'',
+   startTime:task.startTime||'',
+   referenceLink:task.referenceLink||'',
+   creativeBrief:task.creativeBrief||'',
+   requirements:task.requirements||'',
+   deliverables:task.deliverables||'',
+   executionNotes:task.executionNotes||'',
    description:task.description||''
  }));
 }
@@ -753,14 +759,31 @@ function renderTasks(){
      return `<div class="taskcard" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,'${t.id}')" ondragend="taskDragEnd(event)">
        <div class="task-title-row"><b>${escapeHtml(t.title||'')}</b><span class="priority-badge priority-${String(t.priority||'Medium').toLowerCase()}">${escapeHtml(t.priority||'Medium')}</span></div>
        <small>${escapeHtml(t.project|| (currentLang==='ar'?'عام / داخلي':'General / Internal'))} · ${escapeHtml(t.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}</small>
+       ${t.startDate?`<small class="task-start">${currentLang==='ar'?'الدخول':'Starts'}: ${formatDate(t.startDate)}${t.startTime?' · '+escapeHtml(t.startTime):''}</small>`:''}
        ${t.dueDate?`<div class="task-deadline"><small>${currentLang==='ar'?'التسليم':'Due'}: ${formatDate(t.dueDate)}${t.dueTime?' · '+escapeHtml(t.dueTime):''}</small><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`:''}
+       <div class="task-info-chips">
+         ${t.creativeBrief?`<span class="task-info-chip">📝 ${currentLang==='ar'?'البريف':'Brief'}</span>`:''}
+         ${t.requirements?`<span class="task-info-chip">✅ ${currentLang==='ar'?'متطلبات':'Requirements'}</span>`:''}
+         ${t.deliverables?`<span class="task-info-chip">📦 ${currentLang==='ar'?'مخرجات':'Deliverables'}</span>`:''}
+       </div>
+       ${t.referenceLink?`<div class="task-link-actions"><a class="task-reference-link" href="${escapeHtml(t.referenceLink)}" target="_blank" rel="noopener noreferrer">🔗 ${currentLang==='ar'?'فتح الريفرنس':'Open Reference'}</a><button class="iconbtn" type="button" onclick="copyTaskReference('${t.id}')">${currentLang==='ar'?'نسخ':'Copy'}</button></div>`:''}
        ${t.mentionEmail?`<small>${currentLang==='ar'?'تم إرسال تنبيه إلى':'Mentioned'}: ${escapeHtml(t.mentionEmail)}</small>`:''}
+       ${t.executionNotes?`<p class="task-note-preview"><b>${currentLang==='ar'?'ملاحظات:':'Notes:'}</b> ${escapeHtml(t.executionNotes)}</p>`:''}
        ${t.description?`<p>${escapeHtml(t.description)}</p>`:''}
        <select onchange="moveTask('${t.id}',this.value)">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}</select>
        <div class="task-actions"><button class="iconbtn" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="deleteTask('${t.id}')">${currentLang==='ar'?'حذف':'Delete'}</button></div>
      </div>`;
    }).join('')}
  </div>`).join('');
+}
+function copyTaskReference(id){
+ const task=tasks.find(item=>item.id===id);
+ if(!task?.referenceLink)return;
+ navigator.clipboard?.writeText(task.referenceLink).then(()=>{
+   showTaskMessage(currentLang==='ar'?'تم نسخ لينك الريفرنس':'Reference link copied');
+ }).catch(()=>{
+   prompt(currentLang==='ar'?'انسخ اللينك':'Copy link',task.referenceLink);
+ });
 }
 function deleteTask(id){
  if(!permission().edit)return;
@@ -1035,11 +1058,17 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  task:[tr('form.newTask'),[
  ['title',tr('form.taskTitle'),'text',true],
  ['priority',currentLang==='ar'?'الأولوية':'Priority','priority-select',true],
- ['startDate',currentLang==='ar'?'تاريخ البدء':'Start Date','date',false],
  ['project',tr('form.project'),'project-combobox',false],
  ['owner',tr('form.owner'),'text',false],
- ['dueDate',tr('form.dueDate'),'date',false],
- ['dueTime',tr('form.dueTime'),'time',false],
+ ['startDate',currentLang==='ar'?'تاريخ دخول التاسك':'Task Start Date','date',false],
+ ['startTime',currentLang==='ar'?'وقت دخول التاسك':'Task Start Time','time',false],
+ ['dueDate',currentLang==='ar'?'تاريخ تسليم التاسك':'Task Due Date','date',false],
+ ['dueTime',currentLang==='ar'?'وقت تسليم التاسك':'Task Due Time','time',false],
+ ['referenceLink',currentLang==='ar'?'لينك الريفرنس':'Reference Link','url',false],
+ ['creativeBrief',currentLang==='ar'?'البريف':'Creative Brief','textarea',false],
+ ['requirements',currentLang==='ar'?'متطلبات إتمام العمل':'Work Requirements','textarea',false],
+ ['deliverables',currentLang==='ar'?'المخرجات المطلوبة':'Deliverables','textarea',false],
+ ['executionNotes',currentLang==='ar'?'ملاحظات التنفيذ':'Execution Notes','textarea',false],
  ['mentionEmail',tr('form.mentionEmail'),'email',false],
  ['description',tr('form.description'),'textarea',false],
  ['status',tr('form.status'),'task-status',true]
@@ -1128,6 +1157,12 @@ function saveForm(e){
    obj.owner=(obj.owner||'').trim();
    obj.mentionEmail=(obj.mentionEmail||'').trim();
    obj.dueTime=(obj.dueTime||'').trim();
+   obj.startTime=(obj.startTime||'').trim();
+   obj.referenceLink=(obj.referenceLink||'').trim();
+   obj.creativeBrief=(obj.creativeBrief||'').trim();
+   obj.requirements=(obj.requirements||'').trim();
+   obj.deliverables=(obj.deliverables||'').trim();
+   obj.executionNotes=(obj.executionNotes||'').trim();
    obj.priority=obj.priority||'Medium';
    obj.startDate=obj.startDate||'';
    obj.description=(obj.description||'').trim();
@@ -1321,7 +1356,7 @@ function clearActivityLog(){if(confirm('Clear activity log?')){activityLog=[];pe
 function renderCalendar(){const grid=document.getElementById('calendarGrid');if(!grid)return;const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();document.getElementById('calendarTitle').textContent=new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric'}).format(calendarCursor);const first=new Date(y,m,1),last=new Date(y,m+1,0);const cells=[];for(let i=0;i<first.getDay();i++)cells.push(null);for(let d=1;d<=last.getDate();d++)cells.push(new Date(y,m,d));grid.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="calendar-weekday">${x}</div>`).join('')+cells.map(date=>{if(!date)return'<div class="calendar-day empty"></div>';const key=date.toISOString().slice(0,10);const dayTasks=tasks.filter(t=>t.dueDate===key);const dayProjects=projects.filter(p=>p.projectDate===key);return`<div class="calendar-day ${key===new Date().toISOString().slice(0,10)?'today':''}"><b>${date.getDate()}</b>${dayProjects.map(p=>`<button class="calendar-event project" onclick="openProjectDetails(${projects.indexOf(p)})">${escapeHtml(p.name)}</button>`).join('')}${dayTasks.map(t=>`<button class="calendar-event task" onclick="navigateTo('tasks')">${escapeHtml(t.title)}</button>`).join('')}</div>`}).join('');}
 function changeCalendarMonth(n){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+n,1);renderCalendar()}
 function calendarToday(){calendarCursor=new Date();renderCalendar()}
-function initGlobalSearch(){const input=document.getElementById('globalSearch'),box=document.getElementById('globalSearchResults');if(!input||!box)return;input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove('show');return;}const results=[];projects.forEach((p,i)=>{if(`${p.name} ${p.client} ${p.brief}`.toLowerCase().includes(q))results.push({label:p.name,sub:'Project · '+p.client,go:()=>openProjectDetails(i)})});tasks.forEach(t=>{if(`${t.title} ${t.project} ${t.owner}`.toLowerCase().includes(q))results.push({label:t.title,sub:'Task · '+t.project,go:()=>navigateTo('tasks')})});equipment.forEach(e=>{if(`${e.asset} ${e.name} ${e.location}`.toLowerCase().includes(q))results.push({label:e.name,sub:'Equipment · '+e.asset,go:()=>navigateTo('equipment')})});box.innerHTML=results.slice(0,8).map((r,i)=>`<button data-index="${i}"><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.sub)}</small></button>`).join('')||'<div class="empty-state">No results</div>';box.classList.add('show');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{results[Number(b.dataset.index)].go();box.classList.remove('show');input.value='';});});document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))box.classList.remove('show')});}
+function initGlobalSearch(){const input=document.getElementById('globalSearch'),box=document.getElementById('globalSearchResults');if(!input||!box)return;input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove('show');return;}const results=[];projects.forEach((p,i)=>{if(`${p.name} ${p.client} ${p.brief}`.toLowerCase().includes(q))results.push({label:p.name,sub:'Project · '+p.client,go:()=>openProjectDetails(i)})});tasks.forEach(t=>{if(`${t.title} ${t.project} ${t.owner} ${t.creativeBrief||''} ${t.requirements||''} ${t.deliverables||''} ${t.executionNotes||''}`.toLowerCase().includes(q))results.push({label:t.title,sub:'Task · '+t.project,go:()=>navigateTo('tasks')})});equipment.forEach(e=>{if(`${e.asset} ${e.name} ${e.location}`.toLowerCase().includes(q))results.push({label:e.name,sub:'Equipment · '+e.asset,go:()=>navigateTo('equipment')})});box.innerHTML=results.slice(0,8).map((r,i)=>`<button data-index="${i}"><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.sub)}</small></button>`).join('')||'<div class="empty-state">No results</div>';box.classList.add('show');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{results[Number(b.dataset.index)].go();box.classList.remove('show');input.value='';});});document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))box.classList.remove('show')});}
 function initDarkMode(){const btn=document.getElementById('darkModeBtn');const apply=()=>document.documentElement.classList.toggle('dark-mode',localStorage.getItem('ment_dark')==='1');apply();btn?.addEventListener('click',()=>{localStorage.setItem('ment_dark',localStorage.getItem('ment_dark')==='1'?'0':'1');apply();});}
 
 document.addEventListener('DOMContentLoaded',async()=>{
