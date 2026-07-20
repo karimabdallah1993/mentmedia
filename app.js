@@ -1375,10 +1375,11 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['phone',currentLang==='ar'?'الهاتف':'Phone'],
  ['website',currentLang==='ar'?'الموقع الإلكتروني':'Website','url'],
  ['careersUrl',currentLang==='ar'?'رابط الوظائف':'Careers URL','url'],
- ['logoUrl',currentLang==='ar'?'رابط الشعار':'Logo URL','url'],
- ['brandPrimary',currentLang==='ar'?'اللون الأساسي':'Primary Color','color'],
- ['brandSecondary',currentLang==='ar'?'اللون الثانوي':'Secondary Color','color'],
- ['brandAccent',currentLang==='ar'?'لون مساعد':'Accent Color','color'],
+ ['logoUrl',currentLang==='ar'?'الشعار':'Logo','logo-upload'],
+ ['logoText',currentLang==='ar'?'النص البديل للشعار':'Logo Fallback Text'],
+ ['brandPrimary',currentLang==='ar'?'اللون الأساسي':'Primary Color','brand-color'],
+ ['brandSecondary',currentLang==='ar'?'اللون الثانوي':'Secondary Color','brand-color'],
+ ['brandAccent',currentLang==='ar'?'لون مساعد':'Accent Color','brand-color'],
  ['brandFont',currentLang==='ar'?'خط الهوية':'Brand Font'],
  ['tagline',currentLang==='ar'?'الشعار النصي':'Tagline'],
  ['brief',currentLang==='ar'?'نبذة الشركة':'Company Brief','textarea'],
@@ -1402,6 +1403,36 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
 
    if(f[2]==='textarea'){
      return `<label>${f[1]}<textarea name="${f[0]}" rows="4" ${required}>${value}</textarea></label>`;
+   }
+
+   if(f[2]==='logo-upload'){
+     const preview=value
+       ? `<img src="${value}" alt="Logo preview" onerror="this.style.display='none'">`
+       : `<span>${currentLang==='ar'?'لا يوجد شعار':'No logo'}</span>`;
+     return `<label>${f[1]}
+       <div class="client-logo-editor">
+         <div class="client-logo-preview" id="clientLogoPreview">${preview}</div>
+         <div class="client-logo-controls">
+           <input name="${f[0]}" id="clientLogoUrl" type="text" value="${value}" placeholder="https://... or upload an image">
+           <label class="upload logo-upload-button">${currentLang==='ar'?'رفع شعار من الجهاز':'Upload Logo'}
+             <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="handleClientLogoUpload(event)">
+           </label>
+           <button type="button" class="iconbtn danger-soft" onclick="clearClientLogo()">${currentLang==='ar'?'حذف الشعار':'Remove Logo'}</button>
+         </div>
+       </div>
+       <small class="field-help">${currentLang==='ar'?'يمكنك لصق رابط للشعار أو رفع صورة من الجهاز.':'Paste a logo URL or upload an image from your device.'}</small>
+     </label>`;
+   }
+
+   if(f[2]==='brand-color'){
+     const fallback=f[0]==='brandPrimary'?'#111827':f[0]==='brandSecondary'?'#d4a72c':'#ffffff';
+     const colorValue=(source?.[f[0]]||fallback);
+     return `<label>${f[1]}
+       <div class="brand-color-editor">
+         <input class="brand-color-picker" type="color" value="${escapeHtml(colorValue)}" oninput="syncBrandColor(this,'${f[0]}')">
+         <input class="brand-color-text" id="${f[0]}Text" name="${f[0]}" type="text" value="${escapeHtml(colorValue)}" pattern="^#[0-9A-Fa-f]{6}$" oninput="syncBrandColorText(this)" required>
+       </div>
+     </label>`;
    }
 
    if(f[2]==='project-combobox'){
@@ -1445,6 +1476,45 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
    return `<label>${f[1]}<input name="${f[0]}" type="${f[2]||'text'}" value="${value}" ${required}></label>`;
  }).join('')+`<button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button>`;
  form.onsubmit=saveForm;document.getElementById('modal').classList.add('show');
+}
+
+
+function handleClientLogoUpload(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+ const maxBytes=2*1024*1024;
+ if(file.size>maxBytes){
+   alert(currentLang==='ar'?'حجم الشعار يجب ألا يتجاوز 2 ميجابايت.':'Logo image must be 2 MB or smaller.');
+   event.target.value='';
+   return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+   const value=String(reader.result||'');
+   const input=document.getElementById('clientLogoUrl');
+   const preview=document.getElementById('clientLogoPreview');
+   if(input)input.value=value;
+   if(preview)preview.innerHTML=`<img src="${value}" alt="Logo preview">`;
+ };
+ reader.onerror=()=>alert(currentLang==='ar'?'تعذر قراءة ملف الشعار.':'Could not read the logo file.');
+ reader.readAsDataURL(file);
+}
+function clearClientLogo(){
+ const input=document.getElementById('clientLogoUrl');
+ const preview=document.getElementById('clientLogoPreview');
+ if(input)input.value='';
+ if(preview)preview.innerHTML=`<span>${currentLang==='ar'?'لا يوجد شعار':'No logo'}</span>`;
+}
+function syncBrandColor(picker,name){
+ const text=document.getElementById(`${name}Text`);
+ if(text)text.value=picker.value.toUpperCase();
+}
+function syncBrandColorText(input){
+ const value=String(input.value||'').trim();
+ if(/^#[0-9A-Fa-f]{6}$/.test(value)){
+   const picker=input.parentElement?.querySelector('.brand-color-picker');
+   if(picker)picker.value=value;
+ }
 }
 
 function editRecord(type,index){if(permission().edit)openModal(type,index)}
