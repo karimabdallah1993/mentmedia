@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=2026072010">
+<link rel="stylesheet" href="styles.css?v=20260720v32">
 </head>
 <body>
 
@@ -35,6 +35,7 @@
     <button class="nav active" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
+    <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
     <button class="nav" data-page="equipment" data-i18n="nav.equipment">Equipment</button>
     <button class="nav" data-page="finance" data-i18n="nav.finance">Finance</button>
@@ -93,9 +94,18 @@
   <div class="kanban" id="taskBoard"></div>
 </section>
 
+
+<section id="crm" class="page">
+  <div class="toolbar"><button class="primary" onclick="openModal('client')">+ New Client</button></div>
+  <div class="tablewrap"><table><thead><tr>
+    <th>Client</th><th>Industry</th><th>Contact</th><th>Email</th><th>Phone</th>
+    <th>Projects</th><th>Active</th><th>Revenue</th><th>Outstanding</th><th></th>
+  </tr></thead><tbody id="clientRows"></tbody></table></div>
+</section>
+
 <section id="vendors" class="page">
   <div class="toolbar"><button class="primary" onclick="openModal('vendor')"><span data-i18n="actions.newVendor">+ New Vendor</span></button></div>
-  <div class="tablewrap"><table><thead><tr><th data-i18n="table.name">Name</th><th data-i18n="table.category">Category</th><th data-i18n="table.phone">Phone</th><th data-i18n="table.rate">Rate</th><th data-i18n="table.rating">Rating</th><th></th></tr></thead><tbody id="vendorRows"></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th data-i18n="table.name">Name</th><th data-i18n="table.category">Category</th><th data-i18n="table.phone">Phone</th><th data-i18n="table.rate">Rate</th><th data-i18n="table.rating">Rating</th><th>Quality</th><th>Commitment</th><th></th></tr></thead><tbody id="vendorRows"></tbody></table></div>
 </section>
 
 <section id="equipment" class="page">
@@ -183,6 +193,7 @@
 
 
 <div id="notificationDrawer" class="notification-drawer" aria-hidden="true"><div class="notification-head"><h3>Notifications</h3><button class="iconbtn" onclick="toggleNotifications(false)">×</button></div><div id="notificationList"></div></div>
+<div id="clientDetailsModal" class="modal"><div class="modalbox project-details-box"><button class="close" onclick="closeClientDetails()">×</button><div id="clientDetailsContent"></div></div></div>
 <div id="projectDetailsModal" class="modal"><div class="modalbox project-details-box"><button class="close" onclick="closeProjectDetails()">×</button><div id="projectDetailsContent"></div></div></div>
 <div class="modal" id="modal"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle"></h2><form id="form"></form></div></div>
 <script>
@@ -193,7 +204,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=2026072010"></script>
-<script src="app.js?v=2026072010"></script>
+<script src="cloud.js?v=20260720v32"></script>
+<script src="app.js?v=20260720v32"></script>
 </body>
 </html>
