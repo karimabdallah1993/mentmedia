@@ -12,7 +12,7 @@ button{cursor:pointer}.primary{border:0;background:var(--navy);color:white;paddi
 .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.column{background:#ebedf3;border-radius:12px;padding:12px;min-height:250px}.column h3{font-size:14px}.taskcard{background:white;border-radius:9px;padding:12px;margin-bottom:9px;border:1px solid var(--line)}.taskcard b{display:block;margin-bottom:6px}.taskcard small{color:var(--muted)}
 label{display:block;font-size:13px;margin-bottom:11px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:5px;background:white}.result{font-size:22px;line-height:1.8}.actions{display:flex;gap:10px;flex-wrap:wrap}.upload{display:inline-block;background:#eef0f7;padding:11px 16px;border-radius:9px;font-weight:700;margin:0}.upload input{display:none}
 .modal{display:none;position:fixed;inset:0;background:rgba(4,7,30,.55);align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalbox{background:white;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:15px;padding:24px;position:relative}.close{position:absolute;right:14px;top:12px;border:0;background:none;font-size:26px}.modalbox h2{margin-top:0}
-@media(max-width:950px){aside{width:80px}.brand div,nav button{font-size:0}.brand img{width:48px}.nav:before{font-size:13px}main{margin-left:80px;width:calc(100% - 80px)}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr 1fr}}
+@media(max-width:950px) and (min-width:621px){aside{width:220px;padding:18px 12px}.brand div{display:flex}.brand img{width:48px}.nav{font-size:13px;padding:11px 12px}main{margin-left:220px;width:calc(100% - 220px);padding:20px}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){aside{display:none}main{margin:0;width:100%;padding:16px}.kpis{grid-template-columns:1fr}.kanban{grid-template-columns:1fr}.roadcard{grid-template-columns:1fr}header{align-items:flex-start;gap:12px}.primary{white-space:nowrap}}
 
 .header-actions{display:flex;gap:10px;align-items:center}
@@ -25,7 +25,7 @@ html[dir="rtl"] .meta,html[dir="rtl"] header{direction:rtl}
 html[dir="rtl"] .close{right:auto;left:14px}
 html[dir="rtl"] .roadcard{grid-template-columns:180px 1fr 70px}
 html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea{text-align:right}
-@media(max-width:950px){html[dir="rtl"] main{margin-right:80px}}
+@media(max-width:950px) and (min-width:621px){html[dir="rtl"] main{margin-right:220px}}
 @media(max-width:620px){html[dir="rtl"] main{margin-right:0}}
 
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}.danger-soft{background:#ffe8eb;color:#a52231}
@@ -95,3 +95,22 @@ html[dir="rtl"] .toolbar{direction:rtl}
 .finance-grid-mini,.mini-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finance-grid-mini div,.mini-kpi-grid div{background:#f5f7fb;border-radius:10px;padding:12px}.finance-grid-mini small,.mini-kpi-grid small{display:block;color:#667085;margin-bottom:5px}.finance-grid-mini b,.mini-kpi-grid b{font-size:18px}
 .dashboard-extras{margin-top:16px}.activity-compact{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #e7e9f0}.activity-compact:last-child{border-bottom:0}.activity-compact small{display:block;color:#667085;margin-top:3px}
 @media(max-width:700px){.finance-grid-mini,.mini-kpi-grid{grid-template-columns:1fr}.task-deadline{align-items:flex-start;flex-direction:column}}
+
+
+/* Sidebar visibility and mobile drawer fix */
+.mobile-menu-btn{display:none;position:fixed;top:14px;left:14px;z-index:1200;width:42px;height:42px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:22px;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(7,20,92,.25)}
+.mobile-menu-overlay{display:none;position:fixed;inset:0;background:rgba(3,8,35,.48);z-index:1090}
+.mobile-menu-overlay.show{display:block}
+@media(max-width:620px){
+  .mobile-menu-btn{display:flex}
+  #appSidebar{display:flex!important;flex-direction:column;width:250px;transform:translateX(-105%);transition:transform .24s ease;z-index:1100;overflow-y:auto}
+  #appSidebar.mobile-open{transform:translateX(0)}
+  #appSidebar .brand div{display:flex}
+  #appSidebar .nav{font-size:14px!important;display:block;text-align:left}
+  main{padding-top:72px!important}
+  body.menu-open{overflow:hidden}
+  html[dir="rtl"] .mobile-menu-btn{left:auto;right:14px}
+  html[dir="rtl"] #appSidebar{left:auto;right:0;transform:translateX(105%)}
+  html[dir="rtl"] #appSidebar.mobile-open{transform:translateX(0)}
+  html[dir="rtl"] #appSidebar .nav{text-align:right}
+}
