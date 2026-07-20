@@ -34,8 +34,6 @@ html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea{text-align
 .editable-category{font-size:13px;color:var(--muted);margin:0 0 7px}
 .editable-label{font-weight:700;margin:5px 0}.editable-deliverable{min-height:70px;resize:vertical}
 
-html[dir="rtl"] 
-html[dir="ltr"] p
 
 .report-stat{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .report-stat:last-child{border-bottom:0}.report-stat span{color:var(--muted)}.report-stat b{font-size:20px}
@@ -113,4 +111,15 @@ html[dir="rtl"] .toolbar{direction:rtl}
   html[dir="rtl"] #appSidebar{left:auto;right:0;transform:translateX(105%)}
   html[dir="rtl"] #appSidebar.mobile-open{transform:translateX(0)}
   html[dir="rtl"] #appSidebar .nav{text-align:right}
+}
+
+
+/* Final sidebar hardening */
+#appSidebar{display:flex;flex-direction:column}
+#navRoot{display:grid!important;gap:7px;visibility:visible!important;opacity:1!important}
+#navRoot .nav{width:100%;min-height:40px;visibility:visible;opacity:1;white-space:normal;line-height:1.25}
+#navRoot .nav[style*="display: block"]{display:block!important}
+@media(min-width:621px){
+  #appSidebar{transform:none!important}
+  #navRoot .nav{font-size:14px!important}
 }
