@@ -519,6 +519,79 @@ function normalizeTasksCollection(collection){
 
 let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
 tasks=normalizeTasksCollection(db.get('tasks',[])), clients=db.get('clients',[]), vendors=db.get('vendors',[]), equipment=db.get('equipment',SEED_EQUIPMENT);
+
+const CRM_DEFAULT_CLIENTS=[
+ {
+  id:'client-pepsico',
+  name:'PepsiCo',
+  industry:'Food & Beverage',
+  contactName:'',
+  email:'',
+  phone:'',
+  website:'https://www.pepsico.com',
+  careersUrl:'https://www.pepsico.com/en/careers',
+  logoUrl:'https://logo.clearbit.com/pepsico.com',
+  brandPrimary:'#005CB9',
+  brandSecondary:'#7AC143',
+  brandAccent:'#F5A623',
+  brandFont:'PepsiCo Custom Typeface',
+  webFont:'Arial, Helvetica, sans-serif',
+  tagline:'Food. Drinks. Smiles.',
+  brief:'PepsiCo is a global food and beverage company with a portfolio spanning snacks and drinks. Its current corporate identity emphasizes an approachable, human tone, sustainability, consumer-centricity and the connection between food, drinks and smiles.',
+  careersBrief:'Career opportunities across business, operations, technology, marketing, design, supply chain and other functions. The official careers portal presents global vacancies and employee-development opportunities.',
+  notes:'Official corporate identity refreshed in 2025. Use approved assets from the PepsiCo Media Library for external-facing deliverables.'
+ },
+ {
+  id:'client-club-one',
+  name:'Club One',
+  industry:'Sports & Community Club',
+  contactName:'',
+  email:'',
+  phone:'',
+  website:'https://club1.com.eg',
+  careersUrl:'https://club1.com.eg',
+  logoUrl:'https://logo.clearbit.com/club1.com.eg',
+  brandPrimary:'#102A43',
+  brandSecondary:'#E3B341',
+  brandAccent:'#FFFFFF',
+  brandFont:'Brand Typeface',
+  webFont:'Arial, Helvetica, sans-serif',
+  tagline:'Sports, wellness and community experiences.',
+  brief:'Club One is represented in Ment as a sports and community-club client. The client profile is designed to collect its events, sports activities, campaigns, media coverage and production history in one workspace.',
+  careersBrief:'Career information can be linked to the client’s official recruitment page once provided. Until then, the website is used as the primary company reference.',
+  notes:'Replace the fallback logo and palette with the approved Club One brand guidelines when the official kit is available.'
+ },
+ {
+  id:'client-90-apex-mall',
+  name:'90 Apex Mall',
+  industry:'Real Estate / Mixed-use Development',
+  contactName:'',
+  email:'',
+  phone:'',
+  website:'',
+  careersUrl:'',
+  logoUrl:'',
+  logoText:'90 APEX',
+  brandPrimary:'#171717',
+  brandSecondary:'#B89B5E',
+  brandAccent:'#F5F1E8',
+  brandFont:'Brand Typeface',
+  webFont:'Montserrat, Arial, sans-serif',
+  tagline:'A mixed-use commercial, administrative and medical destination.',
+  brief:'90 Apex Mall is a mixed-use development in New Cairo associated in public project listings with Milestone Developments. The project is presented as a destination for commercial, administrative, medical and premium units.',
+  careersBrief:'No verified standalone careers page was found for 90 Apex Mall. Add the developer’s official recruitment link when supplied by the client.',
+  notes:'The displayed logo treatment, font and colors are controlled placeholders until the approved 90 Apex Mall brand kit is uploaded.'
+ }
+];
+function ensureDefaultCRMClients(){
+ if(!Array.isArray(clients))clients=[];
+ CRM_DEFAULT_CLIENTS.forEach(seed=>{
+   const exists=clients.some(c=>String(c.name||'').trim().toLowerCase()===seed.name.toLowerCase());
+   if(!exists)clients.push({...seed});
+ });
+ db.set('clients',clients);
+}
+
 projects=projects.map(p=>({projectDate:'',brief:'',companyPercent:0,addVat:false,...p}));
 let activityLog=db.get('activityLog',[]), notifications=db.get('notifications',[]), archivedItems=db.get('archivedItems',[]);
 let calendarCursor=new Date();
@@ -835,6 +908,24 @@ function moveTask(id,status){
  if(document.getElementById('dashboard')?.classList.contains('active'))renderDashboard();
 }
 
+
+function clientLogoMarkup(client,size='normal'){
+ const cls=size==='large'?'client-logo client-logo-large':'client-logo';
+ if(client.logoUrl){
+  return `<div class="${cls}" style="--client-primary:${escapeHtml(client.brandPrimary||'#111827')};--client-accent:${escapeHtml(client.brandAccent||'#ffffff')}">
+    <img src="${escapeHtml(client.logoUrl)}" alt="${escapeHtml(client.name||'Client')} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <span class="client-logo-fallback" style="display:none">${escapeHtml(client.logoText||client.name||'Client')}</span>
+  </div>`;
+ }
+ return `<div class="${cls}" style="--client-primary:${escapeHtml(client.brandPrimary||'#111827')};--client-accent:${escapeHtml(client.brandAccent||'#ffffff')}">
+   <span class="client-logo-fallback">${escapeHtml(client.logoText||client.name||'Client')}</span>
+ </div>`;
+}
+function safeExternalLink(url){
+ const value=String(url||'').trim();
+ return /^https?:\/\//i.test(value)?value:'';
+}
+
 function clientProjects(client){
  const name=String(client?.name||'').trim().toLowerCase();
  return projects.filter(p=>String(p.client||'').trim().toLowerCase()===name);
@@ -845,14 +936,30 @@ function clientRevenue(client){
 function clientOutstanding(client){
  return clientProjects(client).reduce((sum,p)=>sum+Math.max(0,projectTotal(p)-Number(p.paidAmount||0)),0);
 }
+
+function enrichKnownCRMClients(){
+ const defaults=CRM_DEFAULT_CLIENTS||[];
+ clients=clients.map(client=>{
+  const seed=defaults.find(x=>String(x.name).toLowerCase()===String(client.name||'').toLowerCase());
+  if(!seed)return client;
+  const result={...client};
+  Object.keys(seed).forEach(key=>{
+   if(result[key]===undefined || result[key]===null || result[key]==='')result[key]=seed[key];
+  });
+  return result;
+ });
+ db.set('clients',clients);
+}
+
 function renderCRM(){
+ enrichKnownCRMClients();
  const rows=document.getElementById('clientRows');
  if(!rows)return;
  rows.innerHTML=clients.map((client,index)=>{
    const related=clientProjects(client);
    const active=related.filter(p=>p.status!=='Completed').length;
    return `<tr>
-     <td><button class="link-project" onclick="openClientDetails(${index})"><b>${escapeHtml(client.name||'')}</b></button></td>
+     <td><button class="link-project client-name-cell" onclick="openClientDetails(${index})">${clientLogoMarkup(client)}<span><b>${escapeHtml(client.name||'')}</b><small>${escapeHtml(client.tagline||'')}</small></span></button></td>
      <td>${escapeHtml(client.industry||'-')}</td>
      <td>${escapeHtml(client.contactName||'-')}</td>
      <td>${escapeHtml(client.email||'-')}</td>
@@ -885,27 +992,48 @@ function openClientDetails(index){
  const related=clientProjects(c);
  const revenue=clientRevenue(c);
  const outstanding=clientOutstanding(c);
+ const website=safeExternalLink(c.website);
+ const careers=safeExternalLink(c.careersUrl);
  const el=document.getElementById('clientDetailsContent');
  if(!el)return;
  el.innerHTML=`
-   <div class="client-detail-head">
-     <div><span class="eyebrow">${escapeHtml(c.industry||'Client')}</span><h2>${escapeHtml(c.name||'')}</h2><p>${escapeHtml(c.contactName||'')} · ${escapeHtml(c.email||'')}</p></div>
-     <button class="iconbtn" onclick="closeClientDetails();editRecord('client',${index})">${currentLang==='ar'?'تعديل العميل':'Edit Client'}</button>
+   <div class="client-brand-banner" style="--client-primary:${escapeHtml(c.brandPrimary||'#111827')};--client-secondary:${escapeHtml(c.brandSecondary||'#d4a72c')};--client-accent:${escapeHtml(c.brandAccent||'#ffffff')};font-family:${escapeHtml(c.webFont||'inherit')}">
+     <div class="client-brand-identity">
+       ${clientLogoMarkup(c,'large')}
+       <div><span class="eyebrow">${escapeHtml(c.industry||'Client')}</span><h2>${escapeHtml(c.name||'')}</h2><p>${escapeHtml(c.tagline||'')}</p></div>
+     </div>
+     <div class="client-brand-actions">
+       ${website?`<a class="iconbtn" href="${escapeHtml(website)}" target="_blank" rel="noopener">Website ↗</a>`:''}
+       ${careers?`<a class="primary" href="${escapeHtml(careers)}" target="_blank" rel="noopener">Careers ↗</a>`:'<span class="pill">Careers link pending</span>'}
+       <button class="iconbtn" onclick="closeClientDetails();editRecord('client',${index})">${currentLang==='ar'?'تعديل العميل':'Edit Client'}</button>
+     </div>
    </div>
+
+   <div class="client-color-strip">
+     <span style="background:${escapeHtml(c.brandPrimary||'#111827')}"><b>Primary</b><small>${escapeHtml(c.brandPrimary||'-')}</small></span>
+     <span style="background:${escapeHtml(c.brandSecondary||'#d4a72c')}"><b>Secondary</b><small>${escapeHtml(c.brandSecondary||'-')}</small></span>
+     <span style="background:${escapeHtml(c.brandAccent||'#ffffff')};color:#111827"><b>Accent</b><small>${escapeHtml(c.brandAccent||'-')}</small></span>
+     <span class="font-chip"><b>${currentLang==='ar'?'خط الهوية':'Brand Font'}</b><small>${escapeHtml(c.brandFont||'-')}</small></span>
+   </div>
+
    <div class="detail-kpis">
      <div><small>${currentLang==='ar'?'المشروعات':'Projects'}</small><b>${related.length}</b></div>
      <div><small>${currentLang==='ar'?'نشط':'Active'}</small><b>${related.filter(p=>p.status!=='Completed').length}</b></div>
      <div><small>${currentLang==='ar'?'إجمالي الإيراد':'Revenue'}</small><b>${money(revenue)}</b></div>
      <div><small>${currentLang==='ar'?'مبالغ مستحقة':'Outstanding'}</small><b>${money(outstanding)}</b></div>
    </div>
+
    <div class="detail-grid">
+     <article><h3>${currentLang==='ar'?'نبذة عن الشركة':'Company Brief'}</h3><p class="prewrap">${escapeHtml(c.brief||'-')}</p></article>
+     <article><h3>Careers</h3><p class="prewrap">${escapeHtml(c.careersBrief||'-')}</p>${careers?`<a class="text-link" href="${escapeHtml(careers)}" target="_blank" rel="noopener">${currentLang==='ar'?'فتح صفحة الوظائف':'Open Careers Page'} ↗</a>`:''}</article>
      <article><h3>${currentLang==='ar'?'بيانات التواصل':'Contact Information'}</h3>
        <p><span>Email</span><b>${escapeHtml(c.email||'-')}</b></p>
        <p><span>${currentLang==='ar'?'الهاتف':'Phone'}</span><b>${escapeHtml(c.phone||'-')}</b></p>
        <p><span>${currentLang==='ar'?'الشخص المسؤول':'Contact'}</span><b>${escapeHtml(c.contactName||'-')}</b></p>
      </article>
-     <article><h3>${currentLang==='ar'?'ملاحظات':'Notes'}</h3><p class="prewrap">${escapeHtml(c.notes||'-')}</p></article>
+     <article><h3>${currentLang==='ar'?'ملاحظات الهوية':'Brand Notes'}</h3><p class="prewrap">${escapeHtml(c.notes||'-')}</p></article>
    </div>
+
    <article><h3>${currentLang==='ar'?'مشروعات العميل':'Client Projects'} (${related.length})</h3>
      ${related.map(p=>`<div class="mini-task"><span>${escapeHtml(p.name)}</span><b>${escapeHtml(p.status)}</b></div>`).join('')||'<div class="empty-state">No projects</div>'}
    </article>`;
@@ -1181,7 +1309,24 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['description',tr('form.description'),'textarea',false],
  ['status',tr('form.status'),'task-status',true]
  ]],
- client:[currentLang==='ar'?'عميل جديد':'New Client',[[ 'name',currentLang==='ar'?'اسم العميل':'Client Name','text',true],['industry',currentLang==='ar'?'المجال':'Industry'],['contactName',currentLang==='ar'?'اسم جهة الاتصال':'Contact Name'],['email','Email','email'],['phone',currentLang==='ar'?'الهاتف':'Phone'],['notes',currentLang==='ar'?'ملاحظات':'Notes','textarea']]],
+ client:[currentLang==='ar'?'عميل جديد':'New Client',[
+ ['name',currentLang==='ar'?'اسم العميل':'Client Name','text',true],
+ ['industry',currentLang==='ar'?'المجال':'Industry'],
+ ['contactName',currentLang==='ar'?'اسم جهة الاتصال':'Contact Name'],
+ ['email','Email','email'],
+ ['phone',currentLang==='ar'?'الهاتف':'Phone'],
+ ['website',currentLang==='ar'?'الموقع الإلكتروني':'Website','url'],
+ ['careersUrl',currentLang==='ar'?'رابط الوظائف':'Careers URL','url'],
+ ['logoUrl',currentLang==='ar'?'رابط الشعار':'Logo URL','url'],
+ ['brandPrimary',currentLang==='ar'?'اللون الأساسي':'Primary Color','color'],
+ ['brandSecondary',currentLang==='ar'?'اللون الثانوي':'Secondary Color','color'],
+ ['brandAccent',currentLang==='ar'?'لون مساعد':'Accent Color','color'],
+ ['brandFont',currentLang==='ar'?'خط الهوية':'Brand Font'],
+ ['tagline',currentLang==='ar'?'الشعار النصي':'Tagline'],
+ ['brief',currentLang==='ar'?'نبذة الشركة':'Company Brief','textarea'],
+ ['careersBrief',currentLang==='ar'?'نبذة الوظائف':'Careers Brief','textarea'],
+ ['notes',currentLang==='ar'?'ملاحظات':'Notes','textarea']
+]],
  vendor:[tr('form.newVendor'),[[ 'name',tr('form.vendorName')],['category',tr('form.category')],['phone',tr('form.phone')],['rate',tr('form.dayRate'),'number'],['quality',currentLang==='ar'?'الجودة 1-5':'Quality 1-5','number'],['speed',currentLang==='ar'?'السرعة 1-5':'Speed 1-5','number'],['priceScore',currentLang==='ar'?'السعر 1-5':'Price 1-5','number'],['communication',currentLang==='ar'?'التواصل 1-5':'Communication 1-5','number'],['commitment',currentLang==='ar'?'الالتزام 1-5':'Commitment 1-5','number']]],
  equipment:[tr('form.newEquipment'),[['asset',tr('form.assetId')],['name',tr('form.equipmentName')],['location',tr('form.location')],['acquisitionDate',tr('form.acquisitionDate'),'date'],['additions',tr('form.additions'),'number'],['condition',tr('form.condition')],['status',tr('form.status')],['serialNumber',currentLang==='ar'?'الرقم التسلسلي':'Serial Number'],['warrantyExpiry',currentLang==='ar'?'انتهاء الضمان':'Warranty Expiry','date'],['assignedProject',currentLang==='ar'?'المشروع المسند':'Assigned Project']]]
  };
