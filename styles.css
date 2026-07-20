@@ -192,3 +192,33 @@ html[dir="rtl"] .toolbar{direction:rtl}
   .client-detail-head{flex-direction:column}
 }
 .dark-mode .vendor-rating{background:#4b3b13;color:#ffe4a1}
+
+
+/* Ment V3.3 Branded CRM */
+.client-name-cell{display:flex;align-items:center;gap:10px;text-align:left}
+.client-name-cell small{display:block;color:var(--muted);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-logo{width:42px;height:42px;border-radius:10px;background:var(--client-accent);border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.client-logo img{width:84%;height:84%;object-fit:contain}
+.client-logo-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:5px;text-align:center;font-weight:900;font-size:10px;letter-spacing:.05em;background:var(--client-primary);color:var(--client-accent)}
+.client-logo-large{width:92px;height:92px;border-radius:18px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.client-logo-large .client-logo-fallback{font-size:16px}
+.client-brand-banner{padding:22px;border-radius:16px;background:linear-gradient(135deg,var(--client-primary),color-mix(in srgb,var(--client-primary) 75%,var(--client-secondary)));color:var(--client-accent);display:flex;justify-content:space-between;gap:20px;align-items:center}
+.client-brand-identity{display:flex;align-items:center;gap:18px}
+.client-brand-identity h2{font-size:30px;margin:4px 0}
+.client-brand-identity p{margin:0;opacity:.85}
+.client-brand-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.client-brand-actions .iconbtn{background:rgba(255,255,255,.92);color:#111827;text-decoration:none}
+.client-brand-actions .primary{text-decoration:none}
+.client-color-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.client-color-strip>span{min-height:76px;border-radius:12px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.client-color-strip small{display:block;opacity:.8;margin-top:3px}
+.client-color-strip .font-chip{background:#eef1f7;color:#20283a;justify-content:center}
+.text-link{font-weight:800;color:var(--navy);text-decoration:none}
+.dark-mode .client-color-strip .font-chip{background:#252e42;color:#f1f5f9}
+.dark-mode .text-link{color:var(--yellow)}
+@media(max-width:780px){
+ .client-brand-banner,.client-brand-identity{align-items:flex-start;flex-direction:column}
+ .client-brand-actions{justify-content:flex-start}
+ .client-color-strip{grid-template-columns:1fr 1fr}
+ .client-logo-large{width:76px;height:76px}
+}
