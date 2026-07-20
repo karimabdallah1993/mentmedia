@@ -138,3 +138,57 @@ html[dir="rtl"] .toolbar{direction:rtl}
 .dark-mode .task-note-preview{background:#20283a}
 #modal .modalbox{width:min(680px,100%)}
 #modal textarea[name=\"creativeBrief\"],#modal textarea[name=\"requirements\"],#modal textarea[name=\"deliverables\"],#modal textarea[name=\"executionNotes\"]{min-height:120px}
+
+
+/* Ment V3.1 Foundation */
+.project-details-box{width:min(1040px,96vw)}
+.project-workspace{display:grid;gap:16px}
+.workspace-head{align-items:flex-start}
+.workspace-head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.workspace-kpis>div span{font-size:12px;color:var(--muted);margin-top:4px}
+.workspace-progress{height:8px;background:#e9ecf3;border-radius:999px;overflow:hidden}
+.workspace-progress i{display:block;height:100%;background:var(--yellow);border-radius:999px}
+.workspace-tabs{display:flex;gap:7px;overflow:auto;border-bottom:1px solid var(--line);padding-bottom:8px}
+.workspace-tab-btn{border:0;background:#eef1f7;color:#4c556a;border-radius:9px;padding:9px 13px;font-weight:700;white-space:nowrap}
+.workspace-tab-btn.active{background:var(--navy);color:#fff}
+.workspace-tab{display:none}
+.workspace-tab.active{display:block}
+.workspace-task-list{display:grid;gap:8px;margin-bottom:14px}
+.workspace-task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.workspace-task-row small{display:block;color:var(--muted);margin-top:4px}
+.workspace-footer-actions{justify-content:flex-end}
+.detail-grid article p{display:flex;justify-content:space-between;gap:16px}
+.detail-grid article p.prewrap{display:block}
+.notification-title-line{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.notification-priority{font-size:9px;text-transform:uppercase;border-radius:999px;padding:3px 6px;background:#eef1f7;color:#667085}
+.notification-item.notification-high{border-inline-start:3px solid #f59e0b}
+.notification-item.notification-urgent{border-inline-start:3px solid #dc2626}
+.notification-item.notification-urgent .notification-priority{background:#fee2e2;color:#b91c1c}
+.notification-item.notification-high .notification-priority{background:#fef3c7;color:#92400e}
+.dark-mode .workspace-task-row{background:#171d2b;border-color:#2b3448}
+.dark-mode .workspace-tab-btn{background:#252e42;color:#dfe5f0}
+.dark-mode .workspace-tab-btn.active{background:var(--yellow);color:var(--navy)}
+.dark-mode .workspace-progress{background:#2b3448}
+@media(max-width:700px){
+  .project-details-box{width:100%;height:96vh;max-height:96vh;border-radius:14px 14px 0 0;align-self:flex-end}
+  .workspace-head{flex-direction:column}
+  .workspace-head-actions{justify-content:flex-start}
+  .workspace-kpis{grid-template-columns:1fr 1fr}
+  .workspace-task-row{align-items:flex-start;flex-direction:column}
+  .workspace-tabs{margin-inline:-4px}
+}
+
+
+/* Ment V3.2 CRM & Executive */
+.client-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.vendor-rating{display:inline-flex;padding:5px 8px;border-radius:999px;background:#fff2cf;color:#8c6300;font-weight:800}
+#crm .tablewrap table{min-width:1150px}
+#dashboardExtras{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboardExtras article:first-child{grid-column:span 1}
+@media(max-width:1100px){#dashboardExtras{grid-template-columns:1fr 1fr}#dashboardExtras article:last-child{grid-column:1/-1}}
+@media(max-width:700px){
+  #dashboardExtras{grid-template-columns:1fr}
+  #dashboardExtras article:last-child{grid-column:auto}
+  .client-detail-head{flex-direction:column}
+}
+.dark-mode .vendor-rating{background:#4b3b13;color:#ffe4a1}
