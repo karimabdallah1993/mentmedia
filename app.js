@@ -157,12 +157,21 @@ let currentUser=db.get('session',null);
 function permission(){
  if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
  const base=ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer;
- const pages=Array.isArray(currentUser.permissions)?currentUser.permissions:base.pages;
+ const savedPages=Array.isArray(currentUser.permissions)
+   ? currentUser.permissions.filter(page=>ACCESS_PAGES.some(item=>item.id===page))
+   : [];
+
+ // Admin must never lose the sidebar because of an old or empty permissions value.
+ // Other roles fall back to their role defaults when no permissions have been saved yet.
+ const pages=currentUser.role==='Admin'
+   ? [...ROLE_PERMISSIONS.Admin.pages]
+   : (savedPages.length?savedPages:[...base.pages]);
+
  return {
    ...base,
    pages,
-   finance:pages.includes('finance'),
-   manageUsers:currentUser.role==='Admin' && pages.includes('users')
+   finance:currentUser.role==='Admin'||pages.includes('finance'),
+   manageUsers:currentUser.role==='Admin'
  };
 }
 function canAccess(page){return permission().pages.includes(page)}
