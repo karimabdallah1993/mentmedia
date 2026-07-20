@@ -1450,7 +1450,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
 function editRecord(type,index){if(permission().edit)openModal(type,index)}
 
 function closeModal(){document.getElementById('modal').classList.remove('show')}
-function saveForm(e){
+async function saveForm(e){
  e.preventDefault();
  const obj=Object.fromEntries(new FormData(e.target).entries()),type=e.target.dataset.type;
  const idx=e.target.dataset.editIndex===''?null:Number(e.target.dataset.editIndex);
