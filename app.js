@@ -951,8 +951,57 @@ function enrichKnownCRMClients(){
  db.set('clients',clients);
 }
 
+
+async function syncClientsFromCloud({seedIfEmpty=true}={}){
+ if(!cloudEnabled || !cloudReady || !window.MentCloud?.loadClients)return false;
+ try{
+   let cloudClients=await window.MentCloud.loadClients();
+   if(seedIfEmpty && (!cloudClients || !cloudClients.length) && window.MentCloud.seedDefaultClients){
+     await window.MentCloud.seedDefaultClients();
+     cloudClients=await window.MentCloud.loadClients();
+   }
+   if(Array.isArray(cloudClients)){
+     clients=cloudClients;
+     db.set('clients',clients);
+     return true;
+   }
+ }catch(error){
+   console.error('CRM cloud sync failed',error);
+   showToast?.((currentLang==='ar'?'تعذر تحميل العملاء من السحابة: ':'Could not load cloud clients: ')+(error.message||error));
+ }
+ return false;
+}
+async function persistClientToCloud(client){
+ if(!cloudEnabled || !cloudReady || !window.MentCloud?.saveClientRecord)return client;
+ const row=await window.MentCloud.saveClientRecord(client);
+ const normalized={
+   id:row.id,
+   name:row.name||'',
+   industry:row.industry||'',
+   contactName:row.contact_name||'',
+   email:row.email||'',
+   phone:row.phone||'',
+   website:row.website||'',
+   careersUrl:row.careers_url||'',
+   logoUrl:row.logo_url||'',
+   logoText:row.logo_text||'',
+   brandPrimary:row.brand_primary||'#111827',
+   brandSecondary:row.brand_secondary||'#d4a72c',
+   brandAccent:row.brand_accent||'#ffffff',
+   brandFont:row.brand_font||'',
+   webFont:row.web_font||'Arial, Helvetica, sans-serif',
+   tagline:row.tagline||'',
+   brief:row.brief||'',
+   careersBrief:row.careers_brief||'',
+   notes:row.notes||'',
+   createdAt:row.created_at,
+   updatedAt:row.updated_at
+ };
+ return normalized;
+}
+
 function renderCRM(){
- enrichKnownCRMClients();
+ if(!cloudEnabled || !cloudReady) enrichKnownCRMClients();
  const rows=document.getElementById('clientRows');
  if(!rows)return;
  rows.innerHTML=clients.map((client,index)=>{
@@ -976,15 +1025,24 @@ function renderCRM(){
    </tr>`;
  }).join('')||`<tr><td colspan="10" class="muted">${currentLang==='ar'?'لا يوجد عملاء بعد':'No clients yet'}</td></tr>`;
 }
-function deleteClient(index){
+async function deleteClient(index){
  if(!permission().edit)return;
  const client=clients[index];
  if(!client)return;
  if(!confirm(currentLang==='ar'?'حذف العميل؟':'Delete this client?'))return;
- clients.splice(index,1);
- db.set('clients',clients);
- logActivity('client','deleted',client.name||'Client');
- renderCRM();
+ try{
+   if(cloudEnabled && cloudReady && window.MentCloud?.deleteClientRecord && /^[0-9a-f-]{36}$/i.test(String(client.id||''))){
+     await window.MentCloud.deleteClientRecord(client.id);
+   }
+   clients.splice(index,1);
+   db.set('clients',clients);
+   logActivity('client','deleted',client.name||'Client');
+   renderCRM();
+   showToast?.(currentLang==='ar'?'تم حذف العميل':'Client deleted');
+ }catch(error){
+   console.error(error);
+   alert((currentLang==='ar'?'تعذر حذف العميل: ':'Could not delete client: ')+(error.message||error));
+ }
 }
 function openClientDetails(index){
  const c=clients[index];
@@ -1472,7 +1530,19 @@ function saveForm(e){
      });
    }
  }
- if(type==='client'){idx===null?clients.push(obj):clients[idx]={...clients[idx],...obj};db.set('clients',clients);logActivity('client',idx===null?'created':'updated',obj.name||'Client')}
+ if(type==='client'){
+   try{
+     const draft=idx===null?{...obj}:{...clients[idx],...obj};
+     const saved=await persistClientToCloud(draft);
+     if(idx===null)clients.push(saved);else clients[idx]=saved;
+     db.set('clients',clients);
+     logActivity('client',idx===null?'created':'updated',saved.name||'Client');
+   }catch(error){
+     console.error(error);
+     alert((currentLang==='ar'?'تعذر حفظ العميل: ':'Could not save client: ')+(error.message||error));
+     return;
+   }
+ }
  if(type==='vendor'){idx===null?vendors.push(obj):vendors[idx]={...vendors[idx],...obj};db.set('vendors',vendors);logActivity('vendor',idx===null?'created':'updated',obj.name||'Vendor')}
  if(type==='equipment'){idx===null?equipment.push(obj):equipment[idx]={...equipment[idx],...obj};db.set('equipment',equipment);logActivity('equipment',idx===null?'created':'updated',obj.name||obj.asset||'Equipment')}
  if(type==='user'){
