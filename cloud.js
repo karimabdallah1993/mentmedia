@@ -123,9 +123,96 @@ window.MentCloud = (() => {
     return data;
   }
 
+
+  async function loadClients() {
+    if (!client || !profile) return [];
+    const { data, error } = await client
+      .from("clients")
+      .select("*")
+      .eq("organisation_id", profile.organisation_id)
+      .order("name");
+    if (error) throw error;
+    return (data || []).map(row => ({
+      id: row.id,
+      name: row.name || "",
+      industry: row.industry || "",
+      contactName: row.contact_name || "",
+      email: row.email || "",
+      phone: row.phone || "",
+      website: row.website || "",
+      careersUrl: row.careers_url || "",
+      logoUrl: row.logo_url || "",
+      logoText: row.logo_text || "",
+      brandPrimary: row.brand_primary || "#111827",
+      brandSecondary: row.brand_secondary || "#d4a72c",
+      brandAccent: row.brand_accent || "#ffffff",
+      brandFont: row.brand_font || "",
+      webFont: row.web_font || "Arial, Helvetica, sans-serif",
+      tagline: row.tagline || "",
+      brief: row.brief || "",
+      careersBrief: row.careers_brief || "",
+      notes: row.notes || "",
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+  }
+
+  async function saveClientRecord(record) {
+    if (!client || !profile) throw new Error("Supabase is not configured.");
+    const payload = {
+      organisation_id: profile.organisation_id,
+      name: record.name || "",
+      industry: record.industry || "",
+      contact_name: record.contactName || "",
+      email: record.email || "",
+      phone: record.phone || "",
+      website: record.website || "",
+      careers_url: record.careersUrl || "",
+      logo_url: record.logoUrl || "",
+      logo_text: record.logoText || "",
+      brand_primary: record.brandPrimary || "#111827",
+      brand_secondary: record.brandSecondary || "#d4a72c",
+      brand_accent: record.brandAccent || "#ffffff",
+      brand_font: record.brandFont || "",
+      web_font: record.webFont || "Arial, Helvetica, sans-serif",
+      tagline: record.tagline || "",
+      brief: record.brief || "",
+      careers_brief: record.careersBrief || "",
+      notes: record.notes || "",
+      updated_by: profile.id,
+      updated_at: new Date().toISOString()
+    };
+    if (record.id && /^[0-9a-f-]{36}$/i.test(String(record.id))) payload.id = record.id;
+    const { data, error } = await client
+      .from("clients")
+      .upsert(payload, { onConflict: "id" })
+      .select("*")
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteClientRecord(clientId) {
+    if (!client || !profile) throw new Error("Supabase is not configured.");
+    const { error } = await client
+      .from("clients")
+      .delete()
+      .eq("id", clientId)
+      .eq("organisation_id", profile.organisation_id);
+    if (error) throw error;
+    return true;
+  }
+
+  async function seedDefaultClients() {
+    if (!client || !profile) throw new Error("Supabase is not configured.");
+    const { data, error } = await client.rpc("seed_ment_default_clients");
+    if (error) throw error;
+    return data;
+  }
+
   return {
     init, configured, signIn, signOut, resetPassword,
-    currentSession, loadState, saveState, sendTaskNotification, listProfiles, updateProfile,
+    currentSession, loadState, saveState, loadClients, saveClientRecord, deleteClientRecord, seedDefaultClients, sendTaskNotification, listProfiles, updateProfile,
     get profile() { return profile; }
   };
 })();
