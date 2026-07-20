@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260720v33">
+<link rel="stylesheet" href="styles.css?v=20260720v34">
 </head>
 <body>
 
@@ -96,7 +96,7 @@
 
 
 <section id="crm" class="page">
-  <div class="toolbar"><button class="primary" onclick="openModal('client')">+ New Client</button></div>
+  <div class="toolbar"><div class="toolbar-actions"><button class="iconbtn" onclick="syncClientsFromCloud({seedIfEmpty:true}).then(()=>renderCRM())">↻ Sync CRM</button><button class="primary" onclick="openModal('client')">+ New Client</button></div></div>
   <div class="tablewrap"><table><thead><tr>
     <th>Client</th><th>Industry</th><th>Contact</th><th>Email</th><th>Phone</th>
     <th>Projects</th><th>Active</th><th>Revenue</th><th>Outstanding</th><th></th>
@@ -204,7 +204,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260720v33"></script>
-<script src="app.js?v=20260720v33"></script>
+<script src="cloud.js?v=20260720v34"></script>
+<script src="app.js?v=20260720v34"></script>
 </body>
 </html>
