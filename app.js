@@ -157,18 +157,7 @@ let currentUser=db.get('session',null);
 function permission(){
  if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
  const base=ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer;
-
- // Admin must never lose the sidebar because of an empty/old permissions array.
- // This also automatically gives the admin access to newly added pages.
- const storedPages=Array.isArray(currentUser.permissions)
-   ? currentUser.permissions.filter(page=>ACCESS_PAGES.some(item=>item.id===page))
-   : [];
- const pages=currentUser.role==='Admin'
-   ? [...base.pages]
-   : storedPages.length
-     ? storedPages
-     : [...base.pages];
-
+ const pages=Array.isArray(currentUser.permissions)?currentUser.permissions:base.pages;
  return {
    ...base,
    pages,
@@ -661,9 +650,10 @@ function renderAll(){
  applyLanguage();
 }
 function renderDashboard(){
- const revenue=projects.reduce((s,p)=>s+projectTotal(p),0);
+ const invoiceTotal=projects.reduce((s,p)=>s+projectTotal(p),0);
+ const revenue=projects.reduce((s,p)=>s+projectSubtotal(p),0);
+ const vat=projects.reduce((s,p)=>s+projectVat(p),0);
  const cost=projects.reduce((s,p)=>s+Number(p.cost||0),0);
- // Net profit excludes VAT because VAT is payable tax, not company income.
  const netProfit=projects.reduce((s,p)=>s+profit(p),0);
  const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
  const pct=Math.round(completedRoad/roadmap.length*100);
@@ -673,10 +663,27 @@ function renderDashboard(){
  const statuses=['Planning','In Progress','Review','Completed'];
  document.getElementById('pipeline').innerHTML=statuses.map(s=>{const n=projects.filter(p=>p.status===s).length;const pc=projects.length?Math.round(n/projects.length*100):0;return `<div class="progressrow"><div class="meta"><span>${tr('status.'+s)}</span><b>${n}</b></div><div class="track"><i style="width:${pc}%"></i></div></div>`}).join('');
  document.getElementById('roadmapPercent').textContent=pct+'%';document.getElementById('roadmapBar').style.width=pct+'%';
- document.getElementById('weeks').innerHTML=[1,2,3,4,5,6,7,8].map(w=>{let rows=roadmap.filter(r=>r.week===w),x=Math.round(rows.filter(r=>r.status==='Completed').length/rows.length*100);return `<div class="weekline"><span>${tr('common.week')} ${w}</span><div><i style="width:${x}%"></i></div><b>${x}%</b></div>`}).join('');
- document.getElementById('upcoming').innerHTML=roadmap.filter(r=>r.status!=='Completed').slice(0,6).map(r=>{const x=roadmapText(r);return `<div class="progressrow"><div class="meta"><span><b>${tr('common.day')} ${r.day}</b> · ${x.title}</span><span>${tr('status.'+r.status)}</span></div></div>`}).join('')||tr('message.allCompleted');
- document.getElementById('financial').innerHTML=`<div class="result"><b>${money(revenue)}</b> ${tr('common.revenue')}<br><b>${money(cost)}</b> ${tr('common.cost')}<br><b>${money(netProfit)}</b> ${tr('common.profit')}</div>`;
+ document.getElementById('weeks').innerHTML=[1,2,3,4,5,6,7,8].map(w=>{let rows=roadmap.filter(r=>r.week===w),x=rows.length?Math.round(rows.filter(r=>r.status==='Completed').length/rows.length*100):0;return `<div class="weekline"><span>${tr('common.week')} ${w}</span><div><i style="width:${x}%"></i></div><b>${x}%</b></div>`}).join('');
+ const upcomingTasks=[...tasks].filter(t=>t.status!=='Completed'&&t.dueDate).sort((a,b)=>(a.dueDate+a.dueTime).localeCompare(b.dueDate+b.dueTime)).slice(0,6);
+ document.getElementById('upcoming').innerHTML=upcomingTasks.map(t=>`<div class="deadline-row"><div><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.project||'General / Internal')}</small></div><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`).join('')||roadmap.filter(r=>r.status!=='Completed').slice(0,6).map(r=>{const x=roadmapText(r);return `<div class="progressrow"><div class="meta"><span><b>${tr('common.day')} ${r.day}</b> · ${x.title}</span><span>${tr('status.'+r.status)}</span></div></div>`}).join('')||tr('message.allCompleted');
+ document.getElementById('financial').innerHTML=`<div class="finance-grid-mini"><div><small>${currentLang==='ar'?'الإيراد قبل الضريبة':'Revenue before VAT'}</small><b>${money(revenue)}</b></div><div><small>VAT</small><b>${money(vat)}</b></div><div><small>${currentLang==='ar'?'إجمالي الفواتير':'Invoices'}</small><b>${money(invoiceTotal)}</b></div><div><small>${tr('common.cost')}</small><b>${money(cost)}</b></div><div><small>${tr('common.profit')}</small><b>${money(netProfit)}</b></div></div>`;
+ ensureDashboardExtras();
 }
+
+function ensureDashboardExtras(){
+ const dashboard=document.getElementById('dashboard'); if(!dashboard)return;
+ let extras=document.getElementById('dashboardExtras');
+ if(!extras){extras=document.createElement('div');extras.id='dashboardExtras';extras.className='grid dashboard-extras';dashboard.appendChild(extras)}
+ const available=equipment.filter(e=>String(e.status||'').toLowerCase()==='available').length;
+ const assigned=equipment.filter(e=>e.assigned||e.assignedProject).length;
+ const maintenance=equipment.filter(e=>String(e.status||'').toLowerCase().includes('maintenance')).length;
+ const activity=activityLog.slice(0,6);
+ extras.innerHTML=`<article><h3>${currentLang==='ar'?'ملخص المعدات':'Equipment Summary'}</h3><div class="mini-kpi-grid"><div><b>${equipment.length}</b><small>${currentLang==='ar'?'إجمالي الأصول':'Total Assets'}</small></div><div><b>${available}</b><small>${currentLang==='ar'?'متاح':'Available'}</small></div><div><b>${assigned}</b><small>${currentLang==='ar'?'مُسند':'Assigned'}</small></div><div><b>${maintenance}</b><small>${currentLang==='ar'?'صيانة':'Maintenance'}</small></div></div></article><article><h3>${currentLang==='ar'?'آخر النشاطات':'Recent Activity'}</h3>${activity.map(x=>`<div class="activity-compact"><span>${x.type==='task'?'✓':x.type==='project'?'◆':x.type==='equipment'?'◫':'•'}</span><div><b>${escapeHtml(x.user||'User')}</b> ${escapeHtml(x.action||'updated')} ${escapeHtml(x.label||'')}<small>${new Date(x.createdAt).toLocaleString()}</small></div></div>`).join('')||'<div class="empty-state">No activity yet</div>'}</article>`;
+}
+
+function taskDeadlineDate(task){if(!task?.dueDate)return null;return new Date(`${task.dueDate}T${task.dueTime||'23:59'}`)}
+function deadlineText(task){const d=taskDeadlineDate(task);if(!d)return'';const diff=d-new Date();const hours=Math.ceil(diff/3600000);if(hours<0)return currentLang==='ar'?'متأخر':'Overdue';if(hours<24)return currentLang==='ar'?`متبقي ${hours} س`:`${hours}h left`;const days=Math.ceil(hours/24);return currentLang==='ar'?`متبقي ${days} يوم`:`${days}d left`}
+function deadlineClass(task){const d=taskDeadlineDate(task);if(!d)return'';const hours=(d-new Date())/3600000;return hours<0?'overdue':hours<=24?'due-soon':'due-ok'}
 function renderRoadmap(){
  const wf=document.getElementById('weekFilter').value,sf=document.getElementById('statusFilter').value;
  const rows=roadmap.filter(r=>(wf==='all'||r.week==wf)&&(sf==='all'||r.status===sf));
@@ -719,28 +726,29 @@ function renderProjects(){
 ${permission().finance?`<td>${money(projectBaseRevenue(p))}</td><td>${projectCompanyPercent(p)}%</td><td>${(p.addVat===true||p.addVat==='true')?money(projectVat(p)):'—'}</td><td><b>${money(projectTotal(p))}</b></td><td>${money(p.cost)}</td><td><b>${money(profit(p))}</b></td>`:`<td colspan="6">Restricted</td>`}
 <td><div class="row-actions"><button class="iconbtn" onclick="openProjectDetails(${i})">${currentLang==='ar'?'فتح':'Open'}</button><button class="iconbtn" onclick="editRecord('project',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="archiveRecord('projects',${i})">${currentLang==='ar'?'أرشفة':'Archive'}</button></div></td></tr>`).join('');
 }
+let draggedTaskId=null;
+function taskDragStart(event,id){if(!permission().edit){event.preventDefault();return}draggedTaskId=id;event.currentTarget.classList.add('task-dragging');event.dataTransfer?.setData('text/plain',id)}
+function taskDragEnd(event){draggedTaskId=null;event.currentTarget.classList.remove('task-dragging');document.querySelectorAll('.column').forEach(c=>c.classList.remove('task-drop-active'))}
+function taskDragOver(event){if(!draggedTaskId)return;event.preventDefault();event.currentTarget.classList.add('task-drop-active')}
+function taskDragLeave(event){event.currentTarget.classList.remove('task-drop-active')}
+function taskDrop(event,status){event.preventDefault();event.currentTarget.classList.remove('task-drop-active');if(draggedTaskId)moveTask(draggedTaskId,status);draggedTaskId=null}
 function renderTasks(){
  tasks=normalizeTasksCollection(tasks);
  const cols=['To Do','In Progress','Review','Completed'];
  const board=document.getElementById('taskBoard');
  if(!board)return;
- board.innerHTML=cols.map(c=>`<div class="column">
+ board.innerHTML=cols.map(c=>`<div class="column" ondragover="taskDragOver(event)" ondragleave="taskDragLeave(event)" ondrop="taskDrop(event,'${c}')">
    <h3>${tr('status.'+c)} (${tasks.filter(t=>t.status===c).length})</h3>
    ${tasks.filter(t=>t.status===c).map(t=>{
      const realIndex=tasks.findIndex(item=>item.id===t.id);
-     return `<div class="taskcard">
+     return `<div class="taskcard" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,'${t.id}')" ondragend="taskDragEnd(event)">
        <div class="task-title-row"><b>${escapeHtml(t.title||'')}</b><span class="priority-badge priority-${String(t.priority||'Medium').toLowerCase()}">${escapeHtml(t.priority||'Medium')}</span></div>
        <small>${escapeHtml(t.project|| (currentLang==='ar'?'عام / داخلي':'General / Internal'))} · ${escapeHtml(t.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}</small>
-       ${t.dueDate?`<small>${currentLang==='ar'?'التسليم':'Due'}: ${formatDate(t.dueDate)}${t.dueTime?' · '+escapeHtml(t.dueTime):''}</small>`:''}
+       ${t.dueDate?`<div class="task-deadline"><small>${currentLang==='ar'?'التسليم':'Due'}: ${formatDate(t.dueDate)}${t.dueTime?' · '+escapeHtml(t.dueTime):''}</small><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`:''}
        ${t.mentionEmail?`<small>${currentLang==='ar'?'تم إرسال تنبيه إلى':'Mentioned'}: ${escapeHtml(t.mentionEmail)}</small>`:''}
        ${t.description?`<p>${escapeHtml(t.description)}</p>`:''}
-       <select onchange="moveTask('${t.id}',this.value)">
-         ${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}
-       </select>
-       <div class="task-actions">
-         <button class="iconbtn" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button>
-         <button class="iconbtn danger-soft" onclick="deleteTask('${t.id}')">${currentLang==='ar'?'حذف':'Delete'}</button>
-       </div>
+       <select onchange="moveTask('${t.id}',this.value)">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}</select>
+       <div class="task-actions"><button class="iconbtn" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="deleteTask('${t.id}')">${currentLang==='ar'?'حذف':'Delete'}</button></div>
      </div>`;
    }).join('')}
  </div>`).join('');
@@ -748,8 +756,10 @@ function renderTasks(){
 function deleteTask(id){
  if(!permission().edit)return;
  if(!confirm(currentLang==='ar'?'حذف المهمة؟':'Delete this task?'))return;
+ const removed=tasks.find(task=>task.id===id);
  tasks=tasks.filter(task=>task.id!==id);
  db.set('tasks',tasks);
+ if(removed) addActivity('task','deleted',removed.title||'Task');
  showTaskMessage(currentLang==='ar'?'تم حذف المهمة':'Task deleted');
  renderTasks();
 }
@@ -765,9 +775,12 @@ function showTaskMessage(message,isError=false){
 function moveTask(id,status){
  const task=tasks.find(t=>t.id===id);
  if(!task)return;
+ const previous=task.status;
  task.status=normalizeTaskStatus(status);
  db.set('tasks',tasks);
+ if(previous!==task.status)addActivity('task',`moved from ${previous} to ${task.status}`,task.title||'Task');
  renderTasks();
+ if(document.getElementById('dashboard')?.classList.contains('active'))renderDashboard();
 }
 function renderVendors(){
  document.getElementById('vendorRows').innerHTML=vendors.map((v,i)=>`<tr><td><b>${v.name}</b></td><td>${v.category}</td><td>${v.phone||''}</td><td>${money(v.rate)}</td><td>${v.rating||'-'}/5</td><td><div class="row-actions"><button class="iconbtn" onclick="editRecord('vendor',${i})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" onclick="del('vendors',${i})">${currentLang==='ar'?'حذف':'Delete'}</button></div></td></tr>`).join('');
