@@ -222,3 +222,7 @@ html[dir="rtl"] .toolbar{direction:rtl}
  .client-color-strip{grid-template-columns:1fr 1fr}
  .client-logo-large{width:76px;height:76px}
 }
+
+/* Ment V3.4 Supabase CRM */
+#crm .toolbar{display:flex;justify-content:flex-end}
+#crm .toolbar-actions{display:flex;gap:10px;flex-wrap:wrap}
