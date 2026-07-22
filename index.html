@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260722v423">
+<link rel="stylesheet" href="styles.css?v=20260722v43">
 </head>
 <body>
 
@@ -105,8 +105,20 @@
 </section>
 
 <section id="projects" class="page">
-  <div class="toolbar"><button class="primary" onclick="openModal('project')"><span data-i18n="actions.newProject">+ New Project</span></button></div>
-  <div class="tablewrap"><table><thead><tr><th data-i18n="table.project">Project</th><th data-i18n="table.client">Client</th><th data-i18n="table.type">Type</th><th data-i18n="table.projectDate">Project Date</th><th data-i18n="table.brief">Brief</th><th data-i18n="table.status">Status</th><th data-i18n="table.revenue">Base Revenue</th><th data-i18n="table.companyPercent">Company %</th><th data-i18n="table.vat">VAT 14%</th><th data-i18n="table.totalRevenue">Total</th><th data-i18n="table.cost">Cost</th><th data-i18n="table.profit">Profit</th><th></th></tr></thead><tbody id="projectRows"></tbody></table></div>
+  <div class="projects-command-head">
+    <div><span class="eyebrow">Operations</span><h2>Project Command Center</h2><p>Track delivery, financial health and the next action for every project.</p></div>
+    <button class="primary project-new-button" type="button" onclick="openModal('project')"><span data-i18n="actions.newProject">+ New Project</span></button>
+  </div>
+  <div class="project-overview-kpis" id="projectOverviewKpis"></div>
+  <div class="project-controlbar">
+    <div class="project-filter-copy"><b>Project Portfolio</b><small id="projectResultsLabel">All active records</small></div>
+    <div class="project-filters">
+      <label class="project-search-field"><span>⌕</span><input id="projectSearch" type="search" placeholder="Search project, client or brief..." oninput="renderProjects()"></label>
+      <select id="projectStatusFilter" onchange="renderProjects()" aria-label="Filter projects by status"><option value="all">All statuses</option><option>Planning</option><option>In Progress</option><option>Review</option><option>Completed</option></select>
+      <select id="projectClientFilter" onchange="renderProjects()" aria-label="Filter projects by client"><option value="all">All clients</option></select>
+    </div>
+  </div>
+  <div class="projects-grid" id="projectCards"></div>
 </section>
 
 <section id="projectWorkspace" class="page page-workspace" aria-labelledby="projectWorkspaceTitle">
@@ -237,7 +249,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260722v423"></script>
-<script src="app.js?v=20260722v423"></script>
+<script src="cloud.js?v=20260722v43"></script>
+<script src="app.js?v=20260722v43"></script>
 </body>
 </html>
