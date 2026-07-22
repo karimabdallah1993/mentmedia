@@ -131,12 +131,13 @@ const DEFAULT_USERS=[
  {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
 ];
 const ROLE_PERMISSIONS={
- Admin:{pages:['roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','dashboard','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['roadmap','projects','tasks','crm','vendors','equipment','reports','calendar','activity','dashboard','data'],edit:true,finance:false,manageUsers:false},
- Staff:{pages:['roadmap','projects','tasks','crm','equipment','calendar','activity','dashboard'],edit:true,finance:false,manageUsers:false},
+ Admin:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','reports','calendar','activity','data'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['dashboard','roadmap','projects','tasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
 const ACCESS_PAGES=[
+ {id:'dashboard',label:'Dashboard'},
  {id:'roadmap',label:'40-Day Roadmap'},
  {id:'projects',label:'Projects'},
  {id:'tasks',label:'Tasks'},
@@ -147,7 +148,6 @@ const ACCESS_PAGES=[
  {id:'reports',label:'Reports'},
  {id:'calendar',label:'Calendar'},
  {id:'activity',label:'Activity Log'},
- {id:'dashboard',label:'Dashboard'},
  {id:'users',label:'Users & Access'},
  {id:'data',label:'Data & Backup'}
 ];
@@ -190,6 +190,7 @@ function applyPermissions(){
  document.body.classList.toggle('read-only',!p.edit);
  document.getElementById('accountName').textContent=currentUser?.name||'';
  document.getElementById('accountRole').textContent=currentUser?.role||'';
+ updateQuickAddPermissions();
 }
 function showLogin(){
  setMobileMenu(false);
@@ -241,9 +242,7 @@ async function login(email,password){
  });
  applyPermissions();
  if(permission().manageUsers) await loadUsersFromCloud();
- // A successful sign-in always starts from the Dashboard.
- const requested=canAccess('dashboard')?'dashboard':permission().pages[0];
- navigateTo(requested);
+ navigateTo(canAccess('dashboard')?'dashboard':permission().pages[0]);
  return true;
 }
 async function logout(){
@@ -651,7 +650,47 @@ document.getElementById('navRoot')?.addEventListener('click',(event)=>{
 });
 document.getElementById('weekFilter').onchange=renderRoadmap;
 document.getElementById('statusFilter').onchange=renderRoadmap;
-document.getElementById('quickAdd').onclick=()=>openModal('project');
+function setQuickAddMenu(open){
+ const trigger=document.getElementById('quickAdd');
+ const menu=document.getElementById('quickAddMenu');
+ if(!trigger||!menu)return;
+ menu.classList.toggle('show',open);
+ menu.setAttribute('aria-hidden',String(!open));
+ trigger.setAttribute('aria-expanded',String(open));
+}
+function updateQuickAddPermissions(){
+ const pageByType={task:'tasks',project:'projects',client:'crm'};
+ document.querySelectorAll('[data-quick-type]').forEach(option=>{
+   const page=pageByType[option.dataset.quickType];
+   option.hidden=!permission().edit||!canAccess(page);
+ });
+}
+function initQuickAddMenu(){
+ const wrap=document.getElementById('quickAddWrap');
+ const trigger=document.getElementById('quickAdd');
+ const menu=document.getElementById('quickAddMenu');
+ if(!wrap||!trigger||!menu)return;
+ updateQuickAddPermissions();
+ trigger.addEventListener('click',event=>{
+   event.stopPropagation();
+   setQuickAddMenu(!menu.classList.contains('show'));
+ });
+ menu.addEventListener('click',event=>{
+   const option=event.target.closest('[data-quick-type]');
+   if(!option)return;
+   const type=option.dataset.quickType;
+   const requiredPage={task:'tasks',project:'projects',client:'crm'}[type];
+   if(requiredPage&&!canAccess(requiredPage))return;
+   setQuickAddMenu(false);
+   openModal(type);
+ });
+ document.addEventListener('click',event=>{
+   if(!event.target.closest('#quickAddWrap'))setQuickAddMenu(false);
+ });
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape')setQuickAddMenu(false);
+ });
+}
 document.getElementById('newTaskBtn').addEventListener('click',()=>openModal('task'));
 document.getElementById('importFile').onchange=importData;
 document.getElementById('loginForm').onsubmit=async(e)=>{
@@ -679,7 +718,7 @@ document.getElementById('languageToggle').onclick=()=>{
  localStorage.setItem('ment_language',currentLang);
  applyLanguage();
  const active=document.querySelector('.nav.active');
- navigateTo(active?active.dataset.page:'dashboard');
+ navigateTo(active?active.dataset.page:'roadmap');
 };
 
 function safeRender(name, fn){
@@ -1076,7 +1115,7 @@ function openClientDetails(index){
    </div>
 
    <div class="detail-kpis">
-     <div><small>${currentLang==='ar'?'المشروعات':'Projects'}</small><b>${related.length}</b></div>
+     <button class="client-project-kpi" type="button" onclick="showClientProjects(${index})"><small>${currentLang==='ar'?'المشروعات':'Projects'}</small><b>${related.length}</b><span>${currentLang==='ar'?'عرض الكل ←':'View all →'}</span></button>
      <div><small>${currentLang==='ar'?'نشط':'Active'}</small><b>${related.filter(p=>p.status!=='Completed').length}</b></div>
      <div><small>${currentLang==='ar'?'إجمالي الإيراد':'Revenue'}</small><b>${money(revenue)}</b></div>
      <div><small>${currentLang==='ar'?'مبالغ مستحقة':'Outstanding'}</small><b>${money(outstanding)}</b></div>
@@ -1093,12 +1132,35 @@ function openClientDetails(index){
      <article><h3>${currentLang==='ar'?'ملاحظات الهوية':'Brand Notes'}</h3><p class="prewrap">${escapeHtml(c.notes||'-')}</p></article>
    </div>
 
-   <article><h3>${currentLang==='ar'?'مشروعات العميل':'Client Projects'} (${related.length})</h3>
-     ${related.map(p=>`<div class="mini-task"><span>${escapeHtml(p.name)}</span><b>${escapeHtml(p.status)}</b></div>`).join('')||'<div class="empty-state">No projects</div>'}
+   <article id="clientProjectsPanel"><div class="client-projects-title"><h3>${currentLang==='ar'?'مشروعات العميل':'Client Projects'} (${related.length})</h3><button class="iconbtn" type="button" onclick="showClientProjects(${index})">${currentLang==='ar'?'عرض المشروعات':'View projects'}</button></div>
+     ${related.slice(0,4).map(p=>`<button class="client-project-row" type="button" onclick="openClientProject(${projects.indexOf(p)})"><span><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.projectDate||p.type||'')}</small></span><span class="pill">${escapeHtml(p.status||'')}</span><strong>→</strong></button>`).join('')||'<div class="empty-state">No projects</div>'}
    </article>`;
  document.getElementById('clientDetailsModal').classList.add('show');
 }
 function closeClientDetails(){document.getElementById('clientDetailsModal')?.classList.remove('show')}
+function openClientProject(projectIndex){
+ closeClientDetails();
+ openProjectDetails(projectIndex);
+}
+function showClientProjects(clientIndex){
+ const client=clients[clientIndex];
+ const panel=document.getElementById('clientProjectsPanel');
+ if(!client||!panel)return;
+ const related=clientProjects(client);
+ panel.innerHTML=`<div class="client-projects-title"><div><span class="eyebrow">CRM / ${escapeHtml(client.name||'')}</span><h3>${currentLang==='ar'?'كل مشروعات العميل':'All Client Projects'} (${related.length})</h3></div></div>
+   <div class="client-project-list">${related.map(project=>{
+     const projectIndex=projects.indexOf(project);
+     const remaining=Math.max(0,projectTotal(project)-Number(project.paidAmount||0));
+     return `<button class="client-project-card" type="button" onclick="openClientProject(${projectIndex})">
+       <span><b>${escapeHtml(project.name||'')}</b><small>${escapeHtml(project.type||'Project')} · ${escapeHtml(project.projectDate||'No date')}</small></span>
+       <span><small>${currentLang==='ar'?'الحالة':'Status'}</small><b>${escapeHtml(project.status||'-')}</b></span>
+       <span><small>${currentLang==='ar'?'الإيراد':'Revenue'}</small><b>${permission().finance?money(projectSubtotal(project)):'Restricted'}</b></span>
+       <span><small>${currentLang==='ar'?'المتبقي':'Outstanding'}</small><b>${permission().finance?money(remaining):'Restricted'}</b></span>
+       <strong class="client-project-open">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} →</strong>
+     </button>`;
+   }).join('')||'<div class="empty-state">No projects for this client yet.</div>'}</div>`;
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
 
 function vendorAverage(v){
  const values=['quality','speed','priceScore','communication','commitment']
@@ -1938,6 +2000,7 @@ function initDarkMode(){const btn=document.getElementById('darkModeBtn');const a
 
 document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();
+ initQuickAddMenu();
  initGlobalSearch();
  initDarkMode();
  document.getElementById('notificationBtn')?.addEventListener('click',()=>toggleNotifications());
@@ -1979,8 +2042,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  hideLogin();
  applyPermissions();
  if(permission().manageUsers) await loadUsersFromCloud();
- // On a fresh/root load, Dashboard is the default. Explicit deep links still work.
- const requested=location.hash.replace('#','')||'dashboard';
- navigateTo(canAccess(requested)?requested:permission().pages[0]);
+ const requested=location.hash.replace('#','');
+ navigateTo(requested&&canAccess(requested)?requested:(canAccess('dashboard')?'dashboard':permission().pages[0]));
  renderNotificationCount(); renderArchiveList(); generateDeadlineNotifications();
 });
