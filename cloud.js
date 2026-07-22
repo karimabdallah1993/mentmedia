@@ -11,7 +11,16 @@ window.MentCloud = (() => {
     if (!configured()) return false;
     client = window.supabase.createClient(
       window.MENT_SUPABASE_URL,
-      window.MENT_SUPABASE_ANON_KEY
+      window.MENT_SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storageKey: "ment-auth-session"
+        },
+        global: { headers: { "X-Client-Info": "ment-web-v4.1" } }
+      }
     );
     return true;
   }
@@ -44,13 +53,18 @@ window.MentCloud = (() => {
       .single();
     if (error) throw error;
     if (!data.active) throw new Error("This account is inactive.");
+    if (!data.organisation_id) throw new Error("No organisation is assigned to this account.");
+    if (!["Admin", "Manager", "Staff", "Freelancer"].includes(data.role)) {
+      throw new Error("This account has an invalid role.");
+    }
     profile = data;
     return profile;
   }
 
   async function currentSession() {
     if (!client) return null;
-    const { data } = await client.auth.getSession();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
     if (!data.session) return null;
     await loadProfile(data.session.user.id);
     return { user: data.session.user, profile };
@@ -108,6 +122,7 @@ window.MentCloud = (() => {
       .from("profiles")
       .update(payload)
       .eq("id", userId)
+      .eq("organisation_id", profile.organisation_id)
       .select("id, full_name, email, role, active, permissions")
       .single();
     if (error) throw error;
@@ -118,6 +133,7 @@ window.MentCloud = (() => {
     const { data, error } = await client
       .from("profiles")
       .select("id, full_name, email, role, active, permissions")
+      .eq("organisation_id", profile.organisation_id)
       .order("full_name");
     if (error) throw error;
     return data;
