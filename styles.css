@@ -128,12 +128,27 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:900px){.dashboard-command-center{align-items:flex-start;flex-direction:column}.dashboard-quick-actions{justify-content:flex-start}.nav-section-title{padding-inline:10px}}
 @media(max-width:620px){.dashboard-command-center{padding:19px}.dashboard-command-center h2{font-size:21px}.dashboard-quick-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.command-action{text-align:start}.nav-section-title{padding-top:12px}.attention-row{grid-template-columns:1fr auto}.attention-row>strong{display:none}}
 
+/* Ment V4.1 pages, motion and navigation */
+header{position:sticky;top:0;z-index:80;padding:12px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px)}
+.page-breadcrumbs{display:flex;align-items:center;gap:8px;min-height:28px;margin:-10px 0 16px;color:var(--muted);font-size:12px}
+.page-breadcrumbs[hidden]{display:none}.page-breadcrumbs button{border:0;background:transparent;color:var(--navy);font-weight:800;padding:2px;cursor:pointer}.page-breadcrumbs i{opacity:.45;font-style:normal}.page-breadcrumbs span{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-workspace{width:min(1240px,100%);margin:0 auto}.detail-page-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.back-button{font-weight:800;padding:9px 12px}.secure-context-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;background:#e8f7ef;color:#087a50;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}.secure-context-badge:before{content:"✓"}
+.page-enter{animation:mentPageEnter .28s cubic-bezier(.22,.8,.36,1) both}.page-enter article,.page-enter .kpi,.page-enter .tablewrap{animation:mentContentLift .34s cubic-bezier(.22,.8,.36,1) both}.page-enter article:nth-child(2){animation-delay:.035s}.page-enter article:nth-child(3){animation-delay:.07s}
+.modal.show .modalbox{animation:mentModalEnter .2s cubic-bezier(.22,.8,.36,1) both}.notification-drawer{will-change:transform}.nav,.kpi,.attention-row,.client-project-card,.workspace-tab-btn,.primary,.iconbtn{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease}.primary:hover,.iconbtn:hover{transform:translateY(-1px)}.primary:active,.iconbtn:active,.nav:active{transform:translateY(1px)}
+@keyframes mentPageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes mentContentLift{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes mentModalEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.dark-mode header{background:rgba(16,21,34,.9)}.dark-mode .page-breadcrumbs button{color:var(--yellow)}.dark-mode .secure-context-badge{background:#163c31;color:#8ce0bd}
+@media(max-width:620px){header{position:relative;padding:0}.page-breadcrumbs{margin-top:0;overflow:auto}.page-breadcrumbs span{max-width:220px}.detail-page-topbar{align-items:flex-start;flex-direction:column}.secure-context-badge{order:-1}.page-workspace{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
 
 /* Final sidebar hardening */
 #appSidebar{display:flex;flex-direction:column}
-#navRoot{display:grid!important;gap:7px;visibility:visible!important;opacity:1!important}
+#navRoot{display:grid!important;gap:7px;visibility:visible!important;opacity:1!important;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:3px;padding-bottom:8px}
 #navRoot .nav{width:100%;min-height:40px;visibility:visible;opacity:1;white-space:normal;line-height:1.25}
 #navRoot .nav[style*="display: block"]{display:block!important}
+.account-panel{position:static!important;inset:auto!important;margin-top:10px;flex:0 0 auto;padding:14px 0 0!important}
 @media(min-width:621px){
   #appSidebar{transform:none!important}
   #navRoot .nav{font-size:14px!important}
