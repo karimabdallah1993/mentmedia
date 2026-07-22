@@ -19,7 +19,7 @@ window.MentCloud = (() => {
           detectSessionInUrl: true,
           storageKey: "ment-auth-session"
         },
-        global: { headers: { "X-Client-Info": "ment-web-v4.1" } }
+        global: { headers: { "X-Client-Info": "ment-web-v4.2" } }
       }
     );
     return true;
