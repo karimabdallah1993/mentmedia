@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260722-dashboard-default">
+<link rel="stylesheet" href="styles.css?v=20260722v36">
 </head>
 <body>
 
@@ -32,6 +32,7 @@
 <aside id="appSidebar">
   <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b></div></div>
   <nav id="navRoot">
+    <button class="nav active" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
     <button class="nav" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
@@ -42,7 +43,6 @@
     <button class="nav" data-page="reports" data-i18n="nav.reports">Reports</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <button class="nav" data-page="activity">Activity Log</button>
-    <button class="nav active" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
     <button class="nav admin-only" data-page="users" data-i18n="nav.users">Users & Access</button>
     <button class="nav" data-page="data" data-i18n="nav.data">Data & Backup</button>
   </nav>
@@ -59,11 +59,18 @@
         <button class="iconbtn notification-button" id="notificationBtn" type="button" title="Notifications">🔔 <span id="notificationCount">0</span></button>
         <button class="iconbtn" id="darkModeBtn" type="button" title="Dark mode">◐</button>
         <button class="language-btn" id="languageToggle" type="button">العربية</button>
-        <button class="primary" id="quickAdd">+ Quick Add</button>
+        <div class="quick-add-wrap" id="quickAddWrap">
+          <button class="primary" id="quickAdd" type="button" aria-haspopup="menu" aria-expanded="false">+ Quick Add</button>
+          <div class="quick-add-menu" id="quickAddMenu" role="menu" aria-hidden="true">
+            <button type="button" role="menuitem" data-quick-type="task"><span>✓</span><b>New Task</b><small>Create and assign work</small></button>
+            <button type="button" role="menuitem" data-quick-type="project"><span>◆</span><b>New Project</b><small>Add a client project</small></button>
+            <button type="button" role="menuitem" data-quick-type="client"><span>●</span><b>New Client</b><small>Add a CRM profile</small></button>
+          </div>
+        </div>
       </div>
     </header>
 
-<section id="dashboard" class="page active">
+<section id="dashboard" class="page">
   <div class="kpis" id="kpis"></div>
   <div class="grid">
     <article><h3 data-i18n="dashboard.pipeline">Project Pipeline</h3><div id="pipeline"></div></article>
@@ -204,7 +211,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260722-dashboard-default"></script>
-<script src="app.js?v=20260722-dashboard-default"></script>
+<script src="cloud.js?v=20260720v34"></script>
+<script src="app.js?v=20260722v36"></script>
 </body>
 </html>
