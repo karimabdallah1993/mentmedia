@@ -2,22 +2,24 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260722v40">
+<link rel="stylesheet" href="styles.css?v=20260722v41">
 </head>
 <body>
 
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
     <div class="login-brand">
-      <img src="assets/ment-logo.jpg" alt="MENT">
+      <img src="assets/ment-logo.jpg" alt="MENT" onerror="this.hidden=true">
       <div><strong>MENT</strong><span>Media </span></div>
     </div>
     <h2 data-i18n="auth.loginTitle">Sign in</h2>
     <p data-i18n="auth.loginSubtitle">Sign in with your Ment account.</p>
     <form id="loginForm">
-      <label>Email<input id="loginEmail" type="email" required ></label>
-      <label>Password<input id="loginPassword" type="password" required ></label>
+      <label>Email<input id="loginEmail" type="email" inputmode="email" autocomplete="username" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required></label>
       <button class="primary full" type="submit" data-i18n="auth.signIn">Sign in</button>
       <button class="link-btn" id="resetPasswordBtn" type="button">Forgot password?</button>
     </form>
@@ -30,7 +32,7 @@
 <div id="mobileMenuOverlay" class="mobile-menu-overlay" aria-hidden="true"></div>
 
 <aside id="appSidebar">
-  <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b></div></div>
+  <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT" onerror="this.hidden=true"><div><b>MENT</b></div></div>
   <nav id="navRoot">
     <span class="nav-section-title" data-i18n="navSection.overview">Overview</span>
     <button class="nav active" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
@@ -75,6 +77,8 @@
       </div>
     </header>
 
+    <nav id="pageBreadcrumbs" class="page-breadcrumbs" aria-label="Breadcrumb"></nav>
+
 <section id="dashboard" class="page">
   <div id="dashboardCommandCenter" class="dashboard-command-center"></div>
   <div class="kpis" id="kpis"></div>
@@ -105,6 +109,10 @@
   <div class="tablewrap"><table><thead><tr><th data-i18n="table.project">Project</th><th data-i18n="table.client">Client</th><th data-i18n="table.type">Type</th><th data-i18n="table.projectDate">Project Date</th><th data-i18n="table.brief">Brief</th><th data-i18n="table.status">Status</th><th data-i18n="table.revenue">Base Revenue</th><th data-i18n="table.companyPercent">Company %</th><th data-i18n="table.vat">VAT 14%</th><th data-i18n="table.totalRevenue">Total</th><th data-i18n="table.cost">Cost</th><th data-i18n="table.profit">Profit</th><th></th></tr></thead><tbody id="projectRows"></tbody></table></div>
 </section>
 
+<section id="projectWorkspace" class="page page-workspace" aria-labelledby="projectWorkspaceTitle">
+  <div id="projectWorkspaceContent"></div>
+</section>
+
 <section id="tasks" class="page">
   <div id="taskMessage" class="task-message" role="status" aria-live="polite"></div>
   <div class="toolbar"><button class="primary" id="newTaskBtn" type="button"><span data-i18n="actions.newTask">+ New Task</span></button></div>
@@ -118,6 +126,10 @@
     <th>Client</th><th>Industry</th><th>Contact</th><th>Email</th><th>Phone</th>
     <th>Projects</th><th>Active</th><th>Revenue</th><th>Outstanding</th><th></th>
   </tr></thead><tbody id="clientRows"></tbody></table></div>
+</section>
+
+<section id="clientProfile" class="page page-workspace" aria-labelledby="clientProfileTitle">
+  <div id="clientProfileContent"></div>
 </section>
 
 <section id="vendors" class="page">
@@ -221,7 +233,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260722v40"></script>
-<script src="app.js?v=20260722v40"></script>
+<script src="cloud.js?v=20260722v41"></script>
+<script src="app.js?v=20260722v41"></script>
 </body>
 </html>
