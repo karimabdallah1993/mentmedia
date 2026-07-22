@@ -1002,6 +1002,40 @@ function taskDragEnd(event){draggedTaskId=null;event.currentTarget.classList.rem
 function taskDragOver(event){if(!draggedTaskId)return;event.preventDefault();event.currentTarget.classList.add('task-drop-active')}
 function taskDragLeave(event){event.currentTarget.classList.remove('task-drop-active')}
 function taskDrop(event,status){event.preventDefault();event.currentTarget.classList.remove('task-drop-active');if(draggedTaskId)moveTask(draggedTaskId,status);draggedTaskId=null}
+function ensureTaskWorkspaceHost(){
+ let page=document.getElementById('taskWorkspace');
+ if(page)return page.querySelector('#taskWorkspaceContent');
+ const main=document.querySelector('main');
+ if(!main)return null;
+ page=document.createElement('section');
+ page.id='taskWorkspace';
+ page.className='page page-workspace';
+ page.setAttribute('aria-labelledby','taskWorkspaceTitle');
+ page.hidden=true;
+ page.innerHTML='<div id="taskWorkspaceContent"></div>';
+ const anchor=document.getElementById('crm');
+ main.insertBefore(page,anchor||null);
+ return page.querySelector('#taskWorkspaceContent');
+}
+function resolveTaskIndex(key){
+ if(typeof key==='number'&&Number.isInteger(key))return key>=0&&key<tasks.length?key:-1;
+ return findRouteIndex(tasks,String(key||''));
+}
+function initTaskWorkspaceInteractions(){
+ if(document.documentElement.dataset.taskWorkspaceReady==='true')return;
+ document.documentElement.dataset.taskWorkspaceReady='true';
+ document.addEventListener('click',event=>{
+  const trigger=event.target.closest?.('[data-task-open]');
+  if(!trigger)return;
+  event.preventDefault();
+  const index=resolveTaskIndex(trigger.dataset.taskOpen);
+  if(index<0){
+   alert(currentLang==='ar'?'تعذر العثور على التاسك. حدّث الصفحة وحاول مرة أخرى.':'Task not found. Refresh the page and try again.');
+   return;
+  }
+  renderTaskWorkspacePage(index);
+ });
+}
 function renderTasks(){
  tasks=normalizeTasksCollection(tasks);
  const cols=['To Do','In Progress','Review','Completed'];
@@ -1015,7 +1049,7 @@ function renderTasks(){
      const reference=safeExternalLink(t.referenceUrl);
      const assigned=[t.owner,t.collaborators].filter(Boolean).join(' + ');
      return `<div class="taskcard" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
-       <div class="task-title-row"><button class="task-card-title" type="button" onclick="openTaskDetails(${realIndex})">${escapeHtml(t.title||'')}</button><span class="priority-badge priority-${String(t.priority||'Medium').toLowerCase()}">${escapeHtml(t.priority||'Medium')}</span></div>
+       <div class="task-title-row"><button class="task-card-title" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${escapeHtml(t.title||'')}</button><span class="priority-badge priority-${String(t.priority||'Medium').toLowerCase()}">${escapeHtml(t.priority||'Medium')}</span></div>
        <small>${escapeHtml(t.project|| (currentLang==='ar'?'عام / داخلي':'General / Internal'))}</small>
        <small class="task-assignee-line"><b>${currentLang==='ar'?'مع':'With'}:</b> ${escapeHtml(assigned|| (currentLang==='ar'?'غير محدد':'Unassigned'))}</small>
        ${t.dueDate?`<div class="task-deadline"><small>${currentLang==='ar'?'التسليم':'Due'}: ${formatDate(t.dueDate)}${t.dueTime?' · '+escapeHtml(t.dueTime):''}</small><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`:''}
@@ -1024,13 +1058,18 @@ function renderTasks(){
        <div class="task-info-chips">${t.creativeBrief?`<span class="task-info-chip">${currentLang==='ar'?'بريف متاح':'Brief'}</span>`:''}${t.requirements?`<span class="task-info-chip">${currentLang==='ar'?'متطلبات':'Requirements'}</span>`:''}${t.deliverables?`<span class="task-info-chip">${currentLang==='ar'?'تسليمات':'Deliverables'}</span>`:''}</div>
        ${reference?`<a class="task-reference-link" href="${escapeHtml(reference)}" target="_blank" rel="noopener noreferrer">${currentLang==='ar'?'فتح الريفرنس ↗':'Open Reference ↗'}</a>`:''}
        <select aria-label="Task status" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value)">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}</select>
-       <div class="task-actions"><button class="primary task-view-button" type="button" onclick="openTaskDetails(${realIndex})">${currentLang==='ar'?'فتح التفاصيل':'View Details'}</button><button class="iconbtn" type="button" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="deleteTask(decodeURIComponent('${encodedId}'))">${currentLang==='ar'?'حذف':'Delete'}</button></div>
+       <div class="task-actions"><button class="primary task-view-button" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح التفاصيل':'View Details'}</button><button class="iconbtn" type="button" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="deleteTask(decodeURIComponent('${encodedId}'))">${currentLang==='ar'?'حذف':'Delete'}</button></div>
      </div>`;
    }).join('')}
  </div>`).join('');
 }
 
-function openTaskDetails(index){return renderTaskWorkspacePage(index)}
+function openTaskDetails(key){
+ const index=resolveTaskIndex(key);
+ if(index<0)return false;
+ renderTaskWorkspacePage(index);
+ return true;
+}
 function renderTaskWorkspacePage(index,{skipHistory=false}={}){
  const task=tasks[index];
  if(!task)return;
@@ -1039,7 +1078,7 @@ function renderTaskWorkspacePage(index,{skipHistory=false}={}){
  const assigned=[task.owner,task.collaborators].filter(Boolean).join(' + ');
  const start=[task.startDate?formatDate(task.startDate):'',task.startTime||''].filter(Boolean).join(' · ')||'-';
  const due=[task.dueDate?formatDate(task.dueDate):'',task.dueTime||''].filter(Boolean).join(' · ')||'-';
- const host=document.getElementById('taskWorkspaceContent');
+ const host=ensureTaskWorkspaceHost();
  if(!host)return;
  host.innerHTML=`
    <div class="task-workspace">
@@ -2306,6 +2345,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();
  initQuickAddMenu();
  initModalDismissal();
+ initTaskWorkspaceInteractions();
  initGlobalSearch();
  initDarkMode();
  document.getElementById('notificationBtn')?.addEventListener('click',()=>toggleNotifications());
