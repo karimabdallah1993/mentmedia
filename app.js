@@ -1,7 +1,7 @@
 
 const translations={
  en:{
-  "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects",
+  "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
   "nav.tasks":"Tasks","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
   "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
   "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
@@ -15,7 +15,7 @@ const translations={
   "finance.totalCost":"Total Cost","finance.suggestedPrice":"Suggested Price","finance.expectedProfit":"Expected Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Base Revenue","table.companyPercent":"Company %","table.vat":"VAT 14%","table.totalRevenue":"Total","table.cost":"Cost","table.profit":"Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.rate":"Rate","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Price","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Base Revenue","form.companyPercent":"Company Percentage %","form.addVat":"Add VAT 14%?","form.actualCost":"Actual Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.dueTime":"Due Time","form.mentionEmail":"Mention by Email","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.dayRate":"Day Rate","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Price","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
  },
  ar:{
-  "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات",
+  "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
   "nav.tasks":"المهام","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
   "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
   "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
@@ -797,9 +797,12 @@ function renderDashboard(){
  const netProfit=projects.reduce((s,p)=>s+profit(p),0);
  const active=projects.filter(p=>p.status!=='Completed').length, completedRoad=roadmap.filter(r=>r.status==='Completed').length;
  const pct=Math.round(completedRoad/roadmap.length*100);
+ const todayLabel=new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+ const commandCenter=document.getElementById('dashboardCommandCenter');
+ if(commandCenter)commandCenter.innerHTML=`<div><span class="eyebrow">${escapeHtml(todayLabel)}</span><h2>${currentLang==='ar'?'مرحباً':'Welcome back'}, ${escapeHtml(String(currentUser?.name||'').split(' ')[0]||'Team')}</h2><p>${currentLang==='ar'?'ابدأ من هنا لمتابعة التشغيل واتخاذ الإجراءات السريعة.':'Your operating overview and the next actions that need attention.'}</p></div><div class="dashboard-quick-actions">${canAccess('tasks')?`<button class="command-action" type="button" onclick="openModal('task')"><span>✓</span>${currentLang==='ar'?'مهمة جديدة':'New Task'}</button>`:''}${canAccess('projects')?`<button class="command-action" type="button" onclick="openModal('project')"><span>◆</span>${currentLang==='ar'?'مشروع جديد':'New Project'}</button>`:''}${canAccess('crm')?`<button class="command-action" type="button" onclick="openModal('client')"><span>●</span>${currentLang==='ar'?'عميل جديد':'New Client'}</button>`:''}</div>`;
  document.getElementById('kpis').innerHTML=[
-  [tr('kpi.revenue'),money(revenue)],[tr('kpi.profit'),money(netProfit)],[tr('kpi.active'),active],[tr('kpi.progress'),pct+'%']
- ].map(x=>`<div class="kpi"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+  [tr('kpi.revenue'),money(revenue),'reports'],[tr('kpi.profit'),money(netProfit),'finance'],[tr('kpi.active'),active,'projects'],[tr('kpi.progress'),pct+'%','roadmap']
+ ].map(x=>`<button class="kpi kpi-action" type="button" onclick="navigateTo('${x[2]}')"><small>${x[0]}</small><strong>${x[1]}</strong><span>${currentLang==='ar'?'عرض التفاصيل ←':'View details →'}</span></button>`).join('');
  const statuses=['Planning','In Progress','Review','Completed'];
  document.getElementById('pipeline').innerHTML=statuses.map(s=>{const n=projects.filter(p=>p.status===s).length;const pc=projects.length?Math.round(n/projects.length*100):0;return `<div class="progressrow"><div class="meta"><span>${tr('status.'+s)}</span><b>${n}</b></div><div class="track"><i style="width:${pc}%"></i></div></div>`}).join('');
  document.getElementById('roadmapPercent').textContent=pct+'%';document.getElementById('roadmapBar').style.width=pct+'%';
@@ -807,7 +810,28 @@ function renderDashboard(){
  const upcomingTasks=[...tasks].filter(t=>t.status!=='Completed'&&t.dueDate).sort((a,b)=>(a.dueDate+a.dueTime).localeCompare(b.dueDate+b.dueTime)).slice(0,6);
  document.getElementById('upcoming').innerHTML=upcomingTasks.map(t=>`<div class="deadline-row"><div><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.project||'General / Internal')}</small></div><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`).join('')||roadmap.filter(r=>r.status!=='Completed').slice(0,6).map(r=>{const x=roadmapText(r);return `<div class="progressrow"><div class="meta"><span><b>${tr('common.day')} ${r.day}</b> · ${x.title}</span><span>${tr('status.'+r.status)}</span></div></div>`}).join('')||tr('message.allCompleted');
  document.getElementById('financial').innerHTML=`<div class="finance-grid-mini"><div><small>${currentLang==='ar'?'الإيراد قبل الضريبة':'Revenue before VAT'}</small><b>${money(revenue)}</b></div><div><small>VAT</small><b>${money(vat)}</b></div><div><small>${currentLang==='ar'?'إجمالي الفواتير':'Invoices'}</small><b>${money(invoiceTotal)}</b></div><div><small>${tr('common.cost')}</small><b>${money(cost)}</b></div><div><small>${tr('common.profit')}</small><b>${money(netProfit)}</b></div></div>`;
+ renderDashboardOperations();
  ensureDashboardExtras();
+}
+
+function renderDashboardOperations(){
+ const attention=document.getElementById('dashboardAttention');
+ const deadlines=document.getElementById('dashboardDeadlines');
+ const now=new Date();
+ if(attention){
+   const rows=projects.map((project,index)=>{
+     const related=tasks.filter(task=>task.project===project.name);
+     const overdue=related.filter(task=>task.status!=='Completed'&&taskDeadlineDate(task)&&taskDeadlineDate(task)<now).length;
+     const outstanding=Math.max(0,projectTotal(project)-Number(project.paidAmount||0));
+     const score=(project.status==='Completed'?0:1)+(overdue?2:0)+(outstanding?1:0);
+     return {project,index,overdue,outstanding,score};
+   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+   attention.innerHTML=rows.map(row=>`<button class="attention-row" type="button" onclick="openProjectDetails(${row.index})"><span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${escapeHtml(row.project.status||'')}</small></span><span>${row.overdue?`<em class="risk-badge">${row.overdue} ${currentLang==='ar'?'متأخر':'overdue'}</em>`:''}${permission().finance&&row.outstanding?`<small>${money(row.outstanding)} ${currentLang==='ar'?'مستحق':'outstanding'}</small>`:''}</span><strong>→</strong></button>`).join('')||'<div class="empty-state">All projects are healthy.</div>';
+ }
+ if(deadlines){
+   const rows=tasks.filter(task=>task.status!=='Completed'&&taskDeadlineDate(task)).sort((a,b)=>taskDeadlineDate(a)-taskDeadlineDate(b)).slice(0,6);
+   deadlines.innerHTML=rows.map(task=>`<button class="attention-row" type="button" onclick="navigateTo('tasks')"><span><b>${escapeHtml(task.title||'Task')}</b><small>${escapeHtml(task.project||'General')} · ${escapeHtml(task.owner||'Unassigned')}</small></span><span class="deadline-chip ${deadlineClass(task)}">${deadlineText(task)}</span><strong>→</strong></button>`).join('')||'<div class="empty-state">No upcoming deadlines.</div>';
+ }
 }
 
 function ensureDashboardExtras(){
