@@ -1,4 +1,4 @@
-# Ment Media OS — Web MVP
+# Ment Media — Web MVP
 
 Open `index.html` in a modern browser.
 
