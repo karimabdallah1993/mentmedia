@@ -239,3 +239,36 @@ html[dir="rtl"] .toolbar{direction:rtl}
 .brand-color-text{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
 .dark-mode .client-logo-preview{background:#111725;border-color:#39435a}
 @media(max-width:620px){.client-logo-editor{grid-template-columns:1fr}.client-logo-preview{width:100%;height:150px}}
+
+/* Ment V3.6 dashboard, CRM projects and quick actions */
+.quick-add-wrap{position:relative}
+.quick-add-menu{position:absolute;inset-inline-end:0;top:calc(100% + 10px);z-index:120;width:280px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(7,20,92,.18);display:none}
+.quick-add-menu.show{display:grid;animation:quickMenuIn .16s ease-out}
+.quick-add-menu button{display:grid;grid-template-columns:34px 1fr;column-gap:10px;text-align:start;align-items:center;border:0;background:transparent;border-radius:10px;padding:10px;color:inherit;cursor:pointer}
+.quick-add-menu button:hover,.quick-add-menu button:focus-visible{background:#f3f5fa;outline:none}
+.quick-add-menu button>span{grid-row:1/3;width:34px;height:34px;border-radius:10px;background:#eef1ff;color:var(--navy);display:grid;place-items:center;font-weight:900}
+.quick-add-menu b{font-size:13px}.quick-add-menu small{color:var(--muted);margin-top:2px}
+@keyframes quickMenuIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.client-project-kpi{border:0;background:transparent;text-align:start;display:flex;flex-direction:column;cursor:pointer;color:inherit;padding:0}
+.client-project-kpi span{font-size:10px;color:var(--navy);font-weight:800;margin-top:4px}
+.client-projects-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.client-project-row{width:100%;display:grid;grid-template-columns:1fr auto 22px;align-items:center;gap:10px;text-align:start;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:inherit;margin-top:8px;cursor:pointer}
+.client-project-row:hover{border-color:var(--yellow);transform:translateY(-1px)}
+.client-project-row small{display:block;color:var(--muted);margin-top:3px}
+.client-project-list{display:grid;gap:10px}
+.client-project-card{width:100%;display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(110px,1fr)) minmax(130px,auto);align-items:center;gap:14px;text-align:start;border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff;color:inherit;cursor:pointer}
+.client-project-card:hover{border-color:var(--yellow);box-shadow:0 8px 24px rgba(7,20,92,.08)}
+.client-project-card small{display:block;color:var(--muted);margin-bottom:3px}.client-project-open{font-size:11px;color:var(--navy)}
+.dark-mode .quick-add-menu,.dark-mode .client-project-row,.dark-mode .client-project-card{background:#171d2b;border-color:#2b3448}
+.dark-mode .quick-add-menu button:hover,.dark-mode .quick-add-menu button:focus-visible{background:#252e42}
+.dark-mode .quick-add-menu button>span{background:#253154;color:#fff}.dark-mode .client-project-open,.dark-mode .client-project-kpi span{color:var(--yellow)}
+@media(max-width:900px){
+ .pro-header-actions{flex-wrap:wrap}.global-search-wrap{order:2;flex:1 0 100%}
+ .client-project-card{grid-template-columns:1fr 1fr}.client-project-open{grid-column:1/-1}
+}
+@media(max-width:620px){
+ header{align-items:flex-start}.header-actions{width:100%}.quick-add-wrap{margin-inline-start:auto}
+ .quick-add-menu{position:fixed;inset-inline:12px;top:auto;bottom:12px;width:auto;z-index:10020}
+ .client-project-card{grid-template-columns:1fr}.client-project-row{grid-template-columns:1fr auto}
+ .client-project-row>strong{display:none}.client-projects-title{align-items:flex-start;flex-direction:column}
+}
