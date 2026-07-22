@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260722v36">
+<link rel="stylesheet" href="styles.css?v=20260722v40">
 </head>
 <body>
 
@@ -32,16 +32,21 @@
 <aside id="appSidebar">
   <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT"><div><b>MENT</b></div></div>
   <nav id="navRoot">
+    <span class="nav-section-title" data-i18n="navSection.overview">Overview</span>
     <button class="nav active" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
     <button class="nav" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
+    <span class="nav-section-title" data-i18n="navSection.operations">Operations</span>
+    <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
-    <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
+    <button class="nav" data-page="calendar">Calendar</button>
+    <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
     <button class="nav" data-page="equipment" data-i18n="nav.equipment">Equipment</button>
+    <span class="nav-section-title" data-i18n="navSection.finance">Finance & Insights</span>
     <button class="nav" data-page="finance" data-i18n="nav.finance">Finance</button>
     <button class="nav" data-page="reports" data-i18n="nav.reports">Reports</button>
-    <button class="nav" data-page="calendar">Calendar</button>
+    <span class="nav-section-title" data-i18n="navSection.management">Management</span>
     <button class="nav" data-page="activity">Activity Log</button>
     <button class="nav admin-only" data-page="users" data-i18n="nav.users">Users & Access</button>
     <button class="nav" data-page="data" data-i18n="nav.data">Data & Backup</button>
@@ -71,6 +76,7 @@
     </header>
 
 <section id="dashboard" class="page">
+  <div id="dashboardCommandCenter" class="dashboard-command-center"></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid">
     <article><h3 data-i18n="dashboard.pipeline">Project Pipeline</h3><div id="pipeline"></div></article>
@@ -79,6 +85,10 @@
   <div class="grid">
     <article><h3 data-i18n="dashboard.upcoming">Upcoming Roadmap Tasks</h3><div id="upcoming"></div></article>
     <article><h3 data-i18n="dashboard.financeSnapshot">Financial Snapshot</h3><div id="financial"></div></article>
+  </div>
+  <div class="grid dashboard-operations">
+    <article><div class="section-heading"><div><span class="eyebrow">Operations</span><h3>Projects needing attention</h3></div><button class="iconbtn" type="button" onclick="navigateTo('projects')">View projects</button></div><div id="dashboardAttention"></div></article>
+    <article><div class="section-heading"><div><span class="eyebrow">Schedule</span><h3>Next deadlines</h3></div><button class="iconbtn" type="button" onclick="navigateTo('calendar')">Open calendar</button></div><div id="dashboardDeadlines"></div></article>
   </div>
 </section>
 
@@ -211,7 +221,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260720v34"></script>
-<script src="app.js?v=20260722v36"></script>
+<script src="cloud.js?v=20260722v40"></script>
+<script src="app.js?v=20260722v40"></script>
 </body>
 </html>
