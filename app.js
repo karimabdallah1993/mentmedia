@@ -241,8 +241,9 @@ async function login(email,password){
  });
  applyPermissions();
  if(permission().manageUsers) await loadUsersFromCloud();
- const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
- navigateTo(canAccess(requested)?requested:permission().pages[0]);
+ // A successful sign-in always starts from the Dashboard.
+ const requested=canAccess('dashboard')?'dashboard':permission().pages[0];
+ navigateTo(requested);
  return true;
 }
 async function logout(){
@@ -678,7 +679,7 @@ document.getElementById('languageToggle').onclick=()=>{
  localStorage.setItem('ment_language',currentLang);
  applyLanguage();
  const active=document.querySelector('.nav.active');
- navigateTo(active?active.dataset.page:'roadmap');
+ navigateTo(active?active.dataset.page:'dashboard');
 };
 
 function safeRender(name, fn){
@@ -1978,7 +1979,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
  hideLogin();
  applyPermissions();
  if(permission().manageUsers) await loadUsersFromCloud();
- const requested=location.hash.replace('#','')||localStorage.getItem('ment_last_page')||permission().pages[0];
+ // On a fresh/root load, Dashboard is the default. Explicit deep links still work.
+ const requested=location.hash.replace('#','')||'dashboard';
  navigateTo(canAccess(requested)?requested:permission().pages[0]);
  renderNotificationCount(); renderArchiveList(); generateDeadlineNotifications();
 });
