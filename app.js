@@ -987,6 +987,28 @@ function updateRoadmapText(day,field,value){if(!permission().edit)return;
 
 function updateRoadmap(day,status){if(!permission().edit)return;const r=roadmap.find(x=>x.day===day);r.status=status;r.completionDate=status==='Completed'?new Date().toISOString().slice(0,10):'';db.set('roadmap',roadmap);renderAll()}
 function updateRoadmapNote(day,note){if(!permission().edit)return;roadmap.find(x=>x.day===day).notes=note;db.set('roadmap',roadmap)}
+function setProjectCompletion(index,completed=true){
+ if(!permission().edit)return;
+ const project=projects[index];
+ if(!project)return;
+ const message=completed
+  ? (currentLang==='ar'?'تأكيد إن المشروع خلص؟':'Mark this project as completed?')
+  : (currentLang==='ar'?'إعادة فتح المشروع؟':'Reopen this project?');
+ if(!confirm(message))return;
+ project.status=completed?'Completed':'In Progress';
+ project.completedAt=completed?new Date().toISOString():'';
+ project.completedBy=completed?(currentUser?.name||currentUser?.email||'User'):'';
+ db.set('projects',projects);
+ logActivity('project',completed?'completed':'reopened',project.name||'Project',{project:project.name||'',client:project.client||'',status:project.status});
+ addNotification(
+  completed?(currentLang==='ar'?'تم إغلاق المشروع':'Project completed'):(currentLang==='ar'?'تمت إعادة فتح المشروع':'Project reopened'),
+  project.name||'Project',
+  'projects',
+  {type:'project',priority:completed?'normal':'high'}
+ );
+ renderAll();
+ if(location.hash.startsWith('#/projects/project/'))renderProjectWorkspacePage(index,{skipHistory:true});
+}
 function projectStageProgress(status){
  return ({Planning:18,'To Do':18,'In Progress':55,Review:82,Completed:100})[status]??32;
 }
@@ -1054,7 +1076,7 @@ function renderProjects(){
    <div class="project-progress-track"><i style="width:${progress}%"></i></div>
    ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'صافي الربح':'Net Profit'}</small><b class="${netProfit<0?'negative':''}">${money(netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
    <div class="project-payment-line"><span>${currentLang==='ar'?'المحصّل':'Collected'} ${paidPct}%</span><small>${money(Math.max(0,revenue-paid))} ${currentLang==='ar'?'متبقي':'remaining'}</small></div><div class="project-payment-track"><i style="width:${paidPct}%"></i></div>`:''}
-   <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
+   <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn ${project.status==='Completed'?'project-reopen-action':'project-complete-action'}" type="button" onclick="setProjectCompletion(${index},${project.status==='Completed'?'false':'true'})">${project.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ المشروع خلص':'✓ Mark Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
   </article>`;
  }).join('')||`<div class="project-empty-state"><span>⌕</span><h3>${currentLang==='ar'?'لا توجد مشروعات مطابقة':'No matching projects'}</h3><p>${currentLang==='ar'?'جرّب تغيير البحث أو الفلاتر.':'Try changing the search or filters.'}</p><button class="iconbtn" type="button" onclick="document.getElementById('projectSearch').value='';document.getElementById('projectStatusFilter').value='all';document.getElementById('projectClientFilter').value='all';renderProjects()">${currentLang==='ar'?'مسح الفلاتر':'Clear filters'}</button></div>`;
 }
@@ -1703,7 +1725,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['type','Project Type'],
  ['projectDate','Project Date','date'],
  ['brief','Project Brief','textarea'],
- ['status','Status'],
+ ['status','Status','project-status'],
  ['revenue',tr('form.revenue'),'number'],
  ['companyPercent',tr('form.companyPercent'),'number'],
  ['addVat',tr('form.addVat'),'vat-select'],
@@ -1849,6 +1871,13 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
      </select></label>`;
    }
 
+   if(f[2]==='project-status'){
+     const statuses=['Planning','In Progress','Review','Completed'];
+     return `<label>${f[1]}<select name="${f[0]}">
+       ${statuses.map(status=>`<option value="${status}" ${(source?.status||'Planning')===status?'selected':''}>${status}</option>`).join('')}
+     </select></label>`;
+   }
+
    return `<label>${f[1]}<input name="${f[0]}" type="${f[2]||'text'}" value="${value}" ${required}></label>`;
  }).join('')+`<div class="modal-form-actions"><button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button><button class="iconbtn" type="button" onclick="closeModal()">${currentLang==='ar'?'إلغاء':'Cancel'}</button></div>`;
  form.onsubmit=saveForm;
@@ -1940,6 +1969,8 @@ async function saveForm(e){
    obj.cost=Number(obj.cost||0);
    obj.paidAmount=Number(obj.paidAmount||0);
    obj.addVat=obj.addVat==='true';
+   const previousProject=idx===null?null:projects[idx];
+   obj.completedAt=obj.status==='Completed'?(previousProject?.completedAt||new Date().toISOString()):'';
    idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};
    db.set('projects',projects); logActivity('project',idx===null?'created':'updated',obj.name||'Project',{
      client:obj.client||'',
@@ -2298,7 +2329,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  const related=tasks.filter(t=>t.project===p.name);
  const paid=Number(p.paidAmount||0);
  const remaining=Math.max(0,projectTotal(p)-paid);
- const progress=projectWorkspaceTaskProgress(related);
+ const progress=p.status==='Completed'?100:projectWorkspaceTaskProgress(related);
  const completed=related.filter(t=>t.status==='Completed').length;
  const overdue=related.filter(t=>t.status!=='Completed'&&taskDeadlineDate(t)&&taskDeadlineDate(t)<new Date()).length;
  const el=document.getElementById('projectWorkspaceContent');
@@ -2316,6 +2347,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
      </div>
      <div class="workspace-head-actions">
        <span class="pill ${p.status==='Completed'?'completed':'progress'}">${escapeHtml(p.status||'')}</span>
+       ${permission().edit?`<button class="${p.status==='Completed'?'iconbtn project-reopen-action':'primary project-complete-action'}" type="button" onclick="setProjectCompletion(${index},${p.status==='Completed'?'false':'true'})">${p.status==='Completed'?(currentLang==='ar'?'إعادة فتح المشروع':'Reopen Project'):(currentLang==='ar'?'✓ المشروع خلص':'✓ Mark as Completed')}</button>`:''}
        <button class="iconbtn" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل المشروع':'Edit Project'}</button>
      </div>
    </div>
