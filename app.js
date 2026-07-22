@@ -83,9 +83,6 @@ function applyLanguage(){
  document.getElementById('quickAdd').textContent=tr('actions.quickAdd');
  const exportBtn=document.getElementById('exportReportsBtn');
  if(exportBtn) exportBtn.textContent=currentLang==='ar'?'تصدير تقرير Excel':'Export Excel Report';
- const active=document.querySelector('.nav.active');
- if(active) document.getElementById('title').textContent=active.textContent;
- document.getElementById('subtitle').textContent=tr('page.dashboard.subtitle');
 }
 function roadmapText(r){
  if(currentLang==='ar'){
@@ -115,7 +112,14 @@ function mergeMediaAssetsIntoEquipment(currentEquipment){
 }
 
 const db={
- get(k,seed=[]){const v=localStorage.getItem('ment_'+k);return v?JSON.parse(v):seed},
+ get(k,seed=[]){
+   const value=localStorage.getItem('ment_'+k);
+   if(!value)return seed;
+   try{return JSON.parse(value)}catch(error){
+     console.warn(`Ignored invalid local data: ${k}`,error);
+     return seed;
+   }
+ },
  set(k,v){
    localStorage.setItem('ment_'+k,JSON.stringify(v));
    if(cloudReady && cloudLoadSucceeded && !isHydrating){
@@ -132,7 +136,7 @@ const DEFAULT_USERS=[
 ];
 const ROLE_PERMISSIONS={
  Admin:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','reports','calendar','activity','data'],edit:true,finance:false,manageUsers:false},
+ Manager:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Staff:{pages:['dashboard','roadmap','projects','tasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
@@ -154,6 +158,7 @@ const ACCESS_PAGES=[
 
 let users=db.get('users',DEFAULT_USERS);
 let currentUser=db.get('session',null);
+const localDemoAllowed=location.protocol!=='https:' || ['localhost','127.0.0.1'].includes(location.hostname);
 
 function permission(){
  if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
@@ -197,6 +202,10 @@ function showLogin(){
  document.getElementById('loginScreen').classList.add('show');
  document.querySelector('aside').style.display='none';
  document.querySelector('main').style.display='none';
+ const status=document.getElementById('cloudStatus');
+ if(status&&!cloudEnabled&&!localDemoAllowed){
+   status.textContent=currentLang==='ar'?'الحماية مفعلة: يجب إعداد Supabase قبل تسجيل الدخول على الموقع المنشور.':'Security mode is active: configure Supabase before signing in on the deployed site.';
+ }
 }
 function hideLogin(){
  document.getElementById('loginScreen').classList.remove('show');
@@ -229,11 +238,13 @@ async function login(email,password){
    notifications=Array.isArray(cloudState?.notifications)?cloudState.notifications:db.get('notifications',[]);
    archivedItems=Array.isArray(cloudState?.archivedItems)?cloudState.archivedItems:db.get('archivedItems',[]);
    cloudReady=true;
- }else{
+ }else if(localDemoAllowed){
    const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===password&&u.active);
    if(!user) throw new Error("Invalid email or password");
    currentUser={id:user.id,name:user.name,email:user.email,role:user.role};
    db.set('session',currentUser);
+ }else{
+   throw new Error(currentLang==='ar'?'تسجيل الدخول السحابي غير مُعد. راجع إعدادات Supabase.':'Cloud authentication is not configured. Check Supabase settings.');
  }
  hideLogin();
  logActivity('user','signed in',currentUser?.email||currentUser?.name||'User',{
@@ -717,8 +728,7 @@ document.getElementById('languageToggle').onclick=()=>{
  currentLang=currentLang==='en'?'ar':'en';
  localStorage.setItem('ment_language',currentLang);
  applyLanguage();
- const active=document.querySelector('.nav.active');
- navigateTo(active?active.dataset.page:'roadmap');
+ handleRoute({replace:true});
 };
 
 function safeRender(name, fn){
@@ -748,40 +758,110 @@ function renderCurrentPage(id){
  safeRender(id,renderers[id]);
 }
 
-function navigateTo(id){
- const allowed=permission().pages;
- if(!allowed.includes(id)) id=allowed[0]||'tasks';
- const target=document.getElementById(id);
- if(!target){
-   console.error('Page not found:',id);
-   return;
- }
+const PAGE_SUBTITLES={
+ dashboard:['Ment Media Department control center','مركز التحكم في قسم الميديا'],
+ roadmap:['Department development plan','خطة تطوير القسم'],
+ crm:['Clients, brand information and project history','العملاء والهوية وسجل المشروعات'],
+ projects:['Project pipeline and delivery status','المشروعات ومراحل التنفيذ والتسليم'],
+ tasks:['Team assignments and production deadlines','مهام الفريق ومواعيد الإنتاج والتسليم'],
+ calendar:['Shoots, meetings and delivery calendar','تقويم التصوير والاجتماعات والتسليم'],
+ vendors:['Supplier network and performance','شبكة الموردين وتقييم الأداء'],
+ equipment:['Inventory, availability and asset value','الجرد وحالة المعدات وقيمة الأصول'],
+ finance:['Costing and project profitability','التكاليف وربحية المشروعات'],
+ reports:['Operational and financial performance','تقارير الأداء التشغيلي والمالي'],
+ activity:['Recorded changes across Ment','سجل التغييرات داخل النظام'],
+ users:['Roles, permissions and account status','الأدوار والصلاحيات وحالة الحسابات'],
+ data:['Backup, recovery and archive tools','النسخ الاحتياطي والاستعادة والأرشيف']
+};
 
- document.querySelectorAll('.nav').forEach(button=>{
-   button.classList.toggle('active',button.dataset.page===id);
- });
+function pageSubtitle(id){
+ const value=PAGE_SUBTITLES[id]||PAGE_SUBTITLES.dashboard;
+ return value[currentLang==='ar'?1:0];
+}
+
+function routeKey(item,index){
+ return encodeURIComponent(String(item?.id||index));
+}
+
+function findRouteIndex(list,key){
+ const decoded=decodeURIComponent(String(key||''));
+ const byId=list.findIndex(item=>String(item?.id||'')===decoded);
+ if(byId>=0)return byId;
+ const numeric=Number(decoded);
+ return Number.isInteger(numeric)&&numeric>=0&&numeric<list.length?numeric:-1;
+}
+
+function setRoute(path,{replace=false}={}){
+ const normalized='#/'+String(path||'dashboard').replace(/^\/?/,'');
+ history[replace?'replaceState':'pushState'](null,'',normalized);
+}
+
+function renderBreadcrumbs(items=[]){
+ const host=document.getElementById('pageBreadcrumbs');
+ if(!host)return;
+ host.innerHTML=items.map((item,index)=>{
+   const label=escapeHtml(item.label||'');
+   if(index===items.length-1 || !item.page)return `<span aria-current="page">${label}</span>`;
+   return `<button type="button" onclick="navigateTo('${escapeHtml(item.page)}')">${label}</button><i aria-hidden="true">/</i>`;
+ }).join('');
+ host.hidden=items.length===0;
+}
+
+function activatePage(pageId,navId=pageId,{title='',subtitle='',breadcrumbs=[]}={}){
+ const target=document.getElementById(pageId);
+ if(!target){console.error('Page not found:',pageId);return false}
+ document.querySelectorAll('.nav').forEach(button=>button.classList.toggle('active',button.dataset.page===navId));
  document.querySelectorAll('main > .page').forEach(page=>{
-   const isActive=page.id===id;
-   page.classList.toggle('active',isActive);
-   page.hidden=!isActive;
-   page.style.display=isActive?'':'none';
+   const active=page.id===pageId;
+   page.classList.toggle('active',active);
+   page.hidden=!active;
+   page.style.display=active?'':'none';
  });
-
- const activeButton=document.querySelector(`.nav[data-page="${id}"]`);
- const title=document.getElementById('title');
- const subtitle=document.getElementById('subtitle');
- if(title) title.textContent=activeButton?.textContent?.trim()||id;
- if(subtitle) subtitle.textContent=tr('page.dashboard.subtitle');
-
- history.replaceState(null,'',`#${id}`);
- localStorage.setItem('ment_last_page',id);
+ const navButton=document.querySelector(`.nav[data-page="${navId}"]`);
+ document.getElementById('title').textContent=title||navButton?.textContent?.trim()||pageId;
+ document.getElementById('subtitle').textContent=subtitle||pageSubtitle(navId);
+ renderBreadcrumbs(breadcrumbs);
  if(window.innerWidth<=620)setMobileMenu(false);
- window.scrollTo({top:0,behavior:'auto'});
-
- renderCurrentPage(id);
+ window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  applyPermissions();
  applyLanguage();
+ target.classList.remove('page-enter');
+ requestAnimationFrame(()=>target.classList.add('page-enter'));
+ return true;
 }
+
+function navigateTo(id,options={}){
+ const allowed=permission().pages;
+ if(!allowed.includes(id)) id=allowed[0]||'tasks';
+ if(!options.skipHistory)setRoute(id,{replace:options.replace===true});
+ localStorage.setItem('ment_last_page',id);
+ activatePage(id,id,{
+   subtitle:pageSubtitle(id),
+   breadcrumbs:id==='dashboard'?[]:[{label:currentLang==='ar'?'لوحة التحكم':'Dashboard',page:'dashboard'},{label:document.querySelector(`.nav[data-page="${id}"]`)?.textContent?.trim()||id}]
+ });
+ renderCurrentPage(id);
+}
+
+function handleRoute({replace=false}={}){
+ if(!currentUser)return;
+ const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+ if(parts[0]==='crm'&&parts[1]==='client'){
+   if(!canAccess('crm'))return navigateTo(permission().pages[0]||'tasks',{replace:true});
+   const index=findRouteIndex(clients,parts[2]);
+   if(index>=0)return renderClientProfilePage(index,{skipHistory:true});
+   return navigateTo('crm',{replace:true});
+ }
+ if(parts[0]==='projects'&&parts[1]==='project'){
+   if(!canAccess('projects'))return navigateTo(permission().pages[0]||'tasks',{replace:true});
+   const index=findRouteIndex(projects,parts[2]);
+   if(index>=0)return renderProjectWorkspacePage(index,{skipHistory:true});
+   return navigateTo('projects',{replace:true});
+ }
+ const requested=parts[0]||'dashboard';
+ navigateTo(canAccess(requested)?requested:(canAccess('dashboard')?'dashboard':permission().pages[0]),{skipHistory:true,replace});
+}
+
+window.addEventListener('popstate',()=>handleRoute());
 
 function renderAll(){
  ['dashboard','roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
@@ -975,19 +1055,36 @@ function moveTask(id,status){
 
 function clientLogoMarkup(client,size='normal'){
  const cls=size==='large'?'client-logo client-logo-large':'client-logo';
- if(client.logoUrl){
-  return `<div class="${cls}" style="--client-primary:${escapeHtml(client.brandPrimary||'#111827')};--client-accent:${escapeHtml(client.brandAccent||'#ffffff')}">
-    <img src="${escapeHtml(client.logoUrl)}" alt="${escapeHtml(client.name||'Client')} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+ const logo=safeImageUrl(client.logoUrl);
+ const primary=safeColor(client.brandPrimary,'#111827');
+ const accent=safeColor(client.brandAccent,'#ffffff');
+ if(logo){
+  return `<div class="${cls}" style="--client-primary:${primary};--client-accent:${accent}">
+    <img src="${escapeHtml(logo)}" alt="${escapeHtml(client.name||'Client')} logo" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
     <span class="client-logo-fallback" style="display:none">${escapeHtml(client.logoText||client.name||'Client')}</span>
   </div>`;
  }
- return `<div class="${cls}" style="--client-primary:${escapeHtml(client.brandPrimary||'#111827')};--client-accent:${escapeHtml(client.brandAccent||'#ffffff')}">
+ return `<div class="${cls}" style="--client-primary:${primary};--client-accent:${accent}">
    <span class="client-logo-fallback">${escapeHtml(client.logoText||client.name||'Client')}</span>
  </div>`;
 }
 function safeExternalLink(url){
  const value=String(url||'').trim();
  return /^https?:\/\//i.test(value)?value:'';
+}
+function safeImageUrl(url){
+ const value=String(url||'').trim();
+ if(/^https:\/\//i.test(value))return value;
+ if(/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(value)&&value.length<=2800000)return value;
+ return '';
+}
+function safeColor(value,fallback='#111827'){
+ const color=String(value||'').trim();
+ return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(color)?color:fallback;
+}
+function safeFontFamily(value){
+ const font=String(value||'').trim();
+ return font&&font.length<=120&&/^[a-z0-9\s,'"._-]+$/i.test(font)?font:'inherit';
 }
 
 function clientProjects(client){
@@ -1108,18 +1205,24 @@ async function deleteClient(index){
    alert((currentLang==='ar'?'تعذر حذف العميل: ':'Could not delete client: ')+(error.message||error));
  }
 }
-function openClientDetails(index){
+function openClientDetails(index){return renderClientProfilePage(index)}
+function renderClientProfilePage(index,{skipHistory=false}={}){
  const c=clients[index];
  if(!c)return;
+ if(!skipHistory)setRoute(`crm/client/${routeKey(c,index)}`);
  const related=clientProjects(c);
  const revenue=clientRevenue(c);
  const outstanding=clientOutstanding(c);
  const website=safeExternalLink(c.website);
  const careers=safeExternalLink(c.careersUrl);
- const el=document.getElementById('clientDetailsContent');
+ const el=document.getElementById('clientProfileContent');
  if(!el)return;
  el.innerHTML=`
-   <div class="client-brand-banner" style="--client-primary:${escapeHtml(c.brandPrimary||'#111827')};--client-secondary:${escapeHtml(c.brandSecondary||'#d4a72c')};--client-accent:${escapeHtml(c.brandAccent||'#ffffff')};font-family:${escapeHtml(c.webFont||'inherit')}">
+   <div class="detail-page-topbar">
+     <button class="iconbtn back-button" type="button" onclick="navigateTo('crm')">← ${currentLang==='ar'?'العودة للعملاء':'Back to CRM'}</button>
+     <span class="secure-context-badge">${currentLang==='ar'?'ملف عميل':'Client workspace'}</span>
+   </div>
+   <div class="client-brand-banner" style="--client-primary:${safeColor(c.brandPrimary,'#111827')};--client-secondary:${safeColor(c.brandSecondary,'#d4a72c')};--client-accent:${safeColor(c.brandAccent,'#ffffff')};font-family:${safeFontFamily(c.webFont)}">
      <div class="client-brand-identity">
        ${clientLogoMarkup(c,'large')}
        <div><span class="eyebrow">${escapeHtml(c.industry||'Client')}</span><h2>${escapeHtml(c.name||'')}</h2><p>${escapeHtml(c.tagline||'')}</p></div>
@@ -1127,14 +1230,14 @@ function openClientDetails(index){
      <div class="client-brand-actions">
        ${website?`<a class="iconbtn" href="${escapeHtml(website)}" target="_blank" rel="noopener">Website ↗</a>`:''}
        ${careers?`<a class="primary" href="${escapeHtml(careers)}" target="_blank" rel="noopener">Careers ↗</a>`:'<span class="pill">Careers link pending</span>'}
-       <button class="iconbtn" onclick="closeClientDetails();editRecord('client',${index})">${currentLang==='ar'?'تعديل العميل':'Edit Client'}</button>
+       <button class="iconbtn" onclick="editRecord('client',${index})">${currentLang==='ar'?'تعديل العميل':'Edit Client'}</button>
      </div>
    </div>
 
    <div class="client-color-strip">
-     <span style="background:${escapeHtml(c.brandPrimary||'#111827')}"><b>Primary</b><small>${escapeHtml(c.brandPrimary||'-')}</small></span>
-     <span style="background:${escapeHtml(c.brandSecondary||'#d4a72c')}"><b>Secondary</b><small>${escapeHtml(c.brandSecondary||'-')}</small></span>
-     <span style="background:${escapeHtml(c.brandAccent||'#ffffff')};color:#111827"><b>Accent</b><small>${escapeHtml(c.brandAccent||'-')}</small></span>
+     <span style="background:${safeColor(c.brandPrimary,'#111827')}"><b>Primary</b><small>${escapeHtml(c.brandPrimary||'-')}</small></span>
+     <span style="background:${safeColor(c.brandSecondary,'#d4a72c')}"><b>Secondary</b><small>${escapeHtml(c.brandSecondary||'-')}</small></span>
+     <span style="background:${safeColor(c.brandAccent,'#ffffff')};color:#111827"><b>Accent</b><small>${escapeHtml(c.brandAccent||'-')}</small></span>
      <span class="font-chip"><b>${currentLang==='ar'?'خط الهوية':'Brand Font'}</b><small>${escapeHtml(c.brandFont||'-')}</small></span>
    </div>
 
@@ -1159,11 +1262,14 @@ function openClientDetails(index){
    <article id="clientProjectsPanel"><div class="client-projects-title"><h3>${currentLang==='ar'?'مشروعات العميل':'Client Projects'} (${related.length})</h3><button class="iconbtn" type="button" onclick="showClientProjects(${index})">${currentLang==='ar'?'عرض المشروعات':'View projects'}</button></div>
      ${related.slice(0,4).map(p=>`<button class="client-project-row" type="button" onclick="openClientProject(${projects.indexOf(p)})"><span><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.projectDate||p.type||'')}</small></span><span class="pill">${escapeHtml(p.status||'')}</span><strong>→</strong></button>`).join('')||'<div class="empty-state">No projects</div>'}
    </article>`;
- document.getElementById('clientDetailsModal').classList.add('show');
+ activatePage('clientProfile','crm',{
+   title:c.name||'Client',
+   subtitle:currentLang==='ar'?'ملف العميل ومشروعاته وأصول الهوية':'Client profile, projects and brand assets',
+   breadcrumbs:[{label:currentLang==='ar'?'لوحة التحكم':'Dashboard',page:'dashboard'},{label:currentLang==='ar'?'العملاء':'CRM',page:'crm'},{label:c.name||'Client'}]
+ });
 }
-function closeClientDetails(){document.getElementById('clientDetailsModal')?.classList.remove('show')}
+function closeClientDetails(){navigateTo('crm')}
 function openClientProject(projectIndex){
- closeClientDetails();
  openProjectDetails(projectIndex);
 }
 function showClientProjects(clientIndex){
@@ -1493,8 +1599,9 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
    }
 
    if(f[2]==='logo-upload'){
-     const preview=value
-       ? `<img src="${value}" alt="Logo preview" onerror="this.style.display='none'">`
+     const safePreview=safeImageUrl(source?.[f[0]]||'');
+     const preview=safePreview
+       ? `<img src="${escapeHtml(safePreview)}" alt="Logo preview" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
        : `<span>${currentLang==='ar'?'لا يوجد شعار':'No logo'}</span>`;
      return `<label>${f[1]}
        <div class="client-logo-editor">
@@ -1502,7 +1609,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
          <div class="client-logo-controls">
            <input name="${f[0]}" id="clientLogoUrl" type="text" value="${value}" placeholder="https://... or upload an image">
            <label class="upload logo-upload-button">${currentLang==='ar'?'رفع شعار من الجهاز':'Upload Logo'}
-             <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="handleClientLogoUpload(event)">
+             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleClientLogoUpload(event)">
            </label>
            <button type="button" class="iconbtn danger-soft" onclick="clearClientLogo()">${currentLang==='ar'?'حذف الشعار':'Remove Logo'}</button>
          </div>
@@ -1569,6 +1676,12 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
 function handleClientLogoUpload(event){
  const file=event.target.files?.[0];
  if(!file)return;
+ const allowedTypes=['image/png','image/jpeg','image/webp','image/gif'];
+ if(!allowedTypes.includes(file.type)){
+   alert(currentLang==='ar'?'صيغة الصورة غير مدعومة. استخدم PNG أو JPG أو WebP أو GIF.':'Unsupported image type. Use PNG, JPG, WebP or GIF.');
+   event.target.value='';
+   return;
+ }
  const maxBytes=2*1024*1024;
  if(file.size>maxBytes){
    alert(currentLang==='ar'?'حجم الشعار يجب ألا يتجاوز 2 ميجابايت.':'Logo image must be 2 MB or smaller.');
@@ -1580,8 +1693,10 @@ function handleClientLogoUpload(event){
    const value=String(reader.result||'');
    const input=document.getElementById('clientLogoUrl');
    const preview=document.getElementById('clientLogoPreview');
-   if(input)input.value=value;
-   if(preview)preview.innerHTML=`<img src="${value}" alt="Logo preview">`;
+   const safeValue=safeImageUrl(value);
+   if(!safeValue)return;
+   if(input)input.value=safeValue;
+   if(preview)preview.innerHTML=`<img src="${escapeHtml(safeValue)}" alt="Logo preview">`;
  };
  reader.onerror=()=>alert(currentLang==='ar'?'تعذر قراءة ملف الشعار.':'Could not read the logo file.');
  reader.readAsDataURL(file);
@@ -1689,6 +1804,16 @@ async function saveForm(e){
  }
  if(type==='client'){
    try{
+     obj.name=String(obj.name||'').trim().slice(0,160);
+     obj.email=String(obj.email||'').trim().slice(0,254);
+     obj.phone=String(obj.phone||'').trim().slice(0,80);
+     obj.website=safeExternalLink(obj.website);
+     obj.careersUrl=safeExternalLink(obj.careersUrl);
+     obj.logoUrl=safeImageUrl(obj.logoUrl);
+     obj.brandPrimary=safeColor(obj.brandPrimary,'#111827');
+     obj.brandSecondary=safeColor(obj.brandSecondary,'#d4a72c');
+     obj.brandAccent=safeColor(obj.brandAccent,'#ffffff');
+     if(!obj.name)throw new Error(currentLang==='ar'?'اسم العميل مطلوب':'Client name is required');
      const draft=idx===null?{...obj}:{...clients[idx],...obj};
      const saved=await persistClientToCloud(draft);
      if(idx===null)clients.push(saved);else clients[idx]=saved;
@@ -1709,6 +1834,7 @@ async function saveForm(e){
  }
  closeModal();
  renderAll();
+ if(/^#\/(crm\/client|projects\/project)\//.test(location.hash))handleRoute({replace:true});
  if(type==='task'){
    showTaskMessage(currentLang==='ar'?'تمت إضافة المهمة وحفظها':'Task added and saved');
    navigateTo('tasks');
@@ -1719,8 +1845,10 @@ async function del(type,i){
  if(!confirm(currentLang==='ar'?'حذف هذا السجل؟':'Delete this record?'))return;
 
  if(type==='projects'){
+   const removedProject=projects[i];
    projects.splice(i,1);
-   db.set('projects',projects); logActivity('project',idx===null?'created':'updated',obj.name||'Project');
+   db.set('projects',projects);
+   if(removedProject)logActivity('project','deleted',removedProject.name||'Project');
  }
  if(type==='vendors'){
    vendors.splice(i,1);
@@ -1763,6 +1891,7 @@ function getBrowserState(){
 }
 
 async function restoreBrowserDataToCloud(){
+ if(!permission().manageUsers){alert(currentLang==='ar'?'الاستعادة السحابية متاحة للأدمن فقط.':'Cloud restore is restricted to administrators.');return;}
  if(!cloudEnabled || !currentUser){
    alert(currentLang==='ar'?'سجل الدخول أولاً.':'Sign in first.');
    return;
@@ -1790,6 +1919,7 @@ async function restoreBrowserDataToCloud(){
 }
 
 function restoreSavedSnapshot(){
+ if(!permission().manageUsers){alert(currentLang==='ar'?'استعادة النسخ متاحة للأدمن فقط.':'Snapshot restore is restricted to administrators.');return;}
  const keys=['ment_last_successful_save','ment_before_cloud_save','ment_cloud_snapshot'];
  let backup=null;
  for(const key of keys){
@@ -1813,9 +1943,35 @@ function restoreSavedSnapshot(){
  location.reload();
 }
 
-function exportData(){const data={roadmap,projects,tasks,clients,vendors,equipment};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='ment-backup.json';a.click()}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);['roadmap','projects','tasks','clients','vendors','equipment'].forEach(k=>{if(d[k]){localStorage.setItem('ment_'+k,JSON.stringify(d[k]))}});location.reload()}catch{alert('Invalid JSON file')}};r.readAsText(f)}
-function resetData(){if(confirm(currentLang==='ar'?'إعادة ضبط كل البيانات؟':'Reset all data to demo defaults?')){Object.keys(localStorage).filter(k=>k.startsWith('ment_')).forEach(k=>localStorage.removeItem(k));location.reload()}}
+function exportData(){
+ if(!permission().manageUsers)return alert(currentLang==='ar'?'النسخ الكامل متاح للأدمن فقط.':'Full backup is restricted to administrators.');
+ const data={version:4,exportedAt:new Date().toISOString(),roadmap,projects,tasks,clients,vendors,equipment};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='ment-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(e){
+ if(!permission().manageUsers){e.target.value='';return alert(currentLang==='ar'?'الاستعادة متاحة للأدمن فقط.':'Restore is restricted to administrators.');}
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>5*1024*1024){e.target.value='';return alert('Backup file is too large.');}
+ const reader=new FileReader();
+ reader.onload=()=>{
+   try{
+     const data=JSON.parse(String(reader.result||''));
+     if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid backup structure');
+     const keys=['roadmap','projects','tasks','clients','vendors','equipment'];
+     const supplied=keys.filter(key=>Object.prototype.hasOwnProperty.call(data,key));
+     if(!supplied.length||supplied.some(key=>!Array.isArray(data[key])))throw new Error('Invalid backup collections');
+     supplied.forEach(key=>localStorage.setItem('ment_'+key,JSON.stringify(data[key])));
+     logActivity('data','restored','JSON backup');
+     location.reload();
+   }catch(error){console.error(error);alert(currentLang==='ar'?'ملف النسخة الاحتياطية غير صالح.':'Invalid backup file.');}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!permission().manageUsers)return alert(currentLang==='ar'?'إعادة الضبط متاحة للأدمن فقط.':'Reset is restricted to administrators.');
+ if(confirm(currentLang==='ar'?'إعادة ضبط كل البيانات؟':'Reset all data to demo defaults?')){Object.keys(localStorage).filter(k=>k.startsWith('ment_')).forEach(k=>localStorage.removeItem(k));location.reload()}
+}
 
 
 // Equipment totals styling (kept here so only app.js needs replacement)
@@ -1914,32 +2070,38 @@ function projectWorkspaceTaskProgress(related){
  return Math.round(related.filter(t=>t.status==='Completed').length/related.length*100);
 }
 function switchProjectWorkspaceTab(tab,button){
- const modal=document.getElementById('projectDetailsModal');
- if(!modal)return;
- modal.querySelectorAll('.workspace-tab').forEach(el=>el.classList.toggle('active',el.dataset.workspaceTab===tab));
- modal.querySelectorAll('.workspace-tab-btn').forEach(el=>el.classList.toggle('active',el===button));
+ const workspace=document.getElementById('projectWorkspace');
+ if(!workspace)return;
+ workspace.querySelectorAll('.workspace-tab').forEach(el=>el.classList.toggle('active',el.dataset.workspaceTab===tab));
+ workspace.querySelectorAll('.workspace-tab-btn').forEach(el=>el.classList.toggle('active',el===button));
 }
-function openProjectDetails(index){
+function openProjectDetails(index){return renderProjectWorkspacePage(index)}
+function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  const p=projects[index];
  if(!p)return;
+ if(!skipHistory)setRoute(`projects/project/${routeKey(p,index)}`);
  const related=tasks.filter(t=>t.project===p.name);
  const paid=Number(p.paidAmount||0);
  const remaining=Math.max(0,projectTotal(p)-paid);
  const progress=projectWorkspaceTaskProgress(related);
  const completed=related.filter(t=>t.status==='Completed').length;
  const overdue=related.filter(t=>t.status!=='Completed'&&taskDeadlineDate(t)&&taskDeadlineDate(t)<new Date()).length;
- const el=document.getElementById('projectDetailsContent');
+ const el=document.getElementById('projectWorkspaceContent');
  el.innerHTML=`
  <div class="project-workspace">
+   <div class="detail-page-topbar">
+     <button class="iconbtn back-button" type="button" onclick="navigateTo('projects')">← ${currentLang==='ar'?'العودة للمشروعات':'Back to Projects'}</button>
+     <span class="secure-context-badge">${currentLang==='ar'?'مساحة مشروع':'Project workspace'}</span>
+   </div>
    <div class="project-detail-head workspace-head">
      <div>
        <span class="eyebrow">${escapeHtml(p.client||'Client')}</span>
-       <h2>${escapeHtml(p.name||'Project')}</h2>
+       <h2 id="projectWorkspaceTitle">${escapeHtml(p.name||'Project')}</h2>
        <p>${escapeHtml(p.type||'')} · ${p.projectDate?formatDate(p.projectDate):'-'}</p>
      </div>
      <div class="workspace-head-actions">
        <span class="pill ${p.status==='Completed'?'completed':'progress'}">${escapeHtml(p.status||'')}</span>
-       <button class="iconbtn" onclick="closeProjectDetails();editRecord('project',${index})">${currentLang==='ar'?'تعديل المشروع':'Edit Project'}</button>
+       <button class="iconbtn" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل المشروع':'Edit Project'}</button>
      </div>
    </div>
 
@@ -1955,7 +2117,7 @@ function openProjectDetails(index){
    <div class="workspace-tabs" role="tablist">
      <button class="workspace-tab-btn active" onclick="switchProjectWorkspaceTab('overview',this)">${currentLang==='ar'?'نظرة عامة':'Overview'}</button>
      <button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('tasks',this)">${currentLang==='ar'?'المهام':'Tasks'} (${related.length})</button>
-     <button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('finance',this)">${currentLang==='ar'?'المالية':'Finance'}</button>
+     ${permission().finance?`<button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('finance',this)">${currentLang==='ar'?'المالية':'Finance'}</button>`:''}
      <button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('activity',this)">${currentLang==='ar'?'النشاط':'Activity'}</button>
    </div>
 
@@ -1978,10 +2140,10 @@ function openProjectDetails(index){
          <span class="pill ${t.status==='Completed'?'completed':'progress'}">${escapeHtml(t.status)}</span>
        </div>`).join('')||'<div class="empty-state">No tasks yet.</div>'}
      </div>
-     <button class="primary" onclick="closeProjectDetails();openModal('task')">${currentLang==='ar'?'+ إضافة مهمة':'+ Add Task'}</button>
+     <button class="primary" onclick="openModal('task')">${currentLang==='ar'?'+ إضافة مهمة':'+ Add Task'}</button>
    </section>
 
-   <section class="workspace-tab" data-workspace-tab="finance">
+   ${permission().finance?`<section class="workspace-tab" data-workspace-tab="finance">
      <div class="detail-kpis">
        <div><small>Base Revenue</small><b>${money(projectBaseRevenue(p))}</b></div>
        <div><small>Company Fee</small><b>${money(projectCompanyFee(p))}</b></div>
@@ -1993,7 +2155,7 @@ function openProjectDetails(index){
        <div class="report-stat"><span>${currentLang==='ar'?'المدفوع':'Paid'}</span><b>${money(paid)}</b></div>
        <div class="report-stat"><span>${currentLang==='ar'?'المتبقي':'Remaining'}</span><b>${money(remaining)}</b></div>
      </article>
-   </section>
+   </section>`:''}
 
    <section class="workspace-tab" data-workspace-tab="activity">
      <div class="activity-list">
@@ -2007,9 +2169,13 @@ function openProjectDetails(index){
      <button class="iconbtn" onclick="exportSingleProjectXlsx(${index})">Export XLSX</button>
    </div>
  </div>`;
- document.getElementById('projectDetailsModal').classList.add('show');
+ activatePage('projectWorkspace','projects',{
+   title:p.name||'Project',
+   subtitle:currentLang==='ar'?'مساحة تشغيل المشروع':'Project workspace',
+   breadcrumbs:[{label:currentLang==='ar'?'لوحة التحكم':'Dashboard',page:'dashboard'},{label:currentLang==='ar'?'المشروعات':'Projects',page:'projects'},{label:p.name||'Project'}]
+ });
 }
-function closeProjectDetails(){document.getElementById('projectDetailsModal')?.classList.remove('show')}
+function closeProjectDetails(){navigateTo('projects')}
 function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Base Revenue':projectBaseRevenue(p),'Company %':projectCompanyPercent(p),'Company Fee':projectCompanyFee(p),'VAT 14%':projectVat(p),'Total Invoice':projectTotal(p),Cost:Number(p.cost||0),'Net Profit':profit(p),'Paid Amount':Number(p.paidAmount||0),'Remaining':Math.max(0,projectTotal(p)-Number(p.paidAmount||0))};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
 function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
 function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);db.set(rec.type,map[rec.type]);persistProfessionalState();renderArchiveList();renderAll();}
@@ -2056,17 +2222,25 @@ document.addEventListener('DOMContentLoaded',async()=>{
        notifications=Array.isArray(cloudState?.notifications)?cloudState.notifications:db.get('notifications',[]);
        archivedItems=Array.isArray(cloudState?.archivedItems)?cloudState.archivedItems:db.get('archivedItems',[]);
        cloudReady=true;
+     }else{
+       currentUser=null;
+       localStorage.removeItem('ment_session');
      }
    }catch(error){
      console.error(error);
      cloudReady=false;
+     currentUser=null;
+     localStorage.removeItem('ment_session');
    }
+ }
+ if(!cloudEnabled&&!localDemoAllowed){
+   currentUser=null;
+   localStorage.removeItem('ment_session');
  }
  if(!currentUser){showLogin();return}
  hideLogin();
  applyPermissions();
  if(permission().manageUsers) await loadUsersFromCloud();
- const requested=location.hash.replace('#','');
- navigateTo(requested&&canAccess(requested)?requested:(canAccess('dashboard')?'dashboard':permission().pages[0]));
+ handleRoute({replace:true});
  renderNotificationCount(); renderArchiveList(); generateDeadlineNotifications();
 });
