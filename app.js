@@ -960,6 +960,21 @@ function roadmapStatusClass(status){
 function roadmapProgressValue(status){
  return status==='Completed'?100:status==='In Progress'?50:0;
 }
+let roadmapOpenWeeks=new Set([1]);
+let roadmapOpenDays=new Set();
+function setRoadmapWeekOpen(week,open){
+ const key=Number(week);
+ if(open)roadmapOpenWeeks.add(key);else roadmapOpenWeeks.delete(key);
+}
+function setRoadmapDayOpen(day,open){
+ const key=Number(day);
+ if(open)roadmapOpenDays.add(key);else roadmapOpenDays.delete(key);
+}
+function expandAllRoadmapWeeks(open){
+ if(open)roadmap.forEach(item=>roadmapOpenWeeks.add(Number(item.week)));
+ else roadmapOpenWeeks.clear();
+ renderRoadmap();
+}
 function renderRoadmap(){
  const weekSelect=document.getElementById('weekFilter');
  const statusSelect=document.getElementById('statusFilter');
@@ -978,46 +993,64 @@ function renderRoadmap(){
   <article class="roadmap-summary-card"><span>${currentLang==='ar'?'قيد التنفيذ':'In progress'}</span><strong>${inProgress}</strong><small>${currentLang==='ar'?'مهام نشطة':'active tasks'}</small></article>
   <article class="roadmap-summary-card"><span>${currentLang==='ar'?'لم يبدأ':'To do'}</span><strong>${todo}</strong><small>${currentLang==='ar'?'متبقي':'remaining'}</small></article>`;
  const resultsLabel=document.getElementById('roadmapResultsLabel');
+ const visibleWeeks=[...new Set(rows.map(r=>Number(r.week)))].sort((a,b)=>a-b);
  if(resultsLabel)resultsLabel.textContent=currentLang==='ar'
-   ? `عرض ${rows.length} من ${roadmap.length} يوم`
-   : `Showing ${rows.length} of ${roadmap.length} days`;
+   ? `${visibleWeeks.length} أسابيع · ${rows.length} يوم ظاهر`
+   : `${visibleWeeks.length} weeks · ${rows.length} visible days`;
  if(!rows.length){
    list.innerHTML=`<div class="roadmap-empty"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مهام مطابقة':'No matching roadmap tasks'}</h3><p>${currentLang==='ar'?'غيّر فلاتر الأسبوع أو الحالة.':'Try another week or status filter.'}</p></div>`;
    return;
  }
- list.innerHTML=rows.map(r=>{
-  const x=roadmapText(r);
-  const statusClass=roadmapStatusClass(r.status);
-  const progress=roadmapProgressValue(r.status);
-  return `<article class="roadcard roadmap-status-${statusClass}">
-   <div class="roadmap-card-head">
-    <div class="roadmap-day-badge"><strong>${r.day}</strong><span>${tr('common.day')}</span></div>
-    <div class="roadmap-card-identity">
-      <input class="editable-title" value="${escapeHtml(x.title)}" onchange="updateRoadmapText(${r.day},'title',this.value)" aria-label="Roadmap title">
-      <div class="roadmap-card-meta">
-        <input class="editable-category" value="${escapeHtml(r.category||'')}" onchange="updateRoadmapText(${r.day},'category',this.value)" aria-label="Category">
-        <span class="roadmap-week-pill">${tr('common.week')} ${r.week}</span>
-      </div>
+ const groups=visibleWeeks.map(week=>{
+   const items=rows.filter(r=>Number(r.week)===week);
+   const allWeekItems=roadmap.filter(r=>Number(r.week)===week);
+   const weekCompleted=allWeekItems.filter(r=>r.status==='Completed').length;
+   const weekInProgress=allWeekItems.filter(r=>r.status==='In Progress').length;
+   const weekProgress=allWeekItems.length?Math.round(((weekCompleted+(weekInProgress*.5))/allWeekItems.length)*100):0;
+   return {week,items,allWeekItems,weekCompleted,weekInProgress,weekProgress};
+ });
+ list.innerHTML=groups.map(group=>{
+  const firstDay=Math.min(...group.allWeekItems.map(r=>Number(r.day)));
+  const lastDay=Math.max(...group.allWeekItems.map(r=>Number(r.day)));
+  const forceOpen=wf!=='all'||sf!=='all';
+  const isOpen=forceOpen||roadmapOpenWeeks.has(group.week);
+  return `<details class="roadmap-week-card" ${isOpen?'open':''} ontoggle="setRoadmapWeekOpen(${group.week},this.open)">
+    <summary class="roadmap-week-summary">
+      <span class="roadmap-week-number"><small>${currentLang==='ar'?'الأسبوع':'Week'}</small><b>${group.week}</b></span>
+      <span class="roadmap-week-copy"><b>${currentLang==='ar'?`الأيام ${firstDay}–${lastDay}`:`Days ${firstDay}–${lastDay}`}</b><small>${group.weekCompleted} ${currentLang==='ar'?'مكتمل':'completed'} · ${group.weekInProgress} ${currentLang==='ar'?'قيد التنفيذ':'in progress'}</small></span>
+      <span class="roadmap-week-progress"><i><em style="width:${group.weekProgress}%"></em></i><b>${group.weekProgress}%</b></span>
+      <span class="roadmap-week-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div class="roadmap-week-days">
+      ${group.items.map(r=>{
+        const x=roadmapText(r);
+        const statusClass=roadmapStatusClass(r.status);
+        const progress=roadmapProgressValue(r.status);
+        const dayOpen=roadmapOpenDays.has(Number(r.day));
+        return `<details class="roadmap-day-row roadmap-status-${statusClass}" ${dayOpen?'open':''} ontoggle="setRoadmapDayOpen(${r.day},this.open)">
+          <summary class="roadmap-day-summary">
+            <span class="roadmap-day-index"><b>${r.day}</b><small>${tr('common.day')}</small></span>
+            <span class="roadmap-day-copy"><b>${escapeHtml(x.title)}</b><small>${escapeHtml(r.category||'')} · ${tr('common.week')} ${r.week}</small></span>
+            <span class="roadmap-day-status"><i></i>${tr('status.'+r.status)}</span>
+            <span class="roadmap-day-progress">${progress}%</span>
+            <span class="roadmap-day-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="roadmap-day-editor">
+            <label class="roadmap-field"><span>${currentLang==='ar'?'عنوان المهمة':'Task title'}</span><input class="editable-title" value="${escapeHtml(x.title)}" onchange="updateRoadmapText(${r.day},'title',this.value)"></label>
+            <label class="roadmap-field"><span>${currentLang==='ar'?'التصنيف':'Category'}</span><input class="editable-category" value="${escapeHtml(r.category||'')}" onchange="updateRoadmapText(${r.day},'category',this.value)"></label>
+            <label class="roadmap-field roadmap-day-deliverable"><span>${tr('common.deliverable')}</span><textarea class="editable-deliverable" onchange="updateRoadmapText(${r.day},'deliverable',this.value)">${escapeHtml(x.deliverable)}</textarea></label>
+            <label class="roadmap-field"><span>${currentLang==='ar'?'الحالة':'Status'}</span><select onchange="updateRoadmap(${r.day},this.value)">
+              <option value="To Do" ${r.status==='To Do'?'selected':''}>${tr('status.To Do')}</option>
+              <option value="In Progress" ${r.status==='In Progress'?'selected':''}>${tr('status.In Progress')}</option>
+              <option value="Completed" ${r.status==='Completed'?'selected':''}>${tr('status.Completed')}</option>
+            </select></label>
+            <label class="roadmap-field roadmap-day-notes"><span>${currentLang==='ar'?'ملاحظات التنفيذ':'Execution notes'}</span><textarea placeholder="${currentLang==='ar'?'أضف تحديثًا أو عائقًا أو قرارًا...':'Add an update, blocker, or decision...'}" onchange="updateRoadmapNote(${r.day},this.value)">${escapeHtml(r.notes||'')}</textarea></label>
+            <div class="roadmap-day-editor-footer"><span>${currentLang==='ar'?'التقدم':'Progress'} ${progress}%</span>${r.completionDate?`<small>${currentLang==='ar'?'اكتمل في':'Completed'} ${escapeHtml(r.completionDate)}</small>`:''}</div>
+          </div>
+        </details>`;
+      }).join('')}
     </div>
-    <div class="roadmap-status-control">
-      <span class="roadmap-status-label"><i></i>${tr('status.'+r.status)}</span>
-      <select onchange="updateRoadmap(${r.day},this.value)" aria-label="Roadmap status">
-        <option value="To Do" ${r.status==='To Do'?'selected':''}>${tr('status.To Do')}</option>
-        <option value="In Progress" ${r.status==='In Progress'?'selected':''}>${tr('status.In Progress')}</option>
-        <option value="Completed" ${r.status==='Completed'?'selected':''}>${tr('status.Completed')}</option>
-      </select>
-    </div>
-   </div>
-   <div class="roadmap-card-body">
-    <label class="roadmap-field"><span>${tr('common.deliverable')}</span><textarea class="editable-deliverable" onchange="updateRoadmapText(${r.day},'deliverable',this.value)">${escapeHtml(x.deliverable)}</textarea></label>
-    <label class="roadmap-field roadmap-notes-field"><span>${currentLang==='ar'?'ملاحظات التنفيذ':'Execution notes'}</span><textarea placeholder="${currentLang==='ar'?'أضف تحديثًا أو عائقًا أو قرارًا...':'Add an update, blocker, or decision...'}" onchange="updateRoadmapNote(${r.day},this.value)">${escapeHtml(r.notes||'')}</textarea></label>
-   </div>
-   <div class="roadmap-card-footer">
-    <div><span>${currentLang==='ar'?'تقدم المهمة':'Task progress'}</span><b>${progress}%</b></div>
-    <div class="roadmap-card-track"><i style="width:${progress}%"></i></div>
-    ${r.completionDate?`<small>${currentLang==='ar'?'اكتمل في':'Completed'} ${escapeHtml(r.completionDate)}</small>`:''}
-   </div>
-  </article>`;
+  </details>`;
  }).join('');
 }
 function escapeHtml(value){
