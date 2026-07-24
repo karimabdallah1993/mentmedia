@@ -1087,6 +1087,115 @@ function expandAllRoadmapWeeks(open){
  else roadmapOpenWeeks.clear();
  renderRoadmap();
 }
+
+function roadmapSummaryRows(mode='all'){
+ if(mode==='completed')return roadmap.filter(item=>item.status==='Completed');
+ if(mode==='progress')return roadmap.filter(item=>item.status==='In Progress');
+ if(mode==='todo')return roadmap.filter(item=>!['Completed','In Progress'].includes(item.status));
+ return [...roadmap];
+}
+function roadmapSummaryTitle(mode='all'){
+ const labels={
+  all:currentLang==='ar'?'تفاصيل خطة الـ40 يوم':'40-Day Plan Details',
+  completed:currentLang==='ar'?'المهام المكتملة':'Completed Tasks',
+  progress:currentLang==='ar'?'المهام قيد التنفيذ':'Tasks In Progress',
+  todo:currentLang==='ar'?'المهام المتبقية':'Remaining Tasks'
+ };
+ return labels[mode]||labels.all;
+}
+function closeRoadmapSummaryDetails(){
+ const modal=document.getElementById('roadmapDetailsModal');
+ if(!modal)return;
+ modal.classList.remove('show');
+ modal.setAttribute('aria-hidden','true');
+}
+function openRoadmapSummaryDetails(mode='all'){
+ const modal=document.getElementById('roadmapDetailsModal');
+ const host=document.getElementById('roadmapDetailsContent');
+ if(!modal||!host)return;
+ const rows=roadmapSummaryRows(mode);
+ const statuses=mode==='all'?['Completed','In Progress','To Do']:[
+  mode==='completed'?'Completed':mode==='progress'?'In Progress':'To Do'
+ ];
+ const completed=roadmap.filter(item=>item.status==='Completed').length;
+ const inProgress=roadmap.filter(item=>item.status==='In Progress').length;
+ const todo=Math.max(0,roadmap.length-completed-inProgress);
+ host.innerHTML=`
+  <div class="roadmap-details-head">
+   <div>
+    <span class="eyebrow">${currentLang==='ar'?'متابعة التنفيذ':'Execution overview'}</span>
+    <h2>${escapeHtml(roadmapSummaryTitle(mode))}</h2>
+    <p>${currentLang==='ar'?'راجع ما تم، الجاري تنفيذه، وما تبقى من الخطة.':'Review what is complete, what is moving, and what remains.'}</p>
+   </div>
+   <button class="iconbtn" type="button" onclick="closeRoadmapSummaryDetails()">×</button>
+  </div>
+  <div class="roadmap-details-kpis">
+   <span><small>${currentLang==='ar'?'إجمالي':'Total'}</small><b>${roadmap.length}</b></span>
+   <span><small>${currentLang==='ar'?'مكتمل':'Completed'}</small><b>${completed}</b></span>
+   <span><small>${currentLang==='ar'?'قيد التنفيذ':'In progress'}</small><b>${inProgress}</b></span>
+   <span><small>${currentLang==='ar'?'متبقي':'Remaining'}</small><b>${todo}</b></span>
+  </div>
+  <div class="roadmap-details-groups">
+   ${statuses.map(status=>{
+    const groupRows=rows.filter(item=>status==='To Do'?!['Completed','In Progress'].includes(item.status):item.status===status);
+    if(!groupRows.length)return '';
+    const statusClass=roadmapStatusClass(status);
+    return `<section class="roadmap-detail-group roadmap-detail-${statusClass}">
+      <header><span><i></i><b>${tr('status.'+status)}</b></span><strong>${groupRows.length}</strong></header>
+      <div class="roadmap-detail-list">
+       ${groupRows.map(item=>{
+        const copy=roadmapText(item);
+        return `<article class="roadmap-detail-item">
+          <span class="roadmap-detail-day"><b>${item.day}</b><small>${currentLang==='ar'?'يوم':'Day'}</small></span>
+          <div class="roadmap-detail-copy">
+           <small>${currentLang==='ar'?'الأسبوع':'Week'} ${item.week} · ${escapeHtml(item.category||'')}</small>
+           <h3>${escapeHtml(copy.title)}</h3>
+           <p><b>${currentLang==='ar'?'المخرج المطلوب:':'Deliverable:'}</b> ${escapeHtml(copy.deliverable||'-')}</p>
+           ${item.notes?`<p class="roadmap-detail-note"><b>${currentLang==='ar'?'آخر تحديث:':'Latest update:'}</b> ${escapeHtml(item.notes)}</p>`:''}
+           ${item.completionDate?`<small>${currentLang==='ar'?'تاريخ الإكمال:':'Completed:'} ${escapeHtml(item.completionDate)}</small>`:''}
+          </div>
+          <button class="iconbtn roadmap-open-day" type="button" onclick="openRoadmapDayFromSummary(${item.day})">${currentLang==='ar'?'فتح اليوم':'Open Day'} →</button>
+         </article>`;
+       }).join('')}
+      </div>
+     </section>`;
+   }).join('')}
+  </div>`;
+ modal.classList.add('show');
+ modal.setAttribute('aria-hidden','false');
+ modal.querySelector('.roadmap-details-box')?.scrollTo({top:0});
+ setTimeout(()=>modal.querySelector('.roadmap-details-head button')?.focus(),0);
+}
+function openRoadmapDayFromSummary(day){
+ const item=roadmap.find(row=>Number(row.day)===Number(day));
+ if(!item)return;
+ closeRoadmapSummaryDetails();
+ navigateTo('roadmap');
+ const weekFilter=document.getElementById('weekFilter');
+ const statusFilter=document.getElementById('statusFilter');
+ if(weekFilter)weekFilter.value='all';
+ if(statusFilter)statusFilter.value='all';
+ roadmapOpenWeeks.add(Number(item.week));
+ roadmapOpenDays.add(Number(item.day));
+ renderRoadmap();
+ setTimeout(()=>{
+  const row=document.querySelector(`[data-roadmap-day="${Number(item.day)}"]`);
+  row?.scrollIntoView({behavior:'smooth',block:'center'});
+ },80);
+}
+function initRoadmapDetailsModal(){
+ const modal=document.getElementById('roadmapDetailsModal');
+ if(!modal||modal.dataset.dismissReady==='true')return;
+ modal.dataset.dismissReady='true';
+ modal.addEventListener('click',event=>{
+  const target=event.target;
+  if(target instanceof Element&&!target.closest('.roadmap-details-box'))closeRoadmapSummaryDetails();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&modal.classList.contains('show'))closeRoadmapSummaryDetails();
+ });
+}
+
 function renderRoadmap(){
  const weekSelect=document.getElementById('weekFilter');
  const statusSelect=document.getElementById('statusFilter');
@@ -1100,10 +1209,10 @@ function renderRoadmap(){
  const weighted=roadmap.length?Math.round(((completed+(inProgress*.5))/roadmap.length)*100):0;
  const summary=document.getElementById('roadmapSummary');
  if(summary)summary.innerHTML=`
-  <article class="roadmap-summary-card roadmap-summary-progress"><span>${currentLang==='ar'?'التقدم الكلي':'Overall progress'}</span><strong>${weighted}%</strong><div class="roadmap-summary-track"><i style="width:${weighted}%"></i></div></article>
-  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'مكتمل':'Completed'}</span><strong>${completed}</strong><small>${roadmap.length?Math.round((completed/roadmap.length)*100):0}% ${currentLang==='ar'?'من الخطة':'of plan'}</small></article>
-  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'قيد التنفيذ':'In progress'}</span><strong>${inProgress}</strong><small>${currentLang==='ar'?'مهام نشطة':'active tasks'}</small></article>
-  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'لم يبدأ':'To do'}</span><strong>${todo}</strong><small>${currentLang==='ar'?'متبقي':'remaining'}</small></article>`;
+  <button type="button" class="roadmap-summary-card roadmap-summary-progress" onclick="openRoadmapSummaryDetails('all')"><span>${currentLang==='ar'?'التقدم الكلي':'Overall progress'}</span><strong>${weighted}%</strong><div class="roadmap-summary-track"><i style="width:${weighted}%"></i></div><em>${currentLang==='ar'?'عرض كل التفاصيل':'View all details'} →</em></button>
+  <button type="button" class="roadmap-summary-card" onclick="openRoadmapSummaryDetails('completed')"><span>${currentLang==='ar'?'مكتمل':'Completed'}</span><strong>${completed}</strong><small>${roadmap.length?Math.round((completed/roadmap.length)*100):0}% ${currentLang==='ar'?'من الخطة':'of plan'}</small><em>${currentLang==='ar'?'عرض المكتمل':'View completed'} →</em></button>
+  <button type="button" class="roadmap-summary-card" onclick="openRoadmapSummaryDetails('progress')"><span>${currentLang==='ar'?'قيد التنفيذ':'In progress'}</span><strong>${inProgress}</strong><small>${currentLang==='ar'?'مهام نشطة':'active tasks'}</small><em>${currentLang==='ar'?'عرض الجاري':'View active'} →</em></button>
+  <button type="button" class="roadmap-summary-card" onclick="openRoadmapSummaryDetails('todo')"><span>${currentLang==='ar'?'لم يبدأ':'To do'}</span><strong>${todo}</strong><small>${currentLang==='ar'?'متبقي':'remaining'}</small><em>${currentLang==='ar'?'عرض المتبقي':'View remaining'} →</em></button>`;
  const resultsLabel=document.getElementById('roadmapResultsLabel');
  const visibleWeeks=[...new Set(rows.map(r=>Number(r.week)))].sort((a,b)=>a-b);
  if(resultsLabel)resultsLabel.textContent=currentLang==='ar'
@@ -1139,7 +1248,7 @@ function renderRoadmap(){
         const statusClass=roadmapStatusClass(r.status);
         const progress=roadmapProgressValue(r.status);
         const dayOpen=roadmapOpenDays.has(Number(r.day));
-        return `<details class="roadmap-day-row roadmap-status-${statusClass}" ${dayOpen?'open':''} ontoggle="setRoadmapDayOpen(${r.day},this.open)">
+        return `<details class="roadmap-day-row roadmap-status-${statusClass}" data-roadmap-day="${r.day}" ${dayOpen?'open':''} ontoggle="setRoadmapDayOpen(${r.day},this.open)">
           <summary class="roadmap-day-summary">
             <span class="roadmap-day-index"><b>${r.day}</b><small>${tr('common.day')}</small></span>
             <span class="roadmap-day-copy"><b>${escapeHtml(x.title)}</b><small>${escapeHtml(r.category||'')} · ${tr('common.week')} ${r.week}</small></span>
@@ -2784,6 +2893,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();
  initQuickAddMenu();
  initModalDismissal();
+ initRoadmapDetailsModal();
  initTaskWorkspaceInteractions();
  initGlobalSearch();
  initDarkMode();
