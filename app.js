@@ -557,7 +557,27 @@ function projectTaskStage(project,forceComplete=false){
 function projectTaskDueDate(project){
  return project?.deliveryDate||project?.dueDate||project?.endDate||project?.projectDate||'';
 }
-function syncProjectTask(project,{forceComplete=false}={}){
+
+function projectStatusFromTaskStage(status){
+ const stage=normalizeTaskStatus(status);
+ if(stage==='Completed')return 'Completed';
+ if(stage==='Review')return 'Review';
+ if(stage==='In Progress')return 'In Progress';
+ return 'Planning';
+}
+function syncLinkedProjectFromTask(task){
+ if(!task?.autoProjectTask||!task.linkedProjectId)return null;
+ const project=projects.find(item=>item.id===task.linkedProjectId);
+ if(!project)return null;
+ const nextStatus=projectStatusFromTaskStage(task.status);
+ if(project.status===nextStatus)return null;
+ const previousStatus=project.status||'Planning';
+ project.status=nextStatus;
+ project.completedAt=nextStatus==='Completed'?(project.completedAt||new Date().toISOString()):'';
+ project.completedBy=nextStatus==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
+ return {project,previousStatus,nextStatus};
+}
+function syncProjectTask(project,{forceComplete=false,syncStatus=false}={}){
  if(!project)return false;
  let changed=false;
  if(!project.id){project.id=createMentRecordId('project');changed=true}
@@ -602,10 +622,10 @@ function syncProjectTask(project,{forceComplete=false}={}){
  const derived={
   title:String(project.name||linked.title||'Active Project').trim(),
   project:String(project.name||linked.project||'Active Project').trim(),
-  status:projectTaskStage(project),
   linkedProjectId:project.id,
   autoProjectTask:true
  };
+ if(syncStatus)derived.status=projectTaskStage(project);
  const owner=String(project.owner||project.producer||project.assignedTo||'').trim();
  const dueDate=projectTaskDueDate(project);
  if(owner)derived.owner=owner;
@@ -1174,7 +1194,7 @@ function setProjectCompletion(index,completed=true){
  project.status=completed?'Completed':'In Progress';
  project.completedAt=completed?new Date().toISOString():'';
  project.completedBy=completed?(currentUser?.name||currentUser?.email||'User'):'';
- const linkedTaskChanged=syncProjectTask(project,{forceComplete:completed});
+ const linkedTaskChanged=syncProjectTask(project,{forceComplete:completed,syncStatus:true});
  db.set('projects',projects);
  if(linkedTaskChanged)db.set('tasks',tasks);
  logActivity('project',completed?'completed':'reopened',project.name||'Project',{project:project.name||'',client:project.client||'',status:project.status});
@@ -1443,7 +1463,16 @@ function moveTask(id,status){
  if(!task)return;
  const previous=task.status;
  task.status=normalizeTaskStatus(status);
+ const linkedProjectChange=syncLinkedProjectFromTask(task);
  db.set('tasks',tasks);
+ if(linkedProjectChange){
+  db.set('projects',projects);
+  logActivity('project',`changed status from ${linkedProjectChange.previousStatus} to ${linkedProjectChange.nextStatus}`,linkedProjectChange.project.name||'Project',{
+   project:linkedProjectChange.project.name||'',
+   status:linkedProjectChange.nextStatus,
+   sourceTask:task.title||''
+  });
+ }
  if(previous!==task.status){
    logActivity('task',`changed status from ${previous} to ${task.status}`,task.title||'Task',{
      taskId:task.id,
@@ -2222,7 +2251,7 @@ async function saveForm(e){
    obj.completedAt=obj.status==='Completed'?(previousProject?.completedAt||new Date().toISOString()):'';
    idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};
    const savedProject=idx===null?projects[projects.length-1]:projects[idx];
-   const linkedTaskChanged=syncProjectTask(savedProject,{forceComplete:savedProject.status==='Completed'});
+   const linkedTaskChanged=syncProjectTask(savedProject,{forceComplete:savedProject.status==='Completed',syncStatus:true});
    db.set('projects',projects);
    if(linkedTaskChanged)db.set('tasks',tasks);
    logActivity('project',idx===null?'created':'updated',obj.name||'Project',{
@@ -2266,6 +2295,15 @@ async function saveForm(e){
    db.set('tasks',tasks); logActivity('task',idx===null?'created':'updated',obj.title||'Task'); addNotification('Task updated',obj.title||'Task','tasks');
 
    const savedTask=idx===null?tasks[tasks.length-1]:tasks[idx];
+   const linkedProjectChange=syncLinkedProjectFromTask(savedTask);
+   if(linkedProjectChange){
+     db.set('projects',projects);
+     logActivity('project',`changed status from ${linkedProjectChange.previousStatus} to ${linkedProjectChange.nextStatus}`,linkedProjectChange.project.name||'Project',{
+       project:linkedProjectChange.project.name||'',
+       status:linkedProjectChange.nextStatus,
+       sourceTask:savedTask.title||''
+     });
+   }
    const emailChanged=!previousTask || previousTask.mentionEmail!==savedTask.mentionEmail;
    const ownerChanged=!previousTask || previousTask.owner!==savedTask.owner;
    const statusChanged=!!previousTask && previousTask.status!==savedTask.status;
@@ -2663,7 +2701,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
 function closeProjectDetails(){navigateTo('projects')}
 function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Base Revenue':projectBaseRevenue(p),'Company %':projectCompanyPercent(p),'Company Fee':projectCompanyFee(p),'VAT 14%':projectVat(p),'Total Invoice':projectTotal(p),Cost:Number(p.cost||0),'Net Profit':profit(p),'Paid Amount':Number(p.paidAmount||0),'Remaining':Math.max(0,projectTotal(p)-Number(p.paidAmount||0))};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
 function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];const linkedTaskChanged=type==='projects'?syncProjectTask(item,{forceComplete:true}):false;archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
-function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);const linkedTaskChanged=rec.type==='projects'?syncProjectTask(rec.item):false;db.set(rec.type,map[rec.type]);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();renderArchiveList();renderAll();}
+function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);const linkedTaskChanged=rec.type==='projects'?syncProjectTask(rec.item,{syncStatus:true}):false;db.set(rec.type,map[rec.type]);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();renderArchiveList();renderAll();}
 function renderArchiveList(){let host=document.getElementById('archiveList');if(!host){const data=document.getElementById('data');if(!data)return;const article=document.createElement('article');article.innerHTML='<h3>Archive & Trash</h3><div id="archiveList"></div>';data.appendChild(article);host=article.querySelector('#archiveList');}host.innerHTML=archivedItems.map(x=>`<div class="archive-row"><span><b>${escapeHtml(x.item.name||x.item.title||x.item.asset||'Record')}</b><small>${escapeHtml(x.type)} · ${new Date(x.archivedAt).toLocaleString()}</small></span><button class="iconbtn" onclick="restoreArchived('${x.id}')">Restore</button></div>`).join('')||'<div class="empty-state">Archive is empty</div>';}
 function renderActivity(){const el=document.getElementById('activityList');if(!el)return;const f=document.getElementById('activityFilter')?.value||'all';const rows=activityLog.filter(x=>f==='all'||x.type===f);el.innerHTML=rows.map(x=>`<div class="activity-row"><span class="activity-icon">${x.type==='task'?'✓':x.type==='project'?'◆':x.type==='equipment'?'◫':'•'}</span><div><b>${escapeHtml(x.user)}</b> ${escapeHtml(x.action)} <strong>${escapeHtml(x.label)}</strong><small>${new Date(x.createdAt).toLocaleString()}</small></div></div>`).join('')||'<div class="empty-state">No activity yet</div>';}
 function clearActivityLog(){if(confirm('Clear activity log?')){activityLog=[];persistProfessionalState();renderActivity();}}
