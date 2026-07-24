@@ -954,21 +954,72 @@ function ensureDashboardExtras(){
 function taskDeadlineDate(task){if(!task?.dueDate)return null;return new Date(`${task.dueDate}T${task.dueTime||'23:59'}`)}
 function deadlineText(task){const d=taskDeadlineDate(task);if(!d)return'';const diff=d-new Date();const hours=Math.ceil(diff/3600000);if(hours<0)return currentLang==='ar'?'متأخر':'Overdue';if(hours<24)return currentLang==='ar'?`متبقي ${hours} س`:`${hours}h left`;const days=Math.ceil(hours/24);return currentLang==='ar'?`متبقي ${days} يوم`:`${days}d left`}
 function deadlineClass(task){const d=taskDeadlineDate(task);if(!d)return'';const hours=(d-new Date())/3600000;return hours<0?'overdue':hours<=24?'due-soon':'due-ok'}
-function renderRoadmap(){
- const wf=document.getElementById('weekFilter').value,sf=document.getElementById('statusFilter').value;
- const rows=roadmap.filter(r=>(wf==='all'||r.week==wf)&&(sf==='all'||r.status===sf));
- document.getElementById('roadmapList').innerHTML=rows.map(r=>{const x=roadmapText(r);return `<div class="roadcard">
-  <div class="day">${tr('common.day')} ${r.day}<small style="display:block;font-size:12px;color:#777">${tr('common.week')} ${r.week}</small></div>
-  <div>
-    <input class="editable-title" value="${escapeHtml(x.title)}" onchange="updateRoadmapText(${r.day},'title',this.value)" aria-label="Roadmap title">
-    <input class="editable-category" value="${escapeHtml(r.category||'')}" onchange="updateRoadmapText(${r.day},'category',this.value)" aria-label="Category">
-    <label class="editable-label">${tr('common.deliverable')}</label>
-    <textarea class="editable-deliverable" onchange="updateRoadmapText(${r.day},'deliverable',this.value)">${escapeHtml(x.deliverable)}</textarea>
-  </div>
-  <div><select onchange="updateRoadmap(${r.day},this.value)"><option value="To Do" ${r.status==='To Do'?'selected':''}>${tr('status.To Do')}</option><option value="In Progress" ${r.status==='In Progress'?'selected':''}>${tr('status.In Progress')}</option><option value="Completed" ${r.status==='Completed'?'selected':''}>${tr('status.Completed')}</option></select>
-  <textarea placeholder="${currentLang==='ar'?'ملاحظات':'Notes'}" onchange="updateRoadmapNote(${r.day},this.value)">${escapeHtml(r.notes||'')}</textarea></div></div>`}).join('');
+function roadmapStatusClass(status){
+ return String(status||'To Do').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 }
-
+function roadmapProgressValue(status){
+ return status==='Completed'?100:status==='In Progress'?50:0;
+}
+function renderRoadmap(){
+ const weekSelect=document.getElementById('weekFilter');
+ const statusSelect=document.getElementById('statusFilter');
+ const list=document.getElementById('roadmapList');
+ if(!weekSelect||!statusSelect||!list)return;
+ const wf=weekSelect.value,sf=statusSelect.value;
+ const rows=roadmap.filter(r=>(wf==='all'||r.week==wf)&&(sf==='all'||r.status===sf));
+ const completed=roadmap.filter(r=>r.status==='Completed').length;
+ const inProgress=roadmap.filter(r=>r.status==='In Progress').length;
+ const todo=Math.max(0,roadmap.length-completed-inProgress);
+ const weighted=roadmap.length?Math.round(((completed+(inProgress*.5))/roadmap.length)*100):0;
+ const summary=document.getElementById('roadmapSummary');
+ if(summary)summary.innerHTML=`
+  <article class="roadmap-summary-card roadmap-summary-progress"><span>${currentLang==='ar'?'التقدم الكلي':'Overall progress'}</span><strong>${weighted}%</strong><div class="roadmap-summary-track"><i style="width:${weighted}%"></i></div></article>
+  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'مكتمل':'Completed'}</span><strong>${completed}</strong><small>${roadmap.length?Math.round((completed/roadmap.length)*100):0}% ${currentLang==='ar'?'من الخطة':'of plan'}</small></article>
+  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'قيد التنفيذ':'In progress'}</span><strong>${inProgress}</strong><small>${currentLang==='ar'?'مهام نشطة':'active tasks'}</small></article>
+  <article class="roadmap-summary-card"><span>${currentLang==='ar'?'لم يبدأ':'To do'}</span><strong>${todo}</strong><small>${currentLang==='ar'?'متبقي':'remaining'}</small></article>`;
+ const resultsLabel=document.getElementById('roadmapResultsLabel');
+ if(resultsLabel)resultsLabel.textContent=currentLang==='ar'
+   ? `عرض ${rows.length} من ${roadmap.length} يوم`
+   : `Showing ${rows.length} of ${roadmap.length} days`;
+ if(!rows.length){
+   list.innerHTML=`<div class="roadmap-empty"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مهام مطابقة':'No matching roadmap tasks'}</h3><p>${currentLang==='ar'?'غيّر فلاتر الأسبوع أو الحالة.':'Try another week or status filter.'}</p></div>`;
+   return;
+ }
+ list.innerHTML=rows.map(r=>{
+  const x=roadmapText(r);
+  const statusClass=roadmapStatusClass(r.status);
+  const progress=roadmapProgressValue(r.status);
+  return `<article class="roadcard roadmap-status-${statusClass}">
+   <div class="roadmap-card-head">
+    <div class="roadmap-day-badge"><strong>${r.day}</strong><span>${tr('common.day')}</span></div>
+    <div class="roadmap-card-identity">
+      <input class="editable-title" value="${escapeHtml(x.title)}" onchange="updateRoadmapText(${r.day},'title',this.value)" aria-label="Roadmap title">
+      <div class="roadmap-card-meta">
+        <input class="editable-category" value="${escapeHtml(r.category||'')}" onchange="updateRoadmapText(${r.day},'category',this.value)" aria-label="Category">
+        <span class="roadmap-week-pill">${tr('common.week')} ${r.week}</span>
+      </div>
+    </div>
+    <div class="roadmap-status-control">
+      <span class="roadmap-status-label"><i></i>${tr('status.'+r.status)}</span>
+      <select onchange="updateRoadmap(${r.day},this.value)" aria-label="Roadmap status">
+        <option value="To Do" ${r.status==='To Do'?'selected':''}>${tr('status.To Do')}</option>
+        <option value="In Progress" ${r.status==='In Progress'?'selected':''}>${tr('status.In Progress')}</option>
+        <option value="Completed" ${r.status==='Completed'?'selected':''}>${tr('status.Completed')}</option>
+      </select>
+    </div>
+   </div>
+   <div class="roadmap-card-body">
+    <label class="roadmap-field"><span>${tr('common.deliverable')}</span><textarea class="editable-deliverable" onchange="updateRoadmapText(${r.day},'deliverable',this.value)">${escapeHtml(x.deliverable)}</textarea></label>
+    <label class="roadmap-field roadmap-notes-field"><span>${currentLang==='ar'?'ملاحظات التنفيذ':'Execution notes'}</span><textarea placeholder="${currentLang==='ar'?'أضف تحديثًا أو عائقًا أو قرارًا...':'Add an update, blocker, or decision...'}" onchange="updateRoadmapNote(${r.day},this.value)">${escapeHtml(r.notes||'')}</textarea></label>
+   </div>
+   <div class="roadmap-card-footer">
+    <div><span>${currentLang==='ar'?'تقدم المهمة':'Task progress'}</span><b>${progress}%</b></div>
+    <div class="roadmap-card-track"><i style="width:${progress}%"></i></div>
+    ${r.completionDate?`<small>${currentLang==='ar'?'اكتمل في':'Completed'} ${escapeHtml(r.completionDate)}</small>`:''}
+   </div>
+  </article>`;
+ }).join('');
+}
 function escapeHtml(value){
  return String(value??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 }
@@ -2475,7 +2526,25 @@ function renderCalendar(){const grid=document.getElementById('calendarGrid');if(
 function changeCalendarMonth(n){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+n,1);renderCalendar()}
 function calendarToday(){calendarCursor=new Date();renderCalendar()}
 function initGlobalSearch(){const input=document.getElementById('globalSearch'),box=document.getElementById('globalSearchResults');if(!input||!box)return;input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove('show');return;}const results=[];projects.forEach((p,i)=>{if(`${p.name} ${p.client} ${p.brief}`.toLowerCase().includes(q))results.push({label:p.name,sub:'Project · '+p.client,go:()=>openProjectDetails(i)})});tasks.forEach(t=>{if(`${t.title} ${t.project} ${t.owner}`.toLowerCase().includes(q))results.push({label:t.title,sub:'Task · '+t.project,go:()=>navigateTo('tasks')})});equipment.forEach(e=>{if(`${e.asset} ${e.name} ${e.location}`.toLowerCase().includes(q))results.push({label:e.name,sub:'Equipment · '+e.asset,go:()=>navigateTo('equipment')})});box.innerHTML=results.slice(0,8).map((r,i)=>`<button data-index="${i}"><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.sub)}</small></button>`).join('')||'<div class="empty-state">No results</div>';box.classList.add('show');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{results[Number(b.dataset.index)].go();box.classList.remove('show');input.value='';});});document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))box.classList.remove('show')});}
-function initDarkMode(){const btn=document.getElementById('darkModeBtn');const apply=()=>document.documentElement.classList.toggle('dark-mode',localStorage.getItem('ment_dark')==='1');apply();btn?.addEventListener('click',()=>{localStorage.setItem('ment_dark',localStorage.getItem('ment_dark')==='1'?'0':'1');apply();});}
+function initDarkMode(){
+ const btn=document.getElementById('darkModeBtn');
+ const apply=()=>{
+   const enabled=localStorage.getItem('ment_dark')==='1';
+   document.documentElement.classList.toggle('dark-mode',enabled);
+   document.documentElement.dataset.theme=enabled?'dark':'light';
+   document.documentElement.style.colorScheme=enabled?'dark':'light';
+   if(btn){
+     btn.textContent=enabled?'☀':'◐';
+     btn.title=enabled?(currentLang==='ar'?'الوضع الفاتح':'Light mode'):(currentLang==='ar'?'الوضع الداكن':'Dark mode');
+     btn.setAttribute('aria-pressed',String(enabled));
+   }
+ };
+ apply();
+ btn?.addEventListener('click',()=>{
+   localStorage.setItem('ment_dark',localStorage.getItem('ment_dark')==='1'?'0':'1');
+   apply();
+ });
+}
 
 document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();

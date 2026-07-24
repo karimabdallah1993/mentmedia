@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <title>Ment</title>
-<link rel="stylesheet" href="styles.css?v=20260722v44">
+<link rel="stylesheet" href="styles.css?v=20260724v45">
 </head>
 <body>
 
@@ -96,12 +96,27 @@
   </div>
 </section>
 
-<section id="roadmap" class="page">
-<div class="toolbar">
-    <select id="weekFilter"><option value="all">All weeks</option><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option></select>
-    <select id="statusFilter"><option value="all">All statuses</option><option>To Do</option><option>In Progress</option><option>Completed</option></select>
+<section id="roadmap" class="page roadmap-page">
+  <div class="roadmap-hero">
+    <div>
+      <span class="eyebrow">Department development</span>
+      <h2>40-Day Transformation Roadmap</h2>
+      <p>Plan the work week by week, capture deliverables, and keep the department transformation visible.</p>
+    </div>
+    <div class="roadmap-hero-mark" aria-hidden="true"><span>40</span><small>days</small></div>
   </div>
-  <div id="roadmapList"></div>
+  <div id="roadmapSummary" class="roadmap-summary" aria-live="polite"></div>
+  <div class="roadmap-controlbar">
+    <div class="roadmap-filter-copy">
+      <b>Roadmap tasks</b>
+      <small id="roadmapResultsLabel">All 40 days</small>
+    </div>
+    <div class="roadmap-filters">
+      <label><span>Week</span><select id="weekFilter"><option value="all">All weeks</option><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option></select></label>
+      <label><span>Status</span><select id="statusFilter"><option value="all">All statuses</option><option>To Do</option><option>In Progress</option><option>Completed</option></select></label>
+    </div>
+  </div>
+  <div id="roadmapList" class="roadmap-list"></div>
 </section>
 
 <section id="projects" class="page">
@@ -262,7 +277,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260722v44"></script>
-<script src="app.js?v=20260722v44"></script>
+<script src="cloud.js?v=20260724v45"></script>
+<script src="app.js?v=20260724v45"></script>
 </body>
 </html>
