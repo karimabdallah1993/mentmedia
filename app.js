@@ -577,22 +577,22 @@ function syncLinkedProjectFromTask(task){
  project.completedBy=nextStatus==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
  return {project,previousStatus,nextStatus};
 }
-function syncProjectTask(project,{forceComplete=false,syncStatus=false}={}){
+function syncProjectTask(project,{forceComplete=false,syncStatus=false,ensureCompleted=false}={}){
  if(!project)return false;
  let changed=false;
  if(!project.id){project.id=createMentRecordId('project');changed=true}
  const linked=tasks.find(task=>task.autoProjectTask===true&&task.linkedProjectId===project.id);
  const active=!forceComplete&&projectIsActive(project);
- if(!active){
-  if(linked&&linked.status!=='Completed'){linked.status='Completed';changed=true}
-  return changed;
- }
+ if(!active&&linked&&linked.status!=='Completed'){linked.status='Completed';changed=true}
+ if(!active&&!ensureCompleted)return changed;
  if(!linked){
   const projectName=String(project.name||'').trim();
+  const normalizedProjectName=projectName.toLowerCase();
   const alreadyRepresented=tasks.some(task=>
-   task.autoProjectTask!==true&&
-   normalizeTaskStatus(task.status)!=='Completed'&&
-   String(task.project||'').trim().toLowerCase()===projectName.toLowerCase()
+   task.autoProjectTask!==true&&(
+    String(task.project||'').trim().toLowerCase()===normalizedProjectName||
+    String(task.title||'').trim().toLowerCase()===normalizedProjectName
+   )
   );
   if(alreadyRepresented)return changed;
   tasks.push({
@@ -615,7 +615,7 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false}={}){
    requirements:'',
    deliverables:'',
    executionNotes:'',
-   description:currentLang==='ar'?'مهمة مرتبطة تلقائيًا بالمشروع النشط.':'Automatically linked to the active project.'
+   description:currentLang==='ar'?'مهمة مرتبطة تلقائيًا بالمشروع.':'Automatically linked to the project.'
   });
   return true;
  }
@@ -639,7 +639,7 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false}={}){
 function syncActiveProjectsToTasks({persist=true}={}){
  tasks=normalizeTasksCollection(tasks);
  let changed=false;
- projects.forEach(project=>{if(syncProjectTask(project))changed=true});
+ projects.forEach(project=>{if(syncProjectTask(project,{ensureCompleted:true}))changed=true});
  if(changed&&persist){
   db.set('projects',projects);
   db.set('tasks',tasks);
