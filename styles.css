@@ -1574,3 +1574,106 @@ html.dark-mode .task-column-empty{background:rgba(23,31,46,.46)}
   .task-overview-card{min-height:78px}
   .task-command-card{padding:14px}
 }
+
+
+/* Ment V5.3 open-stage kanban */
+#tasks .kanban{
+  gap:18px;
+  align-items:start;
+}
+#tasks .task-column{
+  min-height:0;
+  padding:0;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.task-column-head{
+  position:relative;
+  min-height:76px;
+  margin:0 0 12px;
+  padding:14px 15px;
+  border:1px solid var(--border-soft);
+  border-inline-start:4px solid var(--stage-color);
+  border-radius:16px;
+  background:var(--surface);
+  box-shadow:0 8px 22px rgba(7,20,92,.055);
+}
+.task-column-head:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--stage-color) 11%,transparent),transparent 58%);
+  pointer-events:none;
+}
+.task-column-head>span,
+.task-column-head>div{
+  position:relative;
+  z-index:1;
+}
+.task-column-head>span{
+  border-color:color-mix(in srgb,var(--stage-color) 35%,var(--border-soft));
+  background:color-mix(in srgb,var(--stage-color) 11%,var(--surface));
+}
+.task-column-head h3 b{
+  border-color:color-mix(in srgb,var(--stage-color) 35%,var(--border-soft));
+  background:color-mix(in srgb,var(--stage-color) 11%,var(--surface));
+}
+.task-column-list{
+  min-height:0;
+  gap:12px;
+}
+.task-command-card{
+  border-radius:17px;
+  box-shadow:0 10px 26px rgba(7,20,92,.065);
+}
+.task-command-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 34px rgba(7,20,92,.11);
+}
+.task-column-empty{
+  min-height:132px;
+  padding:20px;
+  border:1px dashed color-mix(in srgb,var(--stage-color) 30%,var(--border-soft));
+  border-radius:16px;
+  background:color-mix(in srgb,var(--stage-color) 4%,var(--surface));
+}
+.task-column-empty span{
+  width:40px;
+  height:40px;
+  border-style:solid;
+  border-color:color-mix(in srgb,var(--stage-color) 35%,var(--border-soft));
+  background:color-mix(in srgb,var(--stage-color) 10%,var(--surface));
+  font-size:17px;
+}
+.task-column-empty p{
+  margin-top:8px;
+  color:var(--text-soft);
+  font-size:12px;
+}
+html.dark-mode #tasks .task-column{
+  background:transparent;
+}
+html.dark-mode .task-column-head{
+  background:#171f2e;
+  border-color:#2c3548;
+  border-inline-start-color:var(--stage-color);
+}
+html.dark-mode .task-column-empty{
+  background:color-mix(in srgb,var(--stage-color) 5%,#111824);
+}
+@media(max-width:1320px){
+  #tasks .kanban{gap:16px}
+}
+@media(max-width:760px){
+  .task-column-head{
+    min-height:70px;
+    margin-bottom:10px;
+    padding:12px 13px;
+  }
+  .task-column-empty{min-height:112px}
+}
