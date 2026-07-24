@@ -749,3 +749,45 @@ html[dir="rtl"] .roadmap-day-badge{grid-column:3;grid-row:1}
 @media(max-width:620px){
   .detail-kpis>.client-project-kpi.metric-card{min-height:86px}
 }
+
+
+/* Ment V4.7 calendar event contrast */
+.calendar-event{
+  min-height:24px;
+  border:1px solid transparent;
+  color:#172033;
+  font-weight:800;
+  line-height:1.25;
+  transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;
+}
+.calendar-event.project{
+  background:#fff0c7;
+  color:#684900;
+  border-color:#efcf72;
+}
+.calendar-event.task{
+  background:#e7ecff;
+  color:#243b7a;
+  border-color:#c2cdfb;
+}
+.calendar-event:hover,
+.calendar-event:focus-visible{
+  transform:translateY(-1px);
+  box-shadow:0 5px 14px rgba(7,20,92,.14);
+  outline:none;
+}
+.dark-mode .calendar-event.project{
+  background:#5b4618;
+  color:#fff0bd;
+  border-color:#987525;
+}
+.dark-mode .calendar-event.task{
+  background:#29365f;
+  color:#e3e9ff;
+  border-color:#4a5b91;
+}
+.dark-mode .calendar-event:hover,
+.dark-mode .calendar-event:focus-visible{
+  border-color:var(--yellow,#ffc24b);
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
+}
