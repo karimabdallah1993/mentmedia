@@ -725,6 +725,10 @@ function ensureDefaultCRMClients(){
 projects=projects.map(p=>({projectDate:'',brief:'',companyPercent:0,addVat:false,...p}));
 let activityLog=db.get('activityLog',[]), notifications=db.get('notifications',[]), archivedItems=db.get('archivedItems',[]);
 let calendarCursor=new Date();
+let calendarView='month';
+let calendarFilters={kind:'all',status:'all',client:'all',owner:'all'};
+let calendarDragPayload=null;
+let calendarDragCompletedAt=0;
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
 const projectBaseRevenue=p=>Number(p.revenue||0);
@@ -2817,57 +2821,454 @@ function clearActivityLog(){if(confirm('Clear activity log?')){activityLog=[];pe
 function calendarEventLabelKey(value){
  return String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
 }
-function calendarEventsForDate(dateKey){
- const events=[];
- const seenLabels=new Set();
- projects.forEach((project,index)=>{
-  if(project.projectDate!==dateKey)return;
-  const title=String(project.name||'Project').trim()||'Project';
-  const labelKey=calendarEventLabelKey(title);
-  if(seenLabels.has(labelKey))return;
-  seenLabels.add(labelKey);
-  events.push({kind:'project',title,onclick:`openProjectDetails(${index})`});
- });
- tasks.forEach(task=>{
-  if(task.dueDate!==dateKey)return;
-  const linkedProject=task.linkedProjectId
-   ?projects.find(project=>project.id===task.linkedProjectId)
-   :null;
-  if(task.autoProjectTask===true&&linkedProject&&linkedProject.projectDate===dateKey)return;
-  const title=String(task.title||'Task').trim()||'Task';
-  const labelKey=calendarEventLabelKey(title);
-  if(seenLabels.has(labelKey))return;
-  seenLabels.add(labelKey);
-  events.push({kind:'task',title,onclick:"navigateTo('tasks')"});
- });
- return events;
+
+function calendarDateKey(date){
+ const value=date instanceof Date?date:new Date(date);
+ if(Number.isNaN(value.getTime()))return '';
+ const pad=number=>String(number).padStart(2,'0');
+ return value.getFullYear()+'-'+pad(value.getMonth()+1)+'-'+pad(value.getDate());
 }
-function renderCalendar(){
+
+function calendarStatusBucket(value){
+ const normalized=normalizeTaskStatus(value);
+ if(normalized==='Completed')return 'completed';
+ if(normalized==='Review')return 'review';
+ if(normalized==='In Progress')return 'in-progress';
+ return 'to-do';
+}
+
+function calendarProjectTaskIsDuplicate(task,linkedProject){
+ if(!linkedProject||!task)return false;
+ if(task.autoProjectTask===true&&task.linkedProjectId===linkedProject.id)return true;
+ const taskTitle=calendarEventLabelKey(task.title);
+ const taskProject=calendarEventLabelKey(task.project);
+ const projectName=calendarEventLabelKey(linkedProject.name);
+ return Boolean(projectName&&(taskTitle===projectName||taskProject===projectName));
+}
+
+function calendarAllEvents(){
+ const events=[];
+ projects.forEach((project,sourceIndex)=>{
+  if(!project.projectDate)return;
+  events.push({
+   id:'project-'+String(project.id||sourceIndex),
+   kind:'project',
+   title:String(project.name||'Project').trim()||'Project',
+   date:project.projectDate,
+   time:String(project.startTime||project.callTime||'').trim(),
+   status:String(project.status||'To Do'),
+   statusBucket:calendarStatusBucket(project.status),
+   client:String(project.client||'').trim(),
+   owner:String(project.owner||project.producer||project.assignedTo||'').trim(),
+   projectName:String(project.name||'').trim(),
+   brief:String(project.brief||project.description||'').trim(),
+   location:String(project.location||project.venue||'').trim(),
+   sourceIndex,
+   sourceId:String(project.id||'')
+  });
+ });
+ tasks.forEach((task,sourceIndex)=>{
+  if(!task.dueDate)return;
+  const linkedProject=task.linkedProjectId
+   ?projects.find(project=>String(project.id||'')===String(task.linkedProjectId))
+   :projects.find(project=>calendarEventLabelKey(project.name)===calendarEventLabelKey(task.project));
+  if(linkedProject&&linkedProject.projectDate===task.dueDate&&calendarProjectTaskIsDuplicate(task,linkedProject))return;
+  events.push({
+   id:'task-'+String(task.id||sourceIndex),
+   kind:'task',
+   title:String(task.title||'Task').trim()||'Task',
+   date:task.dueDate,
+   time:String(task.dueTime||'').trim(),
+   status:String(task.status||'To Do'),
+   statusBucket:calendarStatusBucket(task.status),
+   client:String(task.client||linkedProject?.client||'').trim(),
+   owner:String(task.owner||task.assignedTo||'').trim(),
+   projectName:String(task.project||linkedProject?.name||'').trim(),
+   brief:String(task.creativeBrief||task.description||task.requirements||'').trim(),
+   location:String(task.location||linkedProject?.location||linkedProject?.venue||'').trim(),
+   sourceIndex,
+   sourceId:String(task.id||''),
+   linkedProjectId:String(task.linkedProjectId||'')
+  });
+ });
+
+ const unique=new Map();
+ events
+  .sort((a,b)=>a.kind===b.kind?0:(a.kind==='project'?-1:1))
+  .forEach(event=>{
+   const identity=[
+    event.date,
+    calendarEventLabelKey(event.title),
+    calendarEventLabelKey(event.client||event.projectName)
+   ].join('|');
+   if(!unique.has(identity))unique.set(identity,event);
+  });
+ return [...unique.values()].sort((a,b)=>
+  String(a.date).localeCompare(String(b.date))||
+  String(a.time).localeCompare(String(b.time))||
+  a.title.localeCompare(b.title)
+ );
+}
+
+function calendarEventMatchesFilters(event){
+ if(calendarFilters.kind!=='all'&&event.kind!==calendarFilters.kind)return false;
+ if(calendarFilters.status!=='all'&&event.statusBucket!==calendarFilters.status)return false;
+ if(calendarFilters.client!=='all'&&calendarEventLabelKey(event.client)!==calendarFilters.client)return false;
+ if(calendarFilters.owner!=='all'&&calendarEventLabelKey(event.owner)!==calendarFilters.owner)return false;
+ return true;
+}
+
+function calendarFilteredEvents(){
+ return calendarAllEvents().filter(calendarEventMatchesFilters);
+}
+
+function calendarEventsForDate(dateKey){
+ return calendarFilteredEvents().filter(event=>event.date===dateKey);
+}
+
+function calendarPopulateFilter(id,values,allLabel,selected){
+ const select=document.getElementById(id);
+ if(!select)return 'all';
+ const items=[...new Set(values.filter(Boolean).map(value=>String(value).trim()))]
+  .sort((a,b)=>a.localeCompare(b));
+ select.innerHTML='<option value="all">'+escapeHtml(allLabel)+'</option>'+
+  items.map(value=>'<option value="'+escapeHtml(calendarEventLabelKey(value))+'">'+escapeHtml(value)+'</option>').join('');
+ const valid=[...select.options].some(option=>option.value===selected);
+ select.value=valid?selected:'all';
+ return select.value;
+}
+
+function populateCalendarFilters(events=calendarAllEvents()){
+ calendarFilters.client=calendarPopulateFilter(
+  'calendarClientFilter',
+  events.map(event=>event.client),
+  currentLang==='ar'?'كل العملاء':'All clients',
+  calendarFilters.client
+ );
+ calendarFilters.owner=calendarPopulateFilter(
+  'calendarOwnerFilter',
+  events.map(event=>event.owner),
+  currentLang==='ar'?'كل المسؤولين':'All owners',
+  calendarFilters.owner
+ );
+ const type=document.getElementById('calendarTypeFilter');
+ const status=document.getElementById('calendarStatusFilter');
+ if(type)type.value=calendarFilters.kind;
+ if(status)status.value=calendarFilters.status;
+}
+
+function updateCalendarFilters(){
+ calendarFilters={
+  kind:document.getElementById('calendarTypeFilter')?.value||'all',
+  status:document.getElementById('calendarStatusFilter')?.value||'all',
+  client:document.getElementById('calendarClientFilter')?.value||'all',
+  owner:document.getElementById('calendarOwnerFilter')?.value||'all'
+ };
+ renderCalendar();
+}
+
+function resetCalendarFilters(){
+ calendarFilters={kind:'all',status:'all',client:'all',owner:'all'};
+ renderCalendar();
+}
+
+function calendarConflictGroups(events){
+ const buckets=new Map();
+ events.forEach(event=>{
+  if(!event.owner)return;
+  const key=[event.date,calendarEventLabelKey(event.owner),event.time||'all-day'].join('|');
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(event);
+ });
+ return [...buckets.values()].filter(group=>group.length>1);
+}
+
+function calendarConflictIds(conflicts){
+ return new Set(conflicts.flat().map(event=>event.id));
+}
+
+function renderCalendarConflictSummary(events){
+ const host=document.getElementById('calendarConflictSummary');
+ if(!host)return [];
+ const conflicts=calendarConflictGroups(events);
+ if(!conflicts.length){
+  host.hidden=true;
+  host.innerHTML='';
+  return conflicts;
+ }
+ const count=conflicts.reduce((total,group)=>total+group.length,0);
+ const first=conflicts[0][0];
+ host.hidden=false;
+ host.innerHTML='<div><strong>⚠ '+(currentLang==='ar'?'تعارض في الجدول':'Schedule conflict')+'</strong><span>'+
+  (currentLang==='ar'
+   ?count+' مواعيد متعارضة لنفس المسؤول.'
+   :count+' events overlap for the same owner.')+
+  '</span></div><button type="button" class="iconbtn" onclick="calendarJumpToDate(\''+escapeHtml(first.date)+'\')">'+
+  (currentLang==='ar'?'عرض أول تعارض':'View first conflict')+'</button>';
+ return conflicts;
+}
+
+function calendarJumpToDate(dateKey){
+ const date=new Date(dateKey+'T00:00:00');
+ if(Number.isNaN(date.getTime()))return;
+ calendarCursor=new Date(date.getFullYear(),date.getMonth(),1);
+ setCalendarView('month');
+ requestAnimationFrame(()=>{
+  const cell=document.querySelector('.calendar-day[data-date="'+dateKey+'"]');
+  cell?.scrollIntoView({behavior:'smooth',block:'center'});
+  cell?.classList.add('calendar-focus');
+  setTimeout(()=>cell?.classList.remove('calendar-focus'),1400);
+ });
+}
+
+function calendarEventMarkup(event,conflictIds){
+ const conflict=conflictIds.has(event.id);
+ const draggable=permission().edit?'true':'false';
+ const time=event.time?'<span class="calendar-event-time">'+escapeHtml(event.time)+'</span>':'';
+ return '<button type="button" class="calendar-event '+event.kind+(conflict?' conflict':'')+
+  '" draggable="'+draggable+'" data-event-id="'+escapeHtml(event.id)+
+  '" ondragstart="calendarEventDragStart(event,\''+event.kind+'\','+event.sourceIndex+
+  ')" ondragend="calendarEventDragEnd()" onclick="openCalendarEventDetails(\''+event.kind+'\','+event.sourceIndex+
+  ')"><span class="calendar-event-dot" aria-hidden="true"></span><span class="calendar-event-copy"><strong>'+
+  escapeHtml(event.title)+'</strong>'+time+'</span><span class="calendar-event-status">'+
+  escapeHtml(event.status)+'</span></button>';
+}
+
+function renderCalendarMonth(events,conflicts){
  const grid=document.getElementById('calendarGrid');
  if(!grid)return;
- const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
- document.getElementById('calendarTitle').textContent=new Intl.DateTimeFormat(
-  currentLang==='ar'?'ar-EG':'en-US',
-  {month:'long',year:'numeric'}
- ).format(calendarCursor);
- const first=new Date(y,m,1),last=new Date(y,m+1,0);
+ const y=calendarCursor.getFullYear();
+ const m=calendarCursor.getMonth();
+ const first=new Date(y,m,1);
+ const last=new Date(y,m+1,0);
  const cells=[];
  for(let i=0;i<first.getDay();i++)cells.push(null);
- for(let d=1;d<=last.getDate();d++)cells.push(new Date(y,m,d));
- const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
- grid.innerHTML=weekdays.map(day=>`<div class="calendar-weekday">${day}</div>`).join('')
-  +cells.map(date=>{
-   if(!date)return '<div class="calendar-day empty"></div>';
-   const key=date.toISOString().slice(0,10);
-   const events=calendarEventsForDate(key);
-   return `<div class="calendar-day ${key===new Date().toISOString().slice(0,10)?'today':''}">
-    <b>${date.getDate()}</b>
-    ${events.map(event=>`<button class="calendar-event ${event.kind}" onclick="${event.onclick}">${escapeHtml(event.title)}</button>`).join('')}
-   </div>`;
+ for(let day=1;day<=last.getDate();day++)cells.push(new Date(y,m,day));
+ while(cells.length%7)cells.push(null);
+ const weekdays=currentLang==='ar'
+  ?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']
+  :['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const today=calendarDateKey(new Date());
+ const conflictIds=calendarConflictIds(conflicts);
+ const conflictDates=new Set(conflicts.flat().map(event=>event.date));
+ grid.innerHTML=weekdays.map(day=>'<div class="calendar-weekday">'+day+'</div>').join('')+
+  cells.map(date=>{
+   if(!date)return '<div class="calendar-day empty" aria-hidden="true"></div>';
+   const key=calendarDateKey(date);
+   const dayEvents=events.filter(event=>event.date===key);
+   return '<div class="calendar-day '+(key===today?'today ':'')+(conflictDates.has(key)?'has-conflict':'')+
+    '" data-date="'+key+'" ondragover="calendarDayDragOver(event)" ondragleave="calendarDayDragLeave(event)" ondrop="calendarDrop(event,\''+key+
+    '\')"><div class="calendar-day-head"><b>'+date.getDate()+'</b><button type="button" class="calendar-day-add" title="'+
+    (currentLang==='ar'?'إضافة مهمة':'Add task')+'" onclick="openCalendarQuickAdd(\''+key+'\')">+</button></div><div class="calendar-day-events">'+
+    (dayEvents.length?dayEvents.map(event=>calendarEventMarkup(event,conflictIds)).join(''):
+     '<span class="calendar-empty-label">'+(currentLang==='ar'?'لا توجد مواعيد':'No events')+'</span>')+
+    '</div></div>';
   }).join('');
 }
-function changeCalendarMonth(n){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+n,1);renderCalendar()}
-function calendarToday(){calendarCursor=new Date();renderCalendar()}
+
+function renderCalendarAgenda(events,conflicts){
+ const host=document.getElementById('calendarAgenda');
+ if(!host)return;
+ const year=calendarCursor.getFullYear();
+ const month=calendarCursor.getMonth();
+ const monthEvents=events.filter(event=>{
+  const date=new Date(event.date+'T00:00:00');
+  return date.getFullYear()===year&&date.getMonth()===month;
+ });
+ const conflictIds=calendarConflictIds(conflicts);
+ if(!monthEvents.length){
+  host.innerHTML='<div class="calendar-agenda-empty"><b>'+(currentLang==='ar'?'لا توجد مواعيد هذا الشهر':'No scheduled work this month')+
+   '</b><span>'+(currentLang==='ar'?'أضف مهمة أو مشروع وسيظهر هنا تلقائيًا.':'Add a task or project and it will appear here automatically.')+'</span></div>';
+  return;
+ }
+ const grouped=new Map();
+ monthEvents.forEach(event=>{
+  if(!grouped.has(event.date))grouped.set(event.date,[]);
+  grouped.get(event.date).push(event);
+ });
+ host.innerHTML=[...grouped.entries()].map(([date,items])=>{
+  const value=new Date(date+'T00:00:00');
+  const label=new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-GB',{
+   weekday:'long',day:'numeric',month:'long'
+  }).format(value);
+  return '<section class="calendar-agenda-group"><header><div><span>'+escapeHtml(label)+'</span><b>'+items.length+
+   (currentLang==='ar'?' موعد':' events')+'</b></div><button type="button" class="iconbtn" onclick="openCalendarQuickAdd(\''+date+'\')">+ '+
+   (currentLang==='ar'?'إضافة':'Add')+'</button></header><div class="calendar-agenda-items">'+
+   items.map(event=>calendarEventMarkup(event,conflictIds)).join('')+'</div></section>';
+ }).join('');
+}
+
+function renderCalendar(){
+ const title=document.getElementById('calendarTitle');
+ const monthShell=document.getElementById('calendarMonthShell');
+ const agenda=document.getElementById('calendarAgenda');
+ if(!title||!monthShell||!agenda)return;
+ const allEvents=calendarAllEvents();
+ populateCalendarFilters(allEvents);
+ const events=allEvents.filter(calendarEventMatchesFilters);
+ title.textContent=new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-US',{
+  month:'long',year:'numeric'
+ }).format(calendarCursor);
+ const conflicts=renderCalendarConflictSummary(events);
+ renderCalendarMonth(events,conflicts);
+ renderCalendarAgenda(events,conflicts);
+ monthShell.hidden=calendarView!=='month';
+ agenda.hidden=calendarView!=='agenda';
+ document.querySelectorAll('[data-calendar-view]').forEach(button=>{
+  const active=button.dataset.calendarView===calendarView;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ const total=document.getElementById('calendarEventTotal');
+ if(total)total.textContent=events.length+' '+(currentLang==='ar'?'موعد':'scheduled');
+}
+
+function setCalendarView(view){
+ calendarView=view==='agenda'?'agenda':'month';
+ renderCalendar();
+}
+
+function changeCalendarMonth(number){
+ calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+number,1);
+ renderCalendar();
+}
+
+function calendarToday(){
+ const today=new Date();
+ calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
+ renderCalendar();
+}
+
+function openCalendarEventDetails(kind,sourceIndex){
+ if(Date.now()-calendarDragCompletedAt<250)return;
+ const source=kind==='project'?projects[sourceIndex]:tasks[sourceIndex];
+ if(!source)return;
+ const event=calendarAllEvents().find(item=>item.kind===kind&&item.sourceIndex===sourceIndex);
+ if(!event)return;
+ const modal=document.getElementById('calendarEventModal');
+ const host=document.getElementById('calendarEventDetailContent');
+ if(!modal||!host)return;
+ const labels={
+  project:currentLang==='ar'?'مشروع':'Project',
+  task:currentLang==='ar'?'مهمة':'Task'
+ };
+ host.innerHTML='<div class="calendar-detail-head"><div><span class="calendar-detail-type '+event.kind+'">'+
+  labels[event.kind]+'</span><h2>'+escapeHtml(event.title)+'</h2><p>'+escapeHtml(event.projectName||event.client||'Ment')+
+  '</p></div><span class="pill '+(event.statusBucket==='completed'?'completed':'progress')+'">'+escapeHtml(event.status)+
+  '</span></div><div class="calendar-detail-grid">'+
+  '<div><small>'+(currentLang==='ar'?'التاريخ':'Date')+'</small><b>'+escapeHtml(formatDate(event.date))+'</b></div>'+
+  '<div><small>'+(currentLang==='ar'?'الوقت':'Time')+'</small><b>'+escapeHtml(event.time|| (currentLang==='ar'?'طوال اليوم':'All day'))+'</b></div>'+
+  '<div><small>'+(currentLang==='ar'?'العميل':'Client')+'</small><b>'+escapeHtml(event.client||'-')+'</b></div>'+
+  '<div><small>'+(currentLang==='ar'?'المسؤول':'Owner')+'</small><b>'+escapeHtml(event.owner||'-')+'</b></div>'+
+  '<div><small>'+(currentLang==='ar'?'المكان':'Location')+'</small><b>'+escapeHtml(event.location||'-')+'</b></div>'+
+  '<div><small>'+(currentLang==='ar'?'الحالة':'Status')+'</small><b>'+escapeHtml(event.status||'-')+'</b></div>'+
+  '</div><section class="calendar-detail-brief"><small>'+(currentLang==='ar'?'التفاصيل':'Brief')+'</small><p>'+
+  escapeHtml(event.brief|| (currentLang==='ar'?'لا توجد تفاصيل مضافة.':'No brief has been added yet.'))+
+  '</p></section><div class="calendar-detail-actions"><button type="button" class="primary" onclick="openCalendarEventSource(\''+
+  kind+'\','+sourceIndex+')">'+(kind==='project'?(currentLang==='ar'?'فتح مساحة المشروع':'Open project workspace'):(currentLang==='ar'?'فتح تفاصيل المهمة':'Open task details'))+
+  '</button>'+(permission().edit?'<button type="button" class="iconbtn" onclick="closeCalendarEventDetails();editRecord(\''+kind+'\','+
+  sourceIndex+')">'+(currentLang==='ar'?'تعديل':'Edit')+'</button>':'')+'</div>';
+ modal.classList.add('show');
+ modal.setAttribute('aria-hidden','false');
+ document.body.classList.add('modal-open');
+}
+
+function closeCalendarEventDetails(){
+ const modal=document.getElementById('calendarEventModal');
+ modal?.classList.remove('show');
+ modal?.setAttribute('aria-hidden','true');
+ document.body.classList.remove('modal-open');
+}
+
+function openCalendarEventSource(kind,sourceIndex){
+ closeCalendarEventDetails();
+ if(kind==='project')openProjectDetails(sourceIndex);
+ else openTaskDetails(routeKey(tasks[sourceIndex],sourceIndex));
+}
+
+function openCalendarQuickAdd(dateKey){
+ if(!permission().edit)return;
+ openModal('task');
+ const form=document.getElementById('form');
+ const start=form?.elements.namedItem('startDate');
+ const due=form?.elements.namedItem('dueDate');
+ if(start&&!start.value)start.value=dateKey;
+ if(due)due.value=dateKey;
+}
+
+function calendarEventDragStart(event,kind,sourceIndex){
+ if(!permission().edit){event.preventDefault();return}
+ calendarDragPayload={kind,sourceIndex};
+ event.dataTransfer.effectAllowed='move';
+ event.dataTransfer.setData('text/plain',kind+':'+sourceIndex);
+ requestAnimationFrame(()=>event.currentTarget?.classList.add('dragging'));
+}
+
+function calendarEventDragEnd(){
+ document.querySelectorAll('.calendar-event.dragging,.calendar-day.drag-over').forEach(element=>
+  element.classList.remove('dragging','drag-over')
+ );
+ calendarDragPayload=null;
+}
+
+function calendarDayDragOver(event){
+ if(!calendarDragPayload)return;
+ event.preventDefault();
+ event.dataTransfer.dropEffect='move';
+ event.currentTarget.classList.add('drag-over');
+}
+
+function calendarDayDragLeave(event){
+ if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.classList.remove('drag-over');
+}
+
+function calendarDrop(event,dateKey){
+ event.preventDefault();
+ event.currentTarget.classList.remove('drag-over');
+ if(!calendarDragPayload||!permission().edit)return;
+ const {kind,sourceIndex}=calendarDragPayload;
+ if(kind==='project'){
+  const project=projects[sourceIndex];
+  if(!project)return;
+  const previous=project.projectDate||'';
+  project.projectDate=dateKey;
+  const linked=tasks.find(task=>task.autoProjectTask===true&&String(task.linkedProjectId||'')===String(project.id||''));
+  if(linked){
+   if(!linked.startDate||linked.startDate===previous)linked.startDate=dateKey;
+   if(!linked.dueDate||linked.dueDate===previous)linked.dueDate=dateKey;
+  }
+  syncProjectTask(project,{syncStatus:false});
+  db.set('projects',projects);
+  db.set('tasks',tasks);
+  logActivity('project','rescheduled',project.name,{from:previous,to:dateKey});
+ }else{
+  const task=tasks[sourceIndex];
+  if(!task)return;
+  const previous=task.dueDate||'';
+  task.dueDate=dateKey;
+  db.set('tasks',tasks);
+  logActivity('task','rescheduled',task.title,{from:previous,to:dateKey});
+ }
+ scheduleCloudSave();
+ calendarDragCompletedAt=Date.now();
+ calendarDragPayload=null;
+ renderCalendar();
+ if(document.getElementById('tasks')?.classList.contains('active'))renderTasks();
+}
+
+function initCalendarPro(){
+ const modal=document.getElementById('calendarEventModal');
+ if(modal&&modal.dataset.ready!=='true'){
+  modal.dataset.ready='true';
+  modal.addEventListener('click',event=>{
+   if(event.target===modal)closeCalendarEventDetails();
+  });
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&modal?.classList.contains('show'))closeCalendarEventDetails();
+ });
+}
+
 function initGlobalSearch(){const input=document.getElementById('globalSearch'),box=document.getElementById('globalSearchResults');if(!input||!box)return;input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove('show');return;}const results=[];projects.forEach((p,i)=>{if(`${p.name} ${p.client} ${p.brief}`.toLowerCase().includes(q))results.push({label:p.name,sub:'Project · '+p.client,go:()=>openProjectDetails(i)})});tasks.forEach(t=>{if(`${t.title} ${t.project} ${t.owner}`.toLowerCase().includes(q))results.push({label:t.title,sub:'Task · '+t.project,go:()=>navigateTo('tasks')})});equipment.forEach(e=>{if(`${e.asset} ${e.name} ${e.location}`.toLowerCase().includes(q))results.push({label:e.name,sub:'Equipment · '+e.asset,go:()=>navigateTo('equipment')})});box.innerHTML=results.slice(0,8).map((r,i)=>`<button data-index="${i}"><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.sub)}</small></button>`).join('')||'<div class="empty-state">No results</div>';box.classList.add('show');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{results[Number(b.dataset.index)].go();box.classList.remove('show');input.value='';});});document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))box.classList.remove('show')});}
 function initDarkMode(){
  const btn=document.getElementById('darkModeBtn');
@@ -2894,6 +3295,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  initQuickAddMenu();
  initModalDismissal();
  initRoadmapDetailsModal();
+ initCalendarPro();
  initTaskWorkspaceInteractions();
  initGlobalSearch();
  initDarkMode();
