@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Ment</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f5f6fa}
+    #mentApp{display:block;width:100%;height:100%;border:0;background:#f5f6fa}
+  </style>
+</head>
+<body>
+  <iframe id="mentApp" src="/index.html" title="Ment Media OS"></iframe>
+  <script>
+    const frame=document.getElementById('mentApp');
+    frame.addEventListener('load',()=>{
+      try{
+        const doc=frame.contentDocument;
+        if(!doc||doc.getElementById('mobileDashboardFixes')) return;
+        const link=doc.createElement('link');
+        link.id='mobileDashboardFixes';
+        link.rel='stylesheet';
+        link.href='/mobile-dashboard-fixes.css?v=20260725-1';
+        doc.head.appendChild(link);
+      }catch(error){console.error('Ment responsive layer failed to load',error)}
+    });
+  </script>
+</body>
+</html>
