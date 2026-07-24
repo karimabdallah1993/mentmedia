@@ -791,3 +791,88 @@ html[dir="rtl"] .roadmap-day-badge{grid-column:3;grid-row:1}
   border-color:var(--yellow,#ffc24b);
   box-shadow:0 6px 16px rgba(0,0,0,.3);
 }
+
+
+/* Ment V4.8 dark mode contrast audit */
+/* Equipment totals and drag states now live in the shared theme layer. */
+.equipment-total-row td{
+  background:var(--surface-soft,#eef1f7);
+  color:var(--text-strong,#11162a);
+  font-weight:800;
+  border-top:2px solid var(--border-soft,#cfd5e3);
+}
+.equipment-total-row td:nth-child(5){white-space:nowrap}
+.equipment-sortable-row{transition:opacity .15s,background .15s}
+.equipment-sortable-row.equipment-dragging{opacity:.45}
+.equipment-sortable-row.equipment-drag-over td{background:#fff3cf;color:#513800}
+.equipment-drag-handle{
+  display:inline-block;
+  cursor:grab;
+  user-select:none;
+  margin-inline-end:7px;
+  color:var(--text-soft,#70758a);
+  font-size:17px;
+}
+.equipment-drag-handle:active{cursor:grabbing}
+
+html.dark-mode .equipment-total-row td{
+  background:#202a3b;
+  color:#f7f9fd;
+  border-top-color:var(--yellow,#ffc24b);
+}
+html.dark-mode .equipment-sortable-row.equipment-drag-over td{
+  background:#4a3c1d;
+  color:#fff0bd;
+}
+html.dark-mode .equipment-drag-handle{color:#aab4c6}
+
+/* Shared surfaces that previously kept light backgrounds in dark mode. */
+html.dark-mode .taskcard,
+html.dark-mode .upload,
+html.dark-mode .recovery-card,
+html.dark-mode .finance-grid-mini>div,
+html.dark-mode .mini-kpi-grid>div,
+html.dark-mode .login-card,
+html.dark-mode .demo-accounts{
+  background:var(--surface-raised,#1b2231);
+  color:var(--text-strong,#f5f7fb);
+  border-color:var(--border-soft,#2c374b);
+}
+html.dark-mode .taskcard:hover{border-color:#46526a}
+html.dark-mode .pill{
+  background:#273148;
+  color:#e7ecf7;
+}
+html.dark-mode .pill.completed{background:#163c31;color:#8ce0bd}
+html.dark-mode .pill.progress{background:#4a3a18;color:#ffe5a3}
+html.dark-mode .priority-badge{background:#2a3448;color:#dfe5f0}
+html.dark-mode .editable-title:focus,
+html.dark-mode .editable-category:focus,
+html.dark-mode .editable-deliverable:focus{
+  background:var(--surface-raised,#1b2231);
+  color:var(--text-strong,#f5f7fb);
+}
+html.dark-mode .column.task-drop-active{
+  background:#3f341c;
+  color:#fff0bd;
+  outline-color:var(--yellow,#ffc24b);
+}
+html.dark-mode .activity-icon{
+  background:#263252;
+  color:#dbe3ff;
+}
+html.dark-mode .project-empty-state>span{
+  background:#263044;
+  color:#dfe6f3;
+}
+html.dark-mode .global-search-results button:hover,
+html.dark-mode .command-action:hover{
+  background:var(--surface-hover,#232c3e);
+  color:var(--text-strong,#f5f7fb);
+}
+
+/* Keep table summary rows readable even when a row is hovered. */
+html.dark-mode .equipment-total-row:hover td{
+  background:#263247;
+  color:#ffffff;
+}

@@ -2337,23 +2337,6 @@ function resetData(){
 }
 
 
-// Equipment totals styling (kept here so only app.js needs replacement)
-(function addEquipmentTotalsStyle(){
- if(document.getElementById('equipmentTotalsStyle'))return;
- const style=document.createElement('style');
- style.id='equipmentTotalsStyle';
- style.textContent=`
-   .equipment-total-row td{background:#eef1f7;font-weight:700;border-top:2px solid #cfd5e3;}
-   .equipment-total-row td:nth-child(5){white-space:nowrap;}
-   .equipment-sortable-row{transition:opacity .15s,background .15s;}
-   .equipment-sortable-row.equipment-dragging{opacity:.45;}
-   .equipment-sortable-row.equipment-drag-over td{background:#fff3cf;}
-   .equipment-drag-handle{display:inline-block;cursor:grab;user-select:none;margin-inline-end:7px;color:#70758a;font-size:17px;}
-   .equipment-drag-handle:active{cursor:grabbing;}
- `;
- document.head.appendChild(style);
-})();
-
 
 function persistProfessionalState(){
  db.set('activityLog',activityLog); db.set('notifications',notifications); db.set('archivedItems',archivedItems);
