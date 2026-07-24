@@ -88,7 +88,7 @@ html[dir="rtl"] .toolbar{direction:rtl}
 .column.task-drop-active{outline:2px dashed #ffbd3f;outline-offset:-6px;background:#fff7df}
 .task-deadline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
 .deadline-chip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap}
-.deadline-chip.overdue{background:#fee2e2;color:#b91c1c}.deadline-chip.due-soon{background:#fef3c7;color:#92400e}.deadline-chip.due-ok{background:#dcfce7;color:#166534}
+.deadline-chip.overdue{background:#fee2e2;color:#b91c1c}.deadline-chip.due-soon{background:#fef3c7;color:#92400e}.deadline-chip.due-ok{background:#dcfce7;color:#166534}.deadline-chip.completed{background:#dcfce7;color:#166534}
 .deadline-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e7e9f0}.deadline-row:last-child{border-bottom:0}.deadline-row small{display:block;color:#667085;margin-top:3px}
 .finance-grid-mini,.mini-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finance-grid-mini div,.mini-kpi-grid div{background:#f5f7fb;border-radius:10px;padding:12px}.finance-grid-mini small,.mini-kpi-grid small{display:block;color:#667085;margin-bottom:5px}.finance-grid-mini b,.mini-kpi-grid b{font-size:18px}
 .dashboard-extras{margin-top:16px}.activity-compact{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #e7e9f0}.activity-compact:last-child{border-bottom:0}.activity-compact small{display:block;color:#667085;margin-top:3px}
