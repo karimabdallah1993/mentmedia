@@ -1677,3 +1677,199 @@ html.dark-mode .task-column-empty{
   }
   .task-column-empty{min-height:112px}
 }
+
+
+/* Ment V5.4 workflow rows */
+#tasks .kanban{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+}
+#tasks .task-column{
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr);
+  align-items:stretch;
+  gap:14px;
+  padding:14px;
+  border:1px solid var(--border-soft);
+  border-inline-start:4px solid var(--stage-color);
+  border-radius:18px;
+  background:var(--surface-soft);
+  box-shadow:0 10px 28px rgba(7,20,92,.055);
+}
+.task-column-head{
+  align-self:stretch;
+  min-height:94px;
+  margin:0;
+  padding:12px;
+  border:0;
+  border-inline-end:1px solid var(--border-soft);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.task-column-head:after{display:none}
+.task-column-head>span{
+  width:42px;
+  height:42px;
+  background:color-mix(in srgb,var(--stage-color) 12%,var(--surface));
+}
+.task-column-head h3{font-size:16px}
+.task-column-head small{font-size:12px}
+.task-column-list{
+  display:grid;
+  align-content:start;
+  gap:10px;
+  min-height:0;
+}
+.task-command-card{
+  display:grid;
+  grid-template-columns:minmax(190px,1.2fr) minmax(160px,.86fr) minmax(150px,.72fr) minmax(225px,1fr);
+  grid-template-areas:
+    "title owner deadline actions"
+    "project owner status actions";
+  align-items:center;
+  column-gap:14px;
+  row-gap:7px;
+  padding:14px 15px;
+  border-radius:14px;
+}
+.task-command-card .task-title-row{
+  grid-area:title;
+  min-width:0;
+  margin:0;
+}
+.task-command-card .task-project-line{
+  grid-area:project;
+  min-width:0;
+  margin:0;
+}
+.task-command-card .task-owner-block{
+  grid-area:owner;
+  min-width:0;
+  margin:0;
+}
+.task-command-card .command-deadline,
+.task-command-card .task-no-deadline{
+  grid-area:deadline;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+}
+.task-command-card .task-status-control{
+  grid-area:status;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+}
+.task-command-card .task-actions{
+  grid-area:actions;
+  align-self:stretch;
+  min-width:0;
+  margin:0;
+}
+.task-command-card .task-brief-preview,
+.task-command-card .task-info-chips,
+.task-command-card .task-reference-link{
+  grid-column:1/-1;
+  min-width:0;
+}
+.task-command-card .task-card-title{
+  font-size:15px;
+}
+.task-command-card .task-owner-block{
+  padding:9px;
+}
+.task-command-card .command-deadline{
+  align-items:center;
+}
+.task-command-card .task-status-control select{
+  width:100%;
+  min-width:0;
+}
+.task-command-card .task-actions button{
+  min-height:32px;
+}
+.task-column-empty{
+  min-height:82px;
+  flex-direction:row;
+  justify-content:flex-start;
+  gap:12px;
+  padding:15px 18px;
+  text-align:start;
+}
+.task-column-empty span{
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+}
+.task-column-empty p{margin:0}
+html.dark-mode #tasks .task-column{
+  background:#111824;
+  border-color:#2c3548;
+  border-inline-start-color:var(--stage-color);
+}
+html.dark-mode .task-column-head{
+  border-inline-end-color:#2c3548;
+}
+@media(max-width:1280px){
+  #tasks .task-column{
+    grid-template-columns:180px minmax(0,1fr);
+  }
+  .task-command-card{
+    grid-template-columns:minmax(0,1fr) minmax(210px,.85fr);
+    grid-template-areas:
+      "title actions"
+      "project actions"
+      "owner deadline"
+      "status status";
+  }
+}
+@media(max-width:900px){
+  #tasks .task-column{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .task-column-head{
+    min-height:0;
+    padding:7px 8px 12px;
+    border-inline-end:0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .task-command-card{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:
+      "title title"
+      "project project"
+      "owner deadline"
+      "status actions";
+  }
+}
+@media(max-width:620px){
+  #tasks .task-column{
+    padding:11px;
+    border-radius:15px;
+  }
+  .task-command-card{
+    grid-template-columns:1fr;
+    grid-template-areas:
+      "title"
+      "project"
+      "owner"
+      "deadline"
+      "status"
+      "actions";
+    padding:14px;
+  }
+  .task-command-card .task-brief-preview,
+  .task-command-card .task-info-chips,
+  .task-command-card .task-reference-link{
+    grid-column:1;
+  }
+  .task-column-empty{
+    min-height:74px;
+    padding:13px;
+  }
+}
