@@ -2705,7 +2705,58 @@ function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<
 function renderArchiveList(){let host=document.getElementById('archiveList');if(!host){const data=document.getElementById('data');if(!data)return;const article=document.createElement('article');article.innerHTML='<h3>Archive & Trash</h3><div id="archiveList"></div>';data.appendChild(article);host=article.querySelector('#archiveList');}host.innerHTML=archivedItems.map(x=>`<div class="archive-row"><span><b>${escapeHtml(x.item.name||x.item.title||x.item.asset||'Record')}</b><small>${escapeHtml(x.type)} · ${new Date(x.archivedAt).toLocaleString()}</small></span><button class="iconbtn" onclick="restoreArchived('${x.id}')">Restore</button></div>`).join('')||'<div class="empty-state">Archive is empty</div>';}
 function renderActivity(){const el=document.getElementById('activityList');if(!el)return;const f=document.getElementById('activityFilter')?.value||'all';const rows=activityLog.filter(x=>f==='all'||x.type===f);el.innerHTML=rows.map(x=>`<div class="activity-row"><span class="activity-icon">${x.type==='task'?'✓':x.type==='project'?'◆':x.type==='equipment'?'◫':'•'}</span><div><b>${escapeHtml(x.user)}</b> ${escapeHtml(x.action)} <strong>${escapeHtml(x.label)}</strong><small>${new Date(x.createdAt).toLocaleString()}</small></div></div>`).join('')||'<div class="empty-state">No activity yet</div>';}
 function clearActivityLog(){if(confirm('Clear activity log?')){activityLog=[];persistProfessionalState();renderActivity();}}
-function renderCalendar(){const grid=document.getElementById('calendarGrid');if(!grid)return;const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();document.getElementById('calendarTitle').textContent=new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric'}).format(calendarCursor);const first=new Date(y,m,1),last=new Date(y,m+1,0);const cells=[];for(let i=0;i<first.getDay();i++)cells.push(null);for(let d=1;d<=last.getDate();d++)cells.push(new Date(y,m,d));grid.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="calendar-weekday">${x}</div>`).join('')+cells.map(date=>{if(!date)return'<div class="calendar-day empty"></div>';const key=date.toISOString().slice(0,10);const dayTasks=tasks.filter(t=>t.dueDate===key);const dayProjects=projects.filter(p=>p.projectDate===key);return`<div class="calendar-day ${key===new Date().toISOString().slice(0,10)?'today':''}"><b>${date.getDate()}</b>${dayProjects.map(p=>`<button class="calendar-event project" onclick="openProjectDetails(${projects.indexOf(p)})">${escapeHtml(p.name)}</button>`).join('')}${dayTasks.map(t=>`<button class="calendar-event task" onclick="navigateTo('tasks')">${escapeHtml(t.title)}</button>`).join('')}</div>`}).join('');}
+function calendarEventLabelKey(value){
+ return String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+function calendarEventsForDate(dateKey){
+ const events=[];
+ const seenLabels=new Set();
+ projects.forEach((project,index)=>{
+  if(project.projectDate!==dateKey)return;
+  const title=String(project.name||'Project').trim()||'Project';
+  const labelKey=calendarEventLabelKey(title);
+  if(seenLabels.has(labelKey))return;
+  seenLabels.add(labelKey);
+  events.push({kind:'project',title,onclick:`openProjectDetails(${index})`});
+ });
+ tasks.forEach(task=>{
+  if(task.dueDate!==dateKey)return;
+  const linkedProject=task.linkedProjectId
+   ?projects.find(project=>project.id===task.linkedProjectId)
+   :null;
+  if(task.autoProjectTask===true&&linkedProject&&linkedProject.projectDate===dateKey)return;
+  const title=String(task.title||'Task').trim()||'Task';
+  const labelKey=calendarEventLabelKey(title);
+  if(seenLabels.has(labelKey))return;
+  seenLabels.add(labelKey);
+  events.push({kind:'task',title,onclick:"navigateTo('tasks')"});
+ });
+ return events;
+}
+function renderCalendar(){
+ const grid=document.getElementById('calendarGrid');
+ if(!grid)return;
+ const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+ document.getElementById('calendarTitle').textContent=new Intl.DateTimeFormat(
+  currentLang==='ar'?'ar-EG':'en-US',
+  {month:'long',year:'numeric'}
+ ).format(calendarCursor);
+ const first=new Date(y,m,1),last=new Date(y,m+1,0);
+ const cells=[];
+ for(let i=0;i<first.getDay();i++)cells.push(null);
+ for(let d=1;d<=last.getDate();d++)cells.push(new Date(y,m,d));
+ const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ grid.innerHTML=weekdays.map(day=>`<div class="calendar-weekday">${day}</div>`).join('')
+  +cells.map(date=>{
+   if(!date)return '<div class="calendar-day empty"></div>';
+   const key=date.toISOString().slice(0,10);
+   const events=calendarEventsForDate(key);
+   return `<div class="calendar-day ${key===new Date().toISOString().slice(0,10)?'today':''}">
+    <b>${date.getDate()}</b>
+    ${events.map(event=>`<button class="calendar-event ${event.kind}" onclick="${event.onclick}">${escapeHtml(event.title)}</button>`).join('')}
+   </div>`;
+  }).join('');
+}
 function changeCalendarMonth(n){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+n,1);renderCalendar()}
 function calendarToday(){calendarCursor=new Date();renderCalendar()}
 function initGlobalSearch(){const input=document.getElementById('globalSearch'),box=document.getElementById('globalSearchResults');if(!input||!box)return;input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove('show');return;}const results=[];projects.forEach((p,i)=>{if(`${p.name} ${p.client} ${p.brief}`.toLowerCase().includes(q))results.push({label:p.name,sub:'Project · '+p.client,go:()=>openProjectDetails(i)})});tasks.forEach(t=>{if(`${t.title} ${t.project} ${t.owner}`.toLowerCase().includes(q))results.push({label:t.title,sub:'Task · '+t.project,go:()=>navigateTo('tasks')})});equipment.forEach(e=>{if(`${e.asset} ${e.name} ${e.location}`.toLowerCase().includes(q))results.push({label:e.name,sub:'Equipment · '+e.asset,go:()=>navigateTo('equipment')})});box.innerHTML=results.slice(0,8).map((r,i)=>`<button data-index="${i}"><b>${escapeHtml(r.label)}</b><small>${escapeHtml(r.sub)}</small></button>`).join('')||'<div class="empty-state">No results</div>';box.classList.add('show');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{results[Number(b.dataset.index)].go();box.classList.remove('show');input.value='';});});document.addEventListener('click',e=>{if(!e.target.closest('.global-search-wrap'))box.classList.remove('show')});}
