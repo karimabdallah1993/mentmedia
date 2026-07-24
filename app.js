@@ -515,6 +515,8 @@ function normalizeTaskStatus(value){
 function normalizeTasksCollection(collection){
  return (Array.isArray(collection)?collection:[]).map(task=>({
    id:task.id || ((typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString()),
+   linkedProjectId:String(task.linkedProjectId||'').trim(),
+   autoProjectTask:task.autoProjectTask===true,
    owner:String(task.owner||'').trim(),
    title:String(task.title||'Untitled Task').trim(),
    status:normalizeTaskStatus(task.status),
@@ -533,6 +535,96 @@ function normalizeTasksCollection(collection){
    executionNotes:task.executionNotes||task.notes||'',
    description:task.description||''
  }));
+}
+
+
+function createMentRecordId(prefix='record'){
+ const random=(typeof crypto!=='undefined'&&crypto.randomUUID)
+  ?crypto.randomUUID()
+  :`${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
+ return `${prefix}-${random}`;
+}
+function projectIsActive(project){
+ return !['Completed','Archived'].includes(String(project?.status||'').trim());
+}
+function projectTaskStage(project,forceComplete=false){
+ if(forceComplete||!projectIsActive(project))return 'Completed';
+ const status=String(project?.status||'').trim();
+ if(status==='Review')return 'Review';
+ if(status==='In Progress')return 'In Progress';
+ return 'To Do';
+}
+function projectTaskDueDate(project){
+ return project?.deliveryDate||project?.dueDate||project?.endDate||project?.projectDate||'';
+}
+function syncProjectTask(project,{forceComplete=false}={}){
+ if(!project)return false;
+ let changed=false;
+ if(!project.id){project.id=createMentRecordId('project');changed=true}
+ const linked=tasks.find(task=>task.autoProjectTask===true&&task.linkedProjectId===project.id);
+ const active=!forceComplete&&projectIsActive(project);
+ if(!active){
+  if(linked&&linked.status!=='Completed'){linked.status='Completed';changed=true}
+  return changed;
+ }
+ if(!linked){
+  const projectName=String(project.name||'').trim();
+  const alreadyRepresented=tasks.some(task=>
+   task.autoProjectTask!==true&&
+   normalizeTaskStatus(task.status)!=='Completed'&&
+   String(task.project||'').trim().toLowerCase()===projectName.toLowerCase()
+  );
+  if(alreadyRepresented)return changed;
+  tasks.push({
+   id:createMentRecordId('task'),
+   linkedProjectId:project.id,
+   autoProjectTask:true,
+   owner:String(project.owner||project.producer||project.assignedTo||'').trim(),
+   title:projectName||'Active Project',
+   status:projectTaskStage(project),
+   project:projectName||'Active Project',
+   dueDate:projectTaskDueDate(project),
+   dueTime:'',
+   mentionEmail:'',
+   priority:'High',
+   startDate:project.projectDate||'',
+   startTime:'',
+   collaborators:'',
+   referenceUrl:'',
+   creativeBrief:project.brief||'',
+   requirements:'',
+   deliverables:'',
+   executionNotes:'',
+   description:currentLang==='ar'?'مهمة مرتبطة تلقائيًا بالمشروع النشط.':'Automatically linked to the active project.'
+  });
+  return true;
+ }
+ const derived={
+  title:String(project.name||linked.title||'Active Project').trim(),
+  project:String(project.name||linked.project||'Active Project').trim(),
+  status:projectTaskStage(project),
+  linkedProjectId:project.id,
+  autoProjectTask:true
+ };
+ const owner=String(project.owner||project.producer||project.assignedTo||'').trim();
+ const dueDate=projectTaskDueDate(project);
+ if(owner)derived.owner=owner;
+ if(dueDate)derived.dueDate=dueDate;
+ if(project.brief)derived.creativeBrief=project.brief;
+ Object.entries(derived).forEach(([key,value])=>{
+  if(linked[key]!==value){linked[key]=value;changed=true}
+ });
+ return changed;
+}
+function syncActiveProjectsToTasks({persist=true}={}){
+ tasks=normalizeTasksCollection(tasks);
+ let changed=false;
+ projects.forEach(project=>{if(syncProjectTask(project))changed=true});
+ if(changed&&persist){
+  db.set('projects',projects);
+  db.set('tasks',tasks);
+ }
+ return changed;
 }
 
 let roadmap=db.get('roadmap',SEED_ROADMAP), projects=db.get('projects',SEED_PROJECTS),
@@ -1082,7 +1174,9 @@ function setProjectCompletion(index,completed=true){
  project.status=completed?'Completed':'In Progress';
  project.completedAt=completed?new Date().toISOString():'';
  project.completedBy=completed?(currentUser?.name||currentUser?.email||'User'):'';
+ const linkedTaskChanged=syncProjectTask(project,{forceComplete:completed});
  db.set('projects',projects);
+ if(linkedTaskChanged)db.set('tasks',tasks);
  logActivity('project',completed?'completed':'reopened',project.name||'Project',{project:project.name||'',client:project.client||'',status:project.status});
  addNotification(
   completed?(currentLang==='ar'?'تم إغلاق المشروع':'Project completed'):(currentLang==='ar'?'تمت إعادة فتح المشروع':'Project reopened'),
@@ -1205,7 +1299,7 @@ function initTaskWorkspaceInteractions(){
  });
 }
 function renderTasks(){
- tasks=normalizeTasksCollection(tasks);
+ syncActiveProjectsToTasks({persist:true});
  const cols=['To Do','In Progress','Review','Completed'];
  const board=document.getElementById('taskBoard');
  if(!board)return;
@@ -1256,6 +1350,10 @@ function renderTasks(){
      const realIndex=tasks.findIndex(item=>item.id===t.id);
      const encodedId=encodeURIComponent(String(t.id||''));
      const reference=safeExternalLink(t.referenceUrl);
+     const linkedProjectIndex=t.linkedProjectId?projects.findIndex(project=>project.id===t.linkedProjectId):-1;
+     const linkedOpenButton=linkedProjectIndex>=0
+      ?`<button class="primary task-view-button" type="button" onclick="openProjectDetails(${linkedProjectIndex})">${currentLang==='ar'?'فتح المشروع':'Open Project'} <span>→</span></button>`
+      :`<button class="primary task-view-button" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح التفاصيل':'View Details'} <span>→</span></button>`;
      const assigned=[t.owner,t.collaborators].filter(Boolean).join(' + ');
      const ownerInitials=String(t.owner||'?').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
      return `<article class="taskcard task-command-card" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
@@ -1268,7 +1366,7 @@ function renderTasks(){
        <div class="task-info-chips">${t.creativeBrief?`<span class="task-info-chip">${currentLang==='ar'?'بريف متاح':'Brief'}</span>`:''}${t.requirements?`<span class="task-info-chip">${currentLang==='ar'?'متطلبات':'Requirements'}</span>`:''}${t.deliverables?`<span class="task-info-chip">${currentLang==='ar'?'تسليمات':'Deliverables'}</span>`:''}</div>
        ${reference?`<a class="task-reference-link" href="${escapeHtml(reference)}" target="_blank" rel="noopener noreferrer">${currentLang==='ar'?'فتح الريفرنس ↗':'Open Reference ↗'}</a>`:''}
        <div class="task-status-control"><small>${currentLang==='ar'?'المرحلة':'Stage'}</small><select aria-label="Task status" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value)">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}</select></div>
-       <div class="task-actions"><button class="primary task-view-button" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح التفاصيل':'View Details'} <span>→</span></button>${permission().edit?`<button class="iconbtn ${t.status==='Completed'?'task-reopen-action':'task-complete-action'}" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'${t.status==='Completed'?'In Progress':'Completed'}')">${t.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ إنهاء':'✓ Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="deleteTask(decodeURIComponent('${encodedId}'))">${currentLang==='ar'?'حذف':'Delete'}</button>`:''}</div>
+       <div class="task-actions">${linkedOpenButton}${permission().edit?`<button class="iconbtn ${t.status==='Completed'?'task-reopen-action':'task-complete-action'}" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'${t.status==='Completed'?'In Progress':'Completed'}')">${t.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ إنهاء':'✓ Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="deleteTask(decodeURIComponent('${encodedId}'))">${currentLang==='ar'?'حذف':'Delete'}</button>`:''}</div>
      </article>`;
    }).join('')||`<div class="task-column-empty"><span>${columnMeta[c].icon}</span><p>${currentLang==='ar'?'لا توجد مهام في هذه المرحلة':'No tasks in this stage'}</p></div>`}</div>
  </section>`}).join('');
@@ -2120,9 +2218,14 @@ async function saveForm(e){
    obj.paidAmount=Number(obj.paidAmount||0);
    obj.addVat=obj.addVat==='true';
    const previousProject=idx===null?null:projects[idx];
+   obj.id=previousProject?.id||obj.id||createMentRecordId('project');
    obj.completedAt=obj.status==='Completed'?(previousProject?.completedAt||new Date().toISOString()):'';
    idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};
-   db.set('projects',projects); logActivity('project',idx===null?'created':'updated',obj.name||'Project',{
+   const savedProject=idx===null?projects[projects.length-1]:projects[idx];
+   const linkedTaskChanged=syncProjectTask(savedProject,{forceComplete:savedProject.status==='Completed'});
+   db.set('projects',projects);
+   if(linkedTaskChanged)db.set('tasks',tasks);
+   logActivity('project',idx===null?'created':'updated',obj.name||'Project',{
      client:obj.client||'',
      status:obj.status||'',
      project:obj.name||''
@@ -2243,7 +2346,9 @@ async function del(type,i){
  if(type==='projects'){
    const removedProject=projects[i];
    projects.splice(i,1);
+   const linkedTaskChanged=removedProject?syncProjectTask(removedProject,{forceComplete:true}):false;
    db.set('projects',projects);
+   if(linkedTaskChanged)db.set('tasks',tasks);
    if(removedProject)logActivity('project','deleted',removedProject.name||'Project');
  }
  if(type==='vendors'){
@@ -2557,8 +2662,8 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
 }
 function closeProjectDetails(){navigateTo('projects')}
 function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Base Revenue':projectBaseRevenue(p),'Company %':projectCompanyPercent(p),'Company Fee':projectCompanyFee(p),'VAT 14%':projectVat(p),'Total Invoice':projectTotal(p),Cost:Number(p.cost||0),'Net Profit':profit(p),'Paid Amount':Number(p.paidAmount||0),'Remaining':Math.max(0,projectTotal(p)-Number(p.paidAmount||0))};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
-function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
-function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);db.set(rec.type,map[rec.type]);persistProfessionalState();renderArchiveList();renderAll();}
+function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];const linkedTaskChanged=type==='projects'?syncProjectTask(item,{forceComplete:true}):false;archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
+function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);const linkedTaskChanged=rec.type==='projects'?syncProjectTask(rec.item):false;db.set(rec.type,map[rec.type]);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();renderArchiveList();renderAll();}
 function renderArchiveList(){let host=document.getElementById('archiveList');if(!host){const data=document.getElementById('data');if(!data)return;const article=document.createElement('article');article.innerHTML='<h3>Archive & Trash</h3><div id="archiveList"></div>';data.appendChild(article);host=article.querySelector('#archiveList');}host.innerHTML=archivedItems.map(x=>`<div class="archive-row"><span><b>${escapeHtml(x.item.name||x.item.title||x.item.asset||'Record')}</b><small>${escapeHtml(x.type)} · ${new Date(x.archivedAt).toLocaleString()}</small></span><button class="iconbtn" onclick="restoreArchived('${x.id}')">Restore</button></div>`).join('')||'<div class="empty-state">Archive is empty</div>';}
 function renderActivity(){const el=document.getElementById('activityList');if(!el)return;const f=document.getElementById('activityFilter')?.value||'all';const rows=activityLog.filter(x=>f==='all'||x.type===f);el.innerHTML=rows.map(x=>`<div class="activity-row"><span class="activity-icon">${x.type==='task'?'✓':x.type==='project'?'◆':x.type==='equipment'?'◫':'•'}</span><div><b>${escapeHtml(x.user)}</b> ${escapeHtml(x.action)} <strong>${escapeHtml(x.label)}</strong><small>${new Date(x.createdAt).toLocaleString()}</small></div></div>`).join('')||'<div class="empty-state">No activity yet</div>';}
 function clearActivityLog(){if(confirm('Clear activity log?')){activityLog=[];persistProfessionalState();renderActivity();}}
