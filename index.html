@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20260725v49">
+<link rel="stylesheet" href="styles.css?v=20260725v50">
 </head>
 <body>
 
@@ -100,19 +100,26 @@
 </section>
 
 <section id="roadmap" class="page roadmap-page">
-  <div class="roadmap-hero">
+  <div class="roadmap-intro">
     <div>
       <span class="eyebrow">Department development</span>
-      <h2>40-Day Transformation Roadmap</h2>
-      <p>Plan the work week by week, capture deliverables, and keep the department transformation visible.</p>
+      <h2>40-Day Transformation Plan</h2>
+      <p>A focused weekly view for priorities, deliverables and execution updates.</p>
     </div>
-    <div class="roadmap-hero-mark" aria-hidden="true"><span>40</span><small>days</small></div>
+    <div class="roadmap-intro-meta" aria-label="Plan duration">
+      <span><b>40</b><small>Days</small></span>
+      <span><b>8</b><small>Weeks</small></span>
+    </div>
   </div>
   <div id="roadmapSummary" class="roadmap-summary" aria-live="polite"></div>
   <div class="roadmap-controlbar">
     <div class="roadmap-filter-copy">
-      <b>Roadmap tasks</b>
-      <small id="roadmapResultsLabel">All 40 days</small>
+      <b>Weekly execution plan</b>
+      <small id="roadmapResultsLabel">8 weeks · 40 days</small>
+    </div>
+    <div class="roadmap-view-actions">
+      <button class="iconbtn" type="button" onclick="expandAllRoadmapWeeks(true)">Expand all</button>
+      <button class="iconbtn" type="button" onclick="expandAllRoadmapWeeks(false)">Collapse all</button>
     </div>
     <div class="roadmap-filters">
       <label><span>Week</span><select id="weekFilter"><option value="all">All weeks</option><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option></select></label>
