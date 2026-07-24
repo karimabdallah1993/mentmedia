@@ -1316,3 +1316,261 @@ html.dark-mode .project-filter-copy b{
     font-size:13px;
   }
 }
+
+
+/* Ment V5.2 task board refresh */
+.task-overview-kpis{
+  gap:14px;
+  margin-bottom:18px;
+}
+.task-overview-card{
+  position:relative;
+  overflow:hidden;
+  min-height:88px;
+  padding:17px 18px;
+  border-color:var(--border-soft);
+  border-radius:18px;
+  background:var(--surface);
+  box-shadow:var(--shadow-soft);
+}
+.task-overview-card:after{
+  content:"";
+  position:absolute;
+  inset:auto -24px -34px auto;
+  width:82px;
+  height:82px;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.035;
+}
+.task-overview-card>span{
+  width:44px;
+  height:44px;
+  flex-basis:44px;
+  border-radius:14px;
+  font-size:16px;
+}
+.task-overview-card small{
+  color:var(--text-soft);
+  font-size:12px;
+  font-weight:700;
+}
+.task-overview-card b{
+  color:var(--text-strong);
+  font-size:21px;
+}
+#tasks .kanban{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(250px,1fr));
+  gap:16px;
+  align-items:start;
+  padding:1px 1px 10px;
+}
+#tasks .task-column{
+  --stage-color:#8d98ad;
+  position:relative;
+  overflow:hidden;
+  min-height:410px;
+  padding:12px;
+  border:1px solid var(--border-soft);
+  border-top:4px solid var(--stage-color);
+  border-radius:18px;
+  background:var(--surface-soft);
+  box-shadow:0 12px 30px rgba(7,20,92,.055);
+}
+#tasks .task-column:before{display:none}
+#tasks .task-column.status-in-progress{--stage-color:#f3b93f}
+#tasks .task-column.status-review{--stage-color:#7786ed}
+#tasks .task-column.status-completed{--stage-color:#35ae70}
+.task-column-head{
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr);
+  align-items:center;
+  gap:11px;
+  margin-bottom:10px;
+  padding:2px 3px 13px;
+  border-bottom:1px solid var(--border-soft);
+}
+.task-column-head>span{
+  width:40px;
+  height:40px;
+  border:1px solid var(--border-soft);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--stage-color);
+  font-size:17px;
+}
+.task-column-head>div{display:grid;gap:2px}
+.task-column-head h3{
+  width:100%;
+  justify-content:space-between;
+  color:var(--text-strong);
+  font-size:15px;
+  font-weight:800;
+}
+.task-column-head h3 b{
+  min-width:24px;
+  height:24px;
+  padding-inline:7px;
+  border:1px solid var(--border-soft);
+  background:var(--surface);
+  color:var(--stage-color);
+  font-size:11px;
+}
+.task-column-head small{
+  color:var(--text-soft);
+  font-size:11px;
+  line-height:1.35;
+}
+.task-column-list{
+  display:grid;
+  align-content:start;
+  gap:10px;
+  min-height:315px;
+}
+.task-command-card{
+  margin:0;
+  padding:16px;
+  border-color:var(--border-soft);
+  border-radius:15px;
+  background:var(--surface);
+  box-shadow:0 8px 22px rgba(7,20,92,.05);
+}
+.task-command-card:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--stage-color) 45%,var(--border-soft));
+  box-shadow:0 14px 30px rgba(7,20,92,.09);
+}
+.task-card-accent{
+  width:4px;
+  border-radius:0 4px 4px 0;
+}
+html[dir="rtl"] .task-card-accent{border-radius:4px 0 0 4px}
+.task-command-card .task-title-row{
+  align-items:center;
+  margin-bottom:8px;
+}
+.task-command-card .task-card-title{
+  color:var(--text-strong);
+  font-size:16px;
+  font-weight:800;
+  line-height:1.35;
+}
+.task-command-card .priority-badge{
+  flex:0 0 auto;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:800;
+}
+.task-project-line{
+  margin-bottom:12px;
+  color:var(--text-soft);
+  font-size:11px;
+}
+.task-owner-block{
+  margin-bottom:12px;
+  padding:10px;
+  border:1px solid var(--border-soft);
+  border-radius:12px;
+  background:var(--surface-soft);
+}
+.task-owner-avatar{
+  width:34px;
+  height:34px;
+  flex-basis:34px;
+  border-radius:11px;
+  font-size:11px;
+}
+.task-owner-block small,
+.command-deadline small,
+.task-status-control small{
+  color:var(--text-soft);
+  font-size:10px;
+}
+.task-owner-block b,
+.command-deadline b{
+  color:var(--text-strong);
+  font-size:12px;
+}
+.command-deadline{
+  margin-bottom:11px;
+  padding-bottom:11px;
+  border-bottom-color:var(--border-soft);
+}
+.task-status-control{
+  margin-top:12px;
+  padding-top:12px;
+  border-top-color:var(--border-soft);
+}
+.task-status-control select{
+  min-width:128px;
+  height:36px;
+  border-radius:10px;
+  background:var(--surface-soft);
+  color:var(--text-strong);
+  font-size:11px;
+}
+.task-command-card .task-actions{
+  gap:7px;
+  margin-top:11px;
+}
+.task-command-card .task-actions button{
+  min-height:34px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:750;
+}
+.task-column-empty{
+  min-height:260px;
+  padding:24px;
+  border:1px dashed var(--border-soft);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--surface) 56%,transparent);
+  color:var(--text-soft);
+}
+.task-column-empty span{
+  width:46px;
+  height:46px;
+  border-color:var(--border-soft);
+  background:var(--surface);
+  color:var(--stage-color);
+  font-size:19px;
+}
+.task-column-empty p{
+  margin:10px 0 0;
+  font-size:12px;
+}
+html.dark-mode .task-overview-card,
+html.dark-mode #tasks .task-column,
+html.dark-mode .task-command-card,
+html.dark-mode .task-column-head>span,
+html.dark-mode .task-column-head h3 b,
+html.dark-mode .task-column-empty span{
+  border-color:#2c3548;
+}
+html.dark-mode #tasks .task-column{background:#111824}
+html.dark-mode .task-command-card,
+html.dark-mode .task-overview-card{background:#171f2e}
+html.dark-mode .task-owner-block,
+html.dark-mode .task-status-control select{background:#20293b}
+html.dark-mode .task-column-empty{background:rgba(23,31,46,.46)}
+@media(max-width:1320px){
+  #tasks .kanban{
+    grid-template-columns:repeat(2,minmax(280px,1fr));
+  }
+}
+@media(max-width:760px){
+  .task-overview-kpis{grid-template-columns:1fr 1fr}
+  #tasks .kanban{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  #tasks .task-column{min-height:0}
+  .task-column-list{min-height:0}
+  .task-column-empty{min-height:170px}
+}
+@media(max-width:430px){
+  .task-overview-kpis{grid-template-columns:1fr}
+  .task-overview-card{min-height:78px}
+  .task-command-card{padding:14px}
+}
