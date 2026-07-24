@@ -694,3 +694,58 @@ html[dir="rtl"] .roadmap-day-badge{grid-column:3;grid-row:1}
  html[dir="rtl"] .roadmap-card-head{grid-template-columns:minmax(0,1fr) 52px}
  html[dir="rtl"] .roadmap-status-control{grid-column:1/-1}
 }
+
+
+/* Ment V4.6 interactive client KPI cards */
+.detail-kpis>.client-project-kpi.metric-card{
+  min-height:92px;
+  padding:15px;
+  border:1px solid var(--ui-border,var(--line,#e2e5ee));
+  border-radius:14px;
+  background:var(--ui-surface-muted,#f2f4f9);
+  color:var(--ui-text,#121827);
+  align-items:flex-start;
+  justify-content:center;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+.detail-kpis>.client-project-kpi.metric-card:hover,
+.detail-kpis>.client-project-kpi.metric-card:focus-visible{
+  transform:translateY(-2px);
+  border-color:var(--yellow,#ffc24b);
+  box-shadow:0 10px 26px rgba(7,20,92,.1);
+  outline:none;
+}
+.detail-kpis>.client-project-kpi.metric-card span{
+  color:var(--ui-accent-strong,var(--navy,#07145c));
+}
+.detail-kpis>.active-project-kpi{
+  position:relative;
+  border-color:rgba(34,197,94,.34);
+}
+.detail-kpis>.active-project-kpi:before{
+  content:"";
+  position:absolute;
+  inset-block-start:12px;
+  inset-inline-end:12px;
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:#22c55e;
+  box-shadow:0 0 0 5px rgba(34,197,94,.12);
+}
+.dark-mode .detail-kpis>.client-project-kpi.metric-card{
+  background:var(--ui-surface-muted,#202738);
+  border-color:var(--ui-border,#30394d);
+  color:var(--ui-text,#f7f8fb);
+}
+.dark-mode .detail-kpis>.client-project-kpi.metric-card:hover,
+.dark-mode .detail-kpis>.client-project-kpi.metric-card:focus-visible{
+  border-color:var(--yellow,#ffc24b);
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+}
+.dark-mode .detail-kpis>.client-project-kpi.metric-card span{
+  color:var(--yellow,#ffc24b);
+}
+@media(max-width:620px){
+  .detail-kpis>.client-project-kpi.metric-card{min-height:86px}
+}
