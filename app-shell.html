@@ -10,18 +10,37 @@
   </style>
 </head>
 <body>
-  <iframe id="mentApp" src="/index.html" title="Ment Media OS"></iframe>
+  <iframe id="mentApp" src="/index.html?v=20260725-3" title="Ment Media OS"></iframe>
   <script>
     const frame=document.getElementById('mentApp');
     frame.addEventListener('load',()=>{
       try{
         const doc=frame.contentDocument;
-        if(!doc||doc.getElementById('mobileDashboardFixes')) return;
-        const link=doc.createElement('link');
-        link.id='mobileDashboardFixes';
-        link.rel='stylesheet';
-        link.href='/mobile-dashboard-fixes.css?v=20260725-1';
-        doc.head.appendChild(link);
+        if(!doc)return;
+
+        let link=doc.getElementById('mobileDashboardFixes');
+        if(!link){
+          link=doc.createElement('link');
+          link.id='mobileDashboardFixes';
+          link.rel='stylesheet';
+          doc.head.appendChild(link);
+        }
+        link.href='/mobile-dashboard-fixes.css?v=20260725-3';
+
+        const body=doc.body;
+        const syncModalState=()=>{
+          const hasOpenModal=Boolean(doc.querySelector('.modal.show,[aria-hidden="false"].modal'));
+          body.classList.toggle('ment-modal-open',hasOpenModal);
+          if(hasOpenModal){
+            doc.querySelectorAll('.mobile-menu-overlay.show,.quick-add-menu.show').forEach(el=>el.classList.remove('show'));
+          }
+        };
+
+        syncModalState();
+        const observer=new MutationObserver(syncModalState);
+        observer.observe(body,{subtree:true,attributes:true,attributeFilter:['class','aria-hidden','style']});
+
+        frame.contentWindow.addEventListener('resize',syncModalState,{passive:true});
       }catch(error){console.error('Ment responsive layer failed to load',error)}
     });
   </script>
