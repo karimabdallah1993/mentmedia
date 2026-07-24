@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20260725v56">
+<link rel="stylesheet" href="styles.css?v=20260725v57">
 </head>
 <body>
 
@@ -237,9 +237,33 @@
 </section>
 
 
-<section id="calendar" class="page">
-  <div class="toolbar pro-toolbar"><button class="iconbtn" onclick="changeCalendarMonth(-1)">←</button><h3 id="calendarTitle">Calendar</h3><button class="iconbtn" onclick="changeCalendarMonth(1)">→</button><button class="primary" onclick="calendarToday()">Today</button></div>
-  <div id="calendarGrid" class="calendar-grid"></div>
+<section id="calendar" class="page calendar-pro-page">
+  <div class="calendar-command-bar">
+    <div class="calendar-period-control">
+      <button class="iconbtn" type="button" onclick="changeCalendarMonth(-1)" aria-label="Previous month">←</button>
+      <div><h3 id="calendarTitle">Calendar</h3><span id="calendarEventTotal">0 scheduled</span></div>
+      <button class="iconbtn" type="button" onclick="changeCalendarMonth(1)" aria-label="Next month">→</button>
+      <button class="primary" type="button" onclick="calendarToday()">Today</button>
+    </div>
+    <div class="calendar-view-switch" role="group" aria-label="Calendar view">
+      <button type="button" data-calendar-view="month" class="active" onclick="setCalendarView('month')">Month</button>
+      <button type="button" data-calendar-view="agenda" onclick="setCalendarView('agenda')">Agenda</button>
+    </div>
+  </div>
+  <div class="calendar-filter-bar">
+    <select id="calendarTypeFilter" onchange="updateCalendarFilters()">
+      <option value="all">All types</option><option value="project">Projects</option><option value="task">Tasks</option>
+    </select>
+    <select id="calendarStatusFilter" onchange="updateCalendarFilters()">
+      <option value="all">All statuses</option><option value="to-do">To Do</option><option value="in-progress">In Progress</option><option value="review">Review</option><option value="completed">Completed</option>
+    </select>
+    <select id="calendarClientFilter" onchange="updateCalendarFilters()"><option value="all">All clients</option></select>
+    <select id="calendarOwnerFilter" onchange="updateCalendarFilters()"><option value="all">All owners</option></select>
+    <button type="button" class="iconbtn calendar-reset" onclick="resetCalendarFilters()">Reset</button>
+  </div>
+  <div id="calendarConflictSummary" class="calendar-conflict-summary" hidden></div>
+  <div id="calendarMonthShell" class="calendar-month-shell"><div id="calendarGrid" class="calendar-grid"></div></div>
+  <div id="calendarAgenda" class="calendar-agenda" hidden></div>
 </section>
 
 <section id="activity" class="page">
@@ -276,6 +300,7 @@
 
 
 <div id="roadmapDetailsModal" class="modal roadmap-details-modal" aria-hidden="true"><div class="modalbox roadmap-details-box"><div id="roadmapDetailsContent"></div></div></div>
+<div id="calendarEventModal" class="modal calendar-event-modal" aria-hidden="true"><div class="modalbox calendar-event-detail-box"><button class="close" type="button" aria-label="Close" onclick="closeCalendarEventDetails()">×</button><div id="calendarEventDetailContent"></div></div></div>
 <div id="notificationDrawer" class="notification-drawer" aria-hidden="true"><div class="notification-head"><h3>Notifications</h3><button class="iconbtn" onclick="toggleNotifications(false)">×</button></div><div id="notificationList"></div></div>
 <div id="clientDetailsModal" class="modal"><div class="modalbox project-details-box"><button class="close" type="button" aria-label="Close" onclick="closeClientDetails()">×</button><div id="clientDetailsContent"></div></div></div>
 <div id="projectDetailsModal" class="modal"><div class="modalbox project-details-box"><button class="close" type="button" aria-label="Close" onclick="closeProjectDetails()">×</button><div id="projectDetailsContent"></div></div></div>
@@ -289,6 +314,6 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js?v=20260724v48"></script>
-<script src="app.js?v=20260725v60"></script>
+<script src="app.js?v=20260725v61"></script>
 </body>
 </html>
