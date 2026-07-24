@@ -1064,8 +1064,8 @@ function ensureDashboardExtras(){
 }
 
 function taskDeadlineDate(task){if(!task?.dueDate)return null;return new Date(`${task.dueDate}T${task.dueTime||'23:59'}`)}
-function deadlineText(task){const d=taskDeadlineDate(task);if(!d)return'';const diff=d-new Date();const hours=Math.ceil(diff/3600000);if(hours<0)return currentLang==='ar'?'متأخر':'Overdue';if(hours<24)return currentLang==='ar'?`متبقي ${hours} س`:`${hours}h left`;const days=Math.ceil(hours/24);return currentLang==='ar'?`متبقي ${days} يوم`:`${days}d left`}
-function deadlineClass(task){const d=taskDeadlineDate(task);if(!d)return'';const hours=(d-new Date())/3600000;return hours<0?'overdue':hours<=24?'due-soon':'due-ok'}
+function deadlineText(task){if(normalizeTaskStatus(task?.status)==='Completed')return currentLang==='ar'?'مكتمل':'Completed';const d=taskDeadlineDate(task);if(!d)return'';const diff=d-new Date();const hours=Math.ceil(diff/3600000);if(hours<0)return currentLang==='ar'?'متأخر':'Overdue';if(hours<24)return currentLang==='ar'?`متبقي ${hours} س`:`${hours}h left`;const days=Math.ceil(hours/24);return currentLang==='ar'?`متبقي ${days} يوم`:`${days}d left`}
+function deadlineClass(task){if(normalizeTaskStatus(task?.status)==='Completed')return'completed';const d=taskDeadlineDate(task);if(!d)return'';const hours=(d-new Date())/3600000;return hours<0?'overdue':hours<=24?'due-soon':'due-ok'}
 function roadmapStatusClass(status){
  return String(status||'To Do').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 }
