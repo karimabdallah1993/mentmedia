@@ -1489,6 +1489,7 @@ function renderClientProfilePage(index,{skipHistory=false}={}){
  if(!c)return;
  if(!skipHistory)setRoute(`crm/client/${routeKey(c,index)}`);
  const related=clientProjects(c);
+ const activeProjects=related.filter(isActiveProject);
  const revenue=clientRevenue(c);
  const outstanding=clientOutstanding(c);
  const website=safeExternalLink(c.website);
@@ -1520,8 +1521,8 @@ function renderClientProfilePage(index,{skipHistory=false}={}){
    </div>
 
    <div class="detail-kpis">
-     <button class="client-project-kpi" type="button" onclick="showClientProjects(${index})"><small>${currentLang==='ar'?'المشروعات':'Projects'}</small><b>${related.length}</b><span>${currentLang==='ar'?'عرض الكل ←':'View all →'}</span></button>
-     <div><small>${currentLang==='ar'?'نشط':'Active'}</small><b>${related.filter(p=>p.status!=='Completed').length}</b></div>
+     <button class="client-project-kpi metric-card" type="button" onclick="showClientProjects(${index})" aria-label="${currentLang==='ar'?'عرض كل مشروعات العميل':'View all client projects'}"><small>${currentLang==='ar'?'المشروعات':'Projects'}</small><b>${related.length}</b><span>${currentLang==='ar'?'عرض الكل ←':'View all →'}</span></button>
+     <button class="client-project-kpi metric-card active-project-kpi" type="button" onclick="openActiveClientProjects(${index})" aria-label="${currentLang==='ar'?'فتح المشروعات النشطة':'Open active projects'}"><small>${currentLang==='ar'?'نشط':'Active'}</small><b>${activeProjects.length}</b><span>${activeProjects.length===1?(currentLang==='ar'?'فتح المشروع ←':'Open project →'):(currentLang==='ar'?'عرض النشطة ←':'View active →')}</span></button>
      <div><small>${currentLang==='ar'?'إجمالي الإيراد':'Revenue'}</small><b>${money(revenue)}</b></div>
      <div><small>${currentLang==='ar'?'مبالغ مستحقة':'Outstanding'}</small><b>${money(outstanding)}</b></div>
    </div>
@@ -1550,12 +1551,35 @@ function closeClientDetails(){navigateTo('crm')}
 function openClientProject(projectIndex){
  openProjectDetails(projectIndex);
 }
-function showClientProjects(clientIndex){
+function isActiveProject(project){
+ const status=String(project?.status||'').trim().toLowerCase();
+ return !['completed','cancelled','canceled','closed','archived'].includes(status);
+}
+function openActiveClientProjects(clientIndex){
+ const client=clients[clientIndex];
+ if(!client)return;
+ const active=clientProjects(client).filter(isActiveProject);
+ if(active.length===1){
+   const projectIndex=projects.indexOf(active[0]);
+   if(projectIndex>=0)openClientProject(projectIndex);
+   return;
+ }
+ if(active.length>1){
+   showClientProjects(clientIndex,true);
+   return;
+ }
+ if(typeof showToast==='function')showToast(currentLang==='ar'?'لا توجد مشروعات نشطة لهذا العميل':'No active projects for this client');
+}
+function showClientProjects(clientIndex,activeOnly=false){
  const client=clients[clientIndex];
  const panel=document.getElementById('clientProjectsPanel');
  if(!client||!panel)return;
- const related=clientProjects(client);
- panel.innerHTML=`<div class="client-projects-title"><div><span class="eyebrow">CRM / ${escapeHtml(client.name||'')}</span><h3>${currentLang==='ar'?'كل مشروعات العميل':'All Client Projects'} (${related.length})</h3></div></div>
+ const allRelated=clientProjects(client);
+ const related=activeOnly?allRelated.filter(isActiveProject):allRelated;
+ const heading=activeOnly
+   ?(currentLang==='ar'?'المشروعات النشطة':'Active Client Projects')
+   :(currentLang==='ar'?'كل مشروعات العميل':'All Client Projects');
+ panel.innerHTML=`<div class="client-projects-title"><div><span class="eyebrow">CRM / ${escapeHtml(client.name||'')}</span><h3>${heading} (${related.length})</h3></div>${activeOnly?`<button class="iconbtn" type="button" onclick="showClientProjects(${clientIndex})">${currentLang==='ar'?'عرض كل المشروعات':'View all projects'}</button>`:''}</div>
    <div class="client-project-list">${related.map(project=>{
      const projectIndex=projects.indexOf(project);
      const remaining=Math.max(0,projectTotal(project)-Number(project.paidAmount||0));
@@ -1566,7 +1590,7 @@ function showClientProjects(clientIndex){
        <span><small>${currentLang==='ar'?'المتبقي':'Outstanding'}</small><b>${permission().finance?money(remaining):'Restricted'}</b></span>
        <strong class="client-project-open">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} →</strong>
      </button>`;
-   }).join('')||'<div class="empty-state">No projects for this client yet.</div>'}</div>`;
+   }).join('')||`<div class="empty-state">${activeOnly?(currentLang==='ar'?'لا توجد مشروعات نشطة لهذا العميل':'No active projects for this client'):(currentLang==='ar'?'لا توجد مشروعات لهذا العميل بعد':'No projects for this client yet')}</div>`}</div>`;
  panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
