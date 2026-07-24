@@ -876,3 +876,134 @@ html.dark-mode .equipment-total-row:hover td{
   background:#263247;
   color:#ffffff;
 }
+
+
+/* Ment V4.9 global typography system */
+:root{
+  --font-ui:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-ar:"Cairo","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --type-xs:11px;
+  --type-sm:12px;
+  --type-body:15px;
+  --type-control:14px;
+  --type-title-sm:16px;
+  --type-title-md:20px;
+  --type-title-lg:30px;
+  --leading-tight:1.25;
+  --leading-body:1.55;
+}
+html{
+  font-size:16px;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body{
+  font-family:var(--font-ui);
+  font-size:var(--type-body);
+  font-weight:500;
+  line-height:var(--leading-body);
+  letter-spacing:-.008em;
+}
+html[dir="rtl"] body{font-family:var(--font-ar);letter-spacing:0}
+button,input,select,textarea{font:inherit;letter-spacing:inherit}
+button,.primary,.danger,.iconbtn,.language-btn{font-size:var(--type-control);font-weight:700}
+h1,h2,h3,h4,h5,h6,strong,b{font-family:inherit}
+h1{font-size:clamp(27px,2.2vw,var(--type-title-lg));font-weight:800;line-height:var(--leading-tight);letter-spacing:-.035em}
+h2{font-size:clamp(22px,1.8vw,26px);font-weight:800;line-height:1.3;letter-spacing:-.025em}
+h3{font-size:18px;font-weight:750;line-height:1.35;letter-spacing:-.018em}
+h4{font-size:var(--type-title-sm);font-weight:750;line-height:1.4}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4{letter-spacing:0}
+p{line-height:var(--leading-body)}
+header p,.page-subtitle{font-size:15px;line-height:1.5}
+.nav{font-family:inherit;font-size:14px;font-weight:600;line-height:1.35}
+.nav.active{font-weight:800}
+.nav-section-title{font-size:10px;line-height:1.4;letter-spacing:.14em}
+.page-breadcrumbs{font-size:13px}
+.eyebrow{font-size:11px;font-weight:800;line-height:1.4}
+table{font-size:14px}
+th,td{font-size:14px;line-height:1.45}
+th{font-size:12px;font-weight:800;letter-spacing:.015em}
+label{font-size:13px;font-weight:650}
+input,select,textarea{font-size:14px;line-height:1.45}
+small,.muted{line-height:1.45}
+.kpi small,
+.project-overview-card small,
+.task-overview-card small{font-size:12px}
+.kpi strong{font-size:28px;line-height:1.1}
+.project-overview-card b,
+.task-overview-card b{font-size:19px}
+.pill,.status-badge,.priority-badge{font-size:11px;font-weight:750}
+.client-project-card,
+.client-project-row,
+.attention-row{font-size:14px}
+.client-project-card small,
+.client-project-row small,
+.attention-row small{font-size:12px}
+
+/* Task board: replace the former 8–10px utility text with readable sizes. */
+.task-column-head h3{font-size:14px;line-height:1.35}
+.task-column-head h3 b{font-size:11px}
+.task-column-head small{font-size:10px;line-height:1.4}
+.task-command-card{font-size:12px}
+.task-command-card .task-card-title{font-size:16px;line-height:1.35}
+.task-project-line{font-size:11px;line-height:1.4}
+.task-owner-block small,
+.command-deadline small,
+.task-status-control small{font-size:10px;line-height:1.4}
+.task-owner-block b,
+.command-deadline b{font-size:12px;line-height:1.4}
+.task-owner-avatar{font-size:11px}
+.task-no-deadline{font-size:11px}
+.task-command-card .task-brief-preview{font-size:12px;line-height:1.5}
+.task-command-card .task-info-chip{font-size:10px}
+.task-command-card .task-reference-link{font-size:11px}
+.task-status-control select{font-size:11px}
+.task-command-card .task-actions button{font-size:11px;line-height:1.25}
+.task-column-empty p{font-size:11px;line-height:1.45}
+.task-filter-copy small,
+.project-filter-copy small{font-size:12px}
+.task-search-field,
+.project-search-field,
+.task-filters select,
+.project-filters select{font-size:13px}
+
+/* Roadmap, finance, CRM, equipment and activity readability. */
+.roadmap-summary-card span,
+.roadmap-filters label{font-size:11px}
+.roadmap-summary-card small,
+.roadmap-filter-copy small{font-size:12px}
+.roadmap-page .editable-title{font-size:16px}
+.roadmap-page .editable-category,
+.roadmap-page .editable-deliverable,
+.roadmap-page .roadmap-notes-field{font-size:13px;line-height:1.5}
+.finance-grid-mini small,
+.mini-kpi-grid small{font-size:12px}
+.finance-grid-mini b,
+.mini-kpi-grid b{font-size:19px}
+.activity-row{font-size:14px}
+.activity-row small{font-size:12px}
+.equipment-total-row td{font-size:14px}
+.notification-item{font-size:14px}
+.notification-item small{font-size:12px}
+.modalbox{font-size:14px}
+.modalbox h2,.modalbox h3{line-height:1.35}
+
+@media(max-width:900px){
+  body{font-size:14px}
+  h1{font-size:26px}
+  h2{font-size:22px}
+  .nav{font-size:14px}
+}
+@media(max-width:620px){
+  :root{--type-body:14px;--type-control:13px}
+  body{line-height:1.5}
+  h1{font-size:24px}
+  h2{font-size:21px}
+  h3{font-size:17px}
+  th,td{font-size:13px}
+  .task-command-card .task-card-title{font-size:15px}
+}
