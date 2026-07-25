@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <iframe id="mentApp" src="/index.html?v=20260725-5" title="Ment Media OS"></iframe>
+  <iframe id="mentApp" src="/index.html?v=20260725-6" title="Ment Media OS"></iframe>
   <script>
     (()=>{
       const frame=document.getElementById('mentApp');
@@ -33,7 +33,7 @@
             link.rel='stylesheet';
             doc.head.appendChild(link);
           }
-          link.href='/mobile-dashboard-fixes.css?v=20260725-5';
+          link.href='/mobile-dashboard-fixes.css?v=20260725-6';
 
           const body=doc.body;
           const chromeSelectors=['main > header','.mobile-menu-btn','#appSidebar','.mobile-menu-overlay','#quickAddWrap','.quick-add-menu'];
@@ -68,14 +68,34 @@
             });
           };
 
+          const isModalOpen=modal=>modal && (modal.classList.contains('show') || modal.getAttribute('aria-hidden')==='false');
+
+          const closeModalElement=(modal)=>{
+            if(!modal)return;
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden','true');
+            modal.style.removeProperty('display');
+            modal.style.removeProperty('z-index');
+            const box=modal.querySelector('.modalbox');
+            if(box)box.style.removeProperty('z-index');
+            lastOpenState=null;
+            win.requestAnimationFrame(syncModalState);
+          };
+
+          const closeTopModal=()=>{
+            const open=[...doc.querySelectorAll('.modal')].filter(isModalOpen);
+            closeModalElement(open[open.length-1]||null);
+          };
+
           const syncModalState=()=>{
-            const openModal=doc.querySelector('.modal.show,.modal[aria-hidden="false"]');
+            const openModal=[...doc.querySelectorAll('.modal')].find(isModalOpen)||null;
             const hasOpenModal=Boolean(openModal);
             if(hasOpenModal===lastOpenState)return;
             lastOpenState=hasOpenModal;
 
             body.classList.toggle('ment-modal-open',hasOpenModal);
-            body.style.setProperty('overflow',hasOpenModal?'hidden':'');
+            if(hasOpenModal)body.style.setProperty('overflow','hidden','important');
+            else body.style.removeProperty('overflow');
             setChromeHidden(hasOpenModal);
 
             if(openModal){
@@ -86,14 +106,35 @@
             }
           };
 
+          const dismissalHandler=event=>{
+            const target=event.target instanceof win.Element?event.target:null;
+            if(!target)return;
+            const modal=target.closest('.modal');
+            if(!modal||!isModalOpen(modal))return;
+            const closeControl=target.closest('.close,[data-modal-close],[onclick*="closeModal"],.modal-form-actions button:last-child');
+            const clickedBackdrop=target===modal;
+            if(closeControl||clickedBackdrop){
+              event.preventDefault();
+              event.stopPropagation();
+              event.stopImmediatePropagation();
+              closeModalElement(modal);
+            }
+          };
+
           syncModalState();
           observer=new win.MutationObserver(syncModalState);
           observer.observe(body,{subtree:true,attributes:true,attributeFilter:['class','aria-hidden']});
 
+          doc.addEventListener('click',dismissalHandler,true);
+          doc.addEventListener('pointerup',dismissalHandler,true);
+          doc.addEventListener('keydown',event=>{
+            if(event.key==='Escape'){
+              event.preventDefault();
+              closeTopModal();
+            }
+          },true);
           win.addEventListener('resize',syncModalState,{passive:true});
           win.addEventListener('pageshow',syncModalState,{passive:true});
-          doc.addEventListener('click',()=>win.requestAnimationFrame(syncModalState),true);
-          doc.addEventListener('keydown',()=>win.requestAnimationFrame(syncModalState),true);
           fallbackTimer=win.setInterval(syncModalState,750);
         }catch(error){
           console.error('Ment responsive layer failed to load',error);
