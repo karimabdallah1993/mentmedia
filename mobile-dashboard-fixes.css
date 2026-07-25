@@ -141,3 +141,36 @@ body.dark-mode .modal-form-actions,body.dark-mode .modalbox .actions,html.dark b
     grid-column: auto !important;
   }
 }
+
+
+/* Audit hardening: prevent horizontal overflow and keep dense controls usable on phones. */
+main,
+main > *,
+main > section,
+.page,
+.page > * { min-width:0; max-width:100%; }
+
+.tablewrap,
+.table-scroll,
+.calendar-month-shell,
+.calendar-grid,
+.task-board,
+.kanban-board,
+.project-workspace,
+.workspace-grid { max-width:100%; }
+
+@media (max-width:900px){
+  .tablewrap,.table-scroll,.calendar-month-shell,.calendar-grid{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .task-controlbar,.task-filters,.project-toolbar,.section-heading{min-width:0;max-width:100%}
+  .task-controlbar{flex-wrap:wrap}
+  .task-controlbar input,.task-controlbar select,.task-filters input,.task-filters select{min-width:0;max-width:100%}
+  .kanban-board,.task-board{overflow-x:auto}
+}
+@media (max-width:620px){
+  .task-controlbar,.task-filters,.project-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .task-controlbar > *, .task-filters > *, .project-toolbar > *{width:100%!important;min-width:0!important}
+  .tablewrap table,.table-scroll table{min-width:720px}
+  .calendar-month-shell{overflow-x:auto;padding-bottom:8px}
+  .calendar-grid{min-width:640px}
+  .task-card-actions,.project-card-actions,.modal-form-actions{flex-wrap:wrap}
+}
