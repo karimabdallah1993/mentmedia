@@ -230,3 +230,57 @@ main > section,
     overflow-wrap:anywhere!important;
   }
 }
+
+
+/* Safari/iPad fallback: keep the dashboard shell out of nested 12-column sizing. */
+#dashboard.active{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#dashboard.active > .dashboard-command-center,
+#dashboard.active > .kpis,
+#dashboard.active > .dashboard-overview-grid,
+#dashboard.active > .dashboard-insights-grid,
+#dashboard.active > .dashboard-operations,
+#dashboard.active > #dashboardExtras{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#dashboard.active > .dashboard-overview-grid,
+#dashboard.active > .dashboard-insights-grid,
+#dashboard.active > .dashboard-operations{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;
+  margin:0 0 16px!important;
+}
+#dashboard.active > #dashboardExtras{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:16px!important;
+  margin:0!important;
+}
+#dashboard.active > .dashboard-overview-grid > article,
+#dashboard.active > .dashboard-insights-grid > article,
+#dashboard.active > .dashboard-operations > article,
+#dashboard.active > #dashboardExtras > article{
+  min-width:0!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+@media (max-width:1100px){
+  #dashboard.active > #dashboardExtras{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:700px){
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations,
+  #dashboard.active > #dashboardExtras{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
