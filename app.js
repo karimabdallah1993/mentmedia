@@ -581,7 +581,13 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false,ensureCom
  if(!project)return false;
  let changed=false;
  if(!project.id){project.id=createMentRecordId('project');changed=true}
- const linked=tasks.find(task=>task.autoProjectTask===true&&task.linkedProjectId===project.id);
+ const linkedMatches=tasks.filter(task=>task.autoProjectTask===true&&task.linkedProjectId===project.id);
+ const linked=linkedMatches[0];
+ if(linkedMatches.length>1){
+  const keepId=linked?.id;
+  tasks=tasks.filter(task=>!(task.autoProjectTask===true&&task.linkedProjectId===project.id&&task.id!==keepId));
+  changed=true;
+ }
  const active=!forceComplete&&projectIsActive(project);
  if(!active&&linked&&linked.status!=='Completed'){linked.status='Completed';changed=true}
  if(!active&&!ensureCompleted)return changed;
@@ -643,6 +649,7 @@ function syncActiveProjectsToTasks({persist=true}={}){
  if(changed&&persist){
   db.set('projects',projects);
   db.set('tasks',tasks);
+  scheduleCloudSave();
  }
  return changed;
 }
@@ -1291,11 +1298,12 @@ function updateRoadmapText(day,field,value){if(!permission().edit)return;
    r[field]=value;
  }
  db.set('roadmap',roadmap);
+ scheduleCloudSave();
  renderDashboard();
 }
 
-function updateRoadmap(day,status){if(!permission().edit)return;const r=roadmap.find(x=>x.day===day);r.status=status;r.completionDate=status==='Completed'?new Date().toISOString().slice(0,10):'';db.set('roadmap',roadmap);renderAll()}
-function updateRoadmapNote(day,note){if(!permission().edit)return;roadmap.find(x=>x.day===day).notes=note;db.set('roadmap',roadmap)}
+function updateRoadmap(day,status){if(!permission().edit)return;const r=roadmap.find(x=>x.day===day);if(!r)return;r.status=status;r.completionDate=status==='Completed'?new Date().toISOString().slice(0,10):'';db.set('roadmap',roadmap);scheduleCloudSave();renderAll()}
+function updateRoadmapNote(day,note){if(!permission().edit)return;const r=roadmap.find(x=>x.day===day);if(!r)return;r.notes=note;db.set('roadmap',roadmap);scheduleCloudSave()}
 function setProjectCompletion(index,completed=true){
  if(!permission().edit)return;
  const project=projects[index];
@@ -1310,6 +1318,7 @@ function setProjectCompletion(index,completed=true){
  const linkedTaskChanged=syncProjectTask(project,{forceComplete:completed,syncStatus:true});
  db.set('projects',projects);
  if(linkedTaskChanged)db.set('tasks',tasks);
+ scheduleCloudSave();
  logActivity('project',completed?'completed':'reopened',project.name||'Project',{project:project.name||'',client:project.client||'',status:project.status});
  addNotification(
   completed?(currentLang==='ar'?'تم إغلاق المشروع':'Project completed'):(currentLang==='ar'?'تمت إعادة فتح المشروع':'Project reopened'),
@@ -1572,12 +1581,14 @@ function showTaskMessage(message,isError=false){
  window.taskMessageTimer=setTimeout(()=>box.classList.remove('show'),3000);
 }
 function moveTask(id,status){
+ if(!permission().edit)return;
  const task=tasks.find(t=>t.id===id);
  if(!task)return;
  const previous=task.status;
  task.status=normalizeTaskStatus(status);
  const linkedProjectChange=syncLinkedProjectFromTask(task);
  db.set('tasks',tasks);
+ scheduleCloudSave();
  if(linkedProjectChange){
   db.set('projects',projects);
   logActivity('project',`changed status from ${linkedProjectChange.previousStatus} to ${linkedProjectChange.nextStatus}`,linkedProjectChange.project.name||'Project',{
@@ -2482,6 +2493,7 @@ async function saveForm(e){
    if(idx===null){obj.id='u'+Date.now();users.push(obj)}else{users[idx]={...users[idx],...obj}}
    db.set('users',users);
  }
+ scheduleCloudSave();
  closeModal();
  renderAll();
  if(/^#\/(crm\/client|projects\/project|tasks\/task)\//.test(location.hash))handleRoute({replace:true});
@@ -2528,6 +2540,7 @@ async function del(type,i){
    }
    return;
  }
+ scheduleCloudSave();
  renderAll();
 }
 
