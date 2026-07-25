@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <iframe id="mentApp" src="/index.html?v=20260725-3" title="Ment Media OS"></iframe>
+  <iframe id="mentApp" src="/index.html?v=20260725-4" title="Ment Media OS"></iframe>
   <script>
     const frame=document.getElementById('mentApp');
     frame.addEventListener('load',()=>{
@@ -25,22 +25,46 @@
           link.rel='stylesheet';
           doc.head.appendChild(link);
         }
-        link.href='/mobile-dashboard-fixes.css?v=20260725-3';
+        link.href='/mobile-dashboard-fixes.css?v=20260725-4';
 
         const body=doc.body;
+        const chromeSelectors=['main > header','.mobile-menu-btn','#appSidebar','.mobile-menu-overlay','#quickAddWrap','.quick-add-menu'];
+        const applyChromeState=(isOpen)=>{
+          chromeSelectors.forEach(selector=>{
+            doc.querySelectorAll(selector).forEach(el=>{
+              if(isOpen){
+                el.dataset.mentPreviousDisplay=el.style.getPropertyValue('display')||'';
+                el.style.setProperty('display','none','important');
+                el.style.setProperty('visibility','hidden','important');
+                el.style.setProperty('pointer-events','none','important');
+              }else{
+                el.style.removeProperty('display');
+                el.style.removeProperty('visibility');
+                el.style.removeProperty('pointer-events');
+              }
+            });
+          });
+        };
+
         const syncModalState=()=>{
-          const hasOpenModal=Boolean(doc.querySelector('.modal.show,[aria-hidden="false"].modal'));
+          const openModal=doc.querySelector('.modal.show,[aria-hidden="false"].modal');
+          const hasOpenModal=Boolean(openModal);
           body.classList.toggle('ment-modal-open',hasOpenModal);
+          body.style.setProperty('overflow',hasOpenModal?'hidden':'','important');
+          applyChromeState(hasOpenModal);
           if(hasOpenModal){
-            doc.querySelectorAll('.mobile-menu-overlay.show,.quick-add-menu.show').forEach(el=>el.classList.remove('show'));
+            openModal.style.setProperty('display','flex','important');
+            openModal.style.setProperty('z-index','2147483646','important');
+            const box=openModal.querySelector('.modalbox');
+            if(box)box.style.setProperty('z-index','2147483647','important');
           }
         };
 
         syncModalState();
-        const observer=new MutationObserver(syncModalState);
+        const observer=new frame.contentWindow.MutationObserver(syncModalState);
         observer.observe(body,{subtree:true,attributes:true,attributeFilter:['class','aria-hidden','style']});
-
         frame.contentWindow.addEventListener('resize',syncModalState,{passive:true});
+        frame.contentWindow.addEventListener('pageshow',syncModalState,{passive:true});
       }catch(error){console.error('Ment responsive layer failed to load',error)}
     });
   </script>
