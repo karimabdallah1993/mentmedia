@@ -141,3 +141,175 @@ body.dark-mode .modal-form-actions,body.dark-mode .modalbox .actions,html.dark b
     grid-column: auto !important;
   }
 }
+
+
+/* Audit hardening: prevent horizontal overflow and keep dense controls usable on phones. */
+main,
+main > *,
+main > section,
+.page,
+.page > * { min-width:0; max-width:100%; }
+
+.tablewrap,
+.table-scroll,
+.calendar-month-shell,
+.calendar-grid,
+.task-board,
+.kanban-board,
+.project-workspace,
+.workspace-grid { max-width:100%; }
+
+@media (max-width:900px){
+  .tablewrap,.table-scroll,.calendar-month-shell,.calendar-grid{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .task-controlbar,.task-filters,.project-toolbar,.section-heading{min-width:0;max-width:100%}
+  .task-controlbar{flex-wrap:wrap}
+  .task-controlbar input,.task-controlbar select,.task-filters input,.task-filters select{min-width:0;max-width:100%}
+  .kanban-board,.task-board{overflow-x:auto}
+}
+@media (max-width:620px){
+  .task-controlbar,.task-filters,.project-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .task-controlbar > *, .task-filters > *, .project-toolbar > *{width:100%!important;min-width:0!important}
+  .tablewrap table,.table-scroll table{min-width:720px}
+  .calendar-month-shell{overflow-x:auto;padding-bottom:8px}
+  .calendar-grid{min-width:640px}
+  .task-card-actions,.project-card-actions,.modal-form-actions{flex-wrap:wrap}
+}
+
+
+/* Safari-safe dashboard layout: avoid display:contents for nested grid groups. */
+@media (min-width:901px){
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations,
+  #dashboard.active > #dashboardExtras{
+    display:grid!important;
+    grid-column:1 / -1!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0 0 16px!important;
+    gap:16px!important;
+  }
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #dashboard.active > #dashboardExtras{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+  #dashboard.active > .dashboard-overview-grid > article,
+  #dashboard.active > .dashboard-insights-grid > article,
+  #dashboard.active > .dashboard-operations > article,
+  #dashboard.active > #dashboardExtras > article{
+    grid-column:auto!important;
+    min-width:0!important;
+    width:auto!important;
+  }
+}
+@media (max-width:900px){
+  #dashboard.active > #dashboardExtras{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  #dashboard.active > #dashboardExtras > article{
+    grid-column:auto!important;
+    min-width:0!important;
+    width:auto!important;
+  }
+}
+@media (max-width:620px){
+  #dashboard.active > #dashboardExtras .mini-kpi-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #dashboard.active > #dashboardExtras .activity-compact{
+    min-width:0!important;
+    overflow-wrap:anywhere!important;
+  }
+}
+
+
+/* Safari/iPad fallback: keep the dashboard shell out of nested 12-column sizing. */
+#dashboard.active{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#dashboard.active > .dashboard-command-center,
+#dashboard.active > .kpis,
+#dashboard.active > .dashboard-overview-grid,
+#dashboard.active > .dashboard-insights-grid,
+#dashboard.active > .dashboard-operations,
+#dashboard.active > #dashboardExtras{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#dashboard.active > .dashboard-overview-grid,
+#dashboard.active > .dashboard-insights-grid,
+#dashboard.active > .dashboard-operations{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;
+  margin:0 0 16px!important;
+}
+#dashboard.active > #dashboardExtras{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:16px!important;
+  margin:0!important;
+}
+#dashboard.active > .dashboard-overview-grid > article,
+#dashboard.active > .dashboard-insights-grid > article,
+#dashboard.active > .dashboard-operations > article,
+#dashboard.active > #dashboardExtras > article{
+  min-width:0!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+@media (max-width:1100px){
+  #dashboard.active > #dashboardExtras{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:700px){
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations,
+  #dashboard.active > #dashboardExtras{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+
+
+/* Touch Safari/iPad fallback, including desktop-site mode. */
+@media (hover:none) and (pointer:coarse){
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations,
+  #dashboard.active > #dashboardExtras{
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+  }
+  #dashboard.active > #dashboardExtras .mini-kpi-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@supports (-webkit-touch-callout:none){
+  #dashboard.active,
+  #dashboard.active > .dashboard-overview-grid,
+  #dashboard.active > .dashboard-insights-grid,
+  #dashboard.active > .dashboard-operations,
+  #dashboard.active > #dashboardExtras{
+    max-width:100vw!important;
+    overflow-x:hidden!important;
+  }
+  #dashboard.active > #dashboardExtras .activity-compact{
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+  }
+}
