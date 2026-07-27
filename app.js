@@ -2,7 +2,7 @@
 const translations={
  en:{
   "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","nav.completedProjects":"Completed Projects","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
-  "nav.tasks":"Tasks","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
+  "nav.tasks":"Tasks","nav.completedTasks":"Completed Tasks","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
   "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
   "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
   "dashboard.financeSnapshot":"Financial Snapshot","actions.newProject":"+ New Project","actions.newTask":"+ New Task",
@@ -16,7 +16,7 @@ const translations={
  },
  ar:{
   "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","nav.completedProjects":"المشروعات المكتملة","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
-  "nav.tasks":"المهام","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
+  "nav.tasks":"المهام","nav.completedTasks":"المهام المكتملة","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
   "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
   "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
   "dashboard.financeSnapshot":"ملخص مالي","actions.newProject":"+ مشروع جديد","actions.newTask":"+ مهمة جديدة",
@@ -135,9 +135,9 @@ const DEFAULT_USERS=[
  {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
 ];
 const ROLE_PERMISSIONS={
- Admin:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
- Staff:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Admin:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
 const ACCESS_PAGES=[
@@ -146,6 +146,7 @@ const ACCESS_PAGES=[
  {id:'projects',label:'Projects'},
  {id:'completedProjects',label:'Completed Projects'},
  {id:'tasks',label:'Tasks'},
+ {id:'completedTasks',label:'Completed Tasks'},
  {id:'crm',label:'CRM'},
  {id:'vendors',label:'Vendors'},
  {id:'equipment',label:'Equipment'},
@@ -592,40 +593,7 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false,ensureCom
  const active=!forceComplete&&projectIsActive(project);
  if(!active&&linked&&linked.status!=='Completed'){linked.status='Completed';changed=true}
  if(!active&&!ensureCompleted)return changed;
- if(!linked){
-  const projectName=String(project.name||'').trim();
-  const normalizedProjectName=projectName.toLowerCase();
-  const alreadyRepresented=tasks.some(task=>
-   task.autoProjectTask!==true&&(
-    String(task.project||'').trim().toLowerCase()===normalizedProjectName||
-    String(task.title||'').trim().toLowerCase()===normalizedProjectName
-   )
-  );
-  if(alreadyRepresented)return changed;
-  tasks.push({
-   id:createMentRecordId('task'),
-   linkedProjectId:project.id,
-   autoProjectTask:true,
-   owner:String(project.owner||project.producer||project.assignedTo||'').trim(),
-   title:projectName||'Active Project',
-   status:projectTaskStage(project),
-   project:projectName||'Active Project',
-   dueDate:projectTaskDueDate(project),
-   dueTime:'',
-   mentionEmail:'',
-   priority:'High',
-   startDate:project.projectDate||'',
-   startTime:'',
-   collaborators:'',
-   referenceUrl:'',
-   creativeBrief:project.brief||'',
-   requirements:'',
-   deliverables:'',
-   executionNotes:'',
-   description:currentLang==='ar'?'مهمة مرتبطة تلقائيًا بالمشروع.':'Automatically linked to the project.'
-  });
-  return true;
- }
+ if(!linked)return changed;
  const derived={
   title:String(project.name||linked.title||'Active Project').trim(),
   project:String(project.name||linked.project||'Active Project').trim(),
@@ -644,11 +612,10 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false,ensureCom
  return changed;
 }
 function syncActiveProjectsToTasks({persist=true}={}){
- tasks=normalizeTasksCollection(tasks);
- let changed=false;
- projects.forEach(project=>{if(syncProjectTask(project,{ensureCompleted:true}))changed=true});
+ const normalized=normalizeTasksCollection(tasks);
+ const changed=JSON.stringify(normalized)!==JSON.stringify(tasks);
+ tasks=normalized;
  if(changed&&persist){
-  db.set('projects',projects);
   db.set('tasks',tasks);
   scheduleCloudSave();
  }
@@ -893,6 +860,7 @@ function renderCurrentPage(id){
    projects:()=>renderProjects(),
    completedProjects:()=>renderCompletedProjects(),
    tasks:()=>renderTasks(),
+   completedTasks:()=>renderCompletedTasks(),
    crm:()=>renderCRM(),
    vendors:()=>renderVendors(),
    equipment:()=>renderEquipment(),
@@ -912,7 +880,8 @@ const PAGE_SUBTITLES={
  crm:['Clients, brand information and project history','العملاء والهوية وسجل المشروعات'],
  projects:['Active project pipeline and delivery status','المشروعات النشطة ومراحل التنفيذ والتسليم'],
  completedProjects:['Delivered projects and completion history','المشروعات المنتهية وسجل التسليم'],
- tasks:['Team assignments and production deadlines','مهام الفريق ومواعيد الإنتاج والتسليم'],
+ tasks:['Active team assignments and production deadlines','مهام الفريق النشطة ومواعيد الإنتاج والتسليم'],
+ completedTasks:['Delivered tasks grouped by project','المهام المنتهية مرتبة حسب المشروع'],
  calendar:['Shoots, meetings and delivery calendar','تقويم التصوير والاجتماعات والتسليم'],
  vendors:['Supplier network and performance','شبكة الموردين وتقييم الأداء'],
  equipment:['Inventory, availability and asset value','الجرد وحالة المعدات وقيمة الأصول'],
@@ -1019,7 +988,7 @@ function handleRoute({replace=false}={}){
 window.addEventListener('popstate',()=>handleRoute());
 
 function renderAll(){
- ['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
+ ['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
    .forEach(id=>renderCurrentPage(id));
  applyPermissions();
  applyLanguage();
@@ -1521,9 +1490,65 @@ function initTaskWorkspaceInteractions(){
   renderTaskWorkspacePage(index);
  });
 }
+
+function userManagedTasks(){
+ return tasks.filter(task=>task.autoProjectTask!==true);
+}
+
+function renderCompletedTasks(){
+ const host=document.getElementById('completedTaskGroups');
+ if(!host)return;
+ const searchInput=document.getElementById('completedTaskSearch');
+ const projectSelect=document.getElementById('completedTaskProjectFilter');
+ const ownerSelect=document.getElementById('completedTaskOwnerFilter');
+ const completed=userManagedTasks().filter(task=>task.status==='Completed');
+ const projectNames=[...new Set(completed.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const ownerNames=[...new Set(completed.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all';
+ if(projectSelect){projectSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المشروعات':'All projects'}</option>`+projectNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');projectSelect.value=projectNames.includes(previousProject)?previousProject:'all'}
+ if(ownerSelect){ownerSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المسؤولين':'All assignees'}</option>`+ownerNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');ownerSelect.value=ownerNames.includes(previousOwner)?previousOwner:'all'}
+ const query=String(searchInput?.value||'').trim().toLowerCase();
+ const projectFilter=projectSelect?.value||'all',ownerFilter=ownerSelect?.value||'all';
+ const visible=completed.filter(task=>{
+  const haystack=`${task.title||''} ${task.project||''} ${task.owner||''} ${task.collaborators||''} ${task.deliverables||''}`.toLowerCase();
+  return (!query||haystack.includes(query))&&(projectFilter==='all'||task.project===projectFilter)&&(ownerFilter==='all'||task.owner===ownerFilter);
+ });
+ const projectsCount=new Set(completed.map(task=>task.project).filter(Boolean)).size;
+ const completedThisMonth=completed.filter(task=>{
+  const date=task.completedAt||task.updatedAt||'';
+  if(!date)return false;
+  const value=new Date(date),now=new Date();
+  return value.getFullYear()===now.getFullYear()&&value.getMonth()===now.getMonth();
+ }).length;
+ const overview=document.getElementById('completedTaskOverviewKpis');
+ if(overview)overview.innerHTML=[
+  [currentLang==='ar'?'المهام المكتملة':'Completed Tasks',completed.length,'✓','task-kpi-green'],
+  [currentLang==='ar'?'المشروعات المرتبطة':'Related Projects',projectsCount,'◆','task-kpi-blue'],
+  [currentLang==='ar'?'مكتمل هذا الشهر':'Completed This Month',completedThisMonth,'◷','task-kpi-yellow'],
+  [currentLang==='ar'?'بدون مشروع':'Without Project',completed.filter(task=>!task.project||task.project==='General / Internal').length,'!','task-kpi-red']
+ ].map(item=>`<article class="task-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
+ const label=document.getElementById('completedTaskResultsLabel');
+ if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${completed.length} مهمة مكتملة`:`Showing ${visible.length} of ${completed.length} completed tasks`;
+ if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث في المهام المكتملة...':'Search completed task, project or assignee...';
+
+ const groups=[...new Set(visible.map(task=>task.project||'General / Internal'))];
+ host.innerHTML=groups.map(projectName=>{
+  const projectTasks=visible.filter(task=>(task.project||'General / Internal')===projectName);
+  const projectIndex=projects.findIndex(project=>project.name===projectName);
+  return `<section class="completed-task-group">
+   <header><div><span class="eyebrow">${currentLang==='ar'?'المشروع':'Project'}</span><h3>${escapeHtml(projectName)}</h3></div><span class="pill completed">${projectTasks.length} ${currentLang==='ar'?'مهمة':'tasks'}</span>${projectIndex>=0?`<button class="iconbtn" type="button" onclick="openProjectDetails(${projectIndex})">${currentLang==='ar'?'فتح المشروع':'Open Project'} →</button>`:''}</header>
+   <div class="completed-task-list">${projectTasks.map(task=>{
+    const realIndex=tasks.findIndex(item=>item.id===task.id);
+    const encodedId=encodeURIComponent(String(task.id||''));
+    return `<article class="completed-task-card"><div class="completed-task-check">✓</div><div><button type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${escapeHtml(task.title||'Task')}</button><small>${escapeHtml(task.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}${task.dueDate?' · '+formatDate(task.dueDate):''}</small>${task.deliverables?`<p>${escapeHtml(String(task.deliverables).slice(0,160))}</p>`:''}</div><div class="completed-task-actions"><button class="iconbtn" type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${currentLang==='ar'?'التفاصيل':'Details'}</button>${permission().edit?`<button class="iconbtn task-reopen-action" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'In Progress')">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button>`:''}</div></article>`;
+   }).join('')}</div>
+  </section>`;
+ }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مهام مكتملة':'No completed tasks yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مهمة ستظهر هنا تلقائياً.':'Tasks will appear here automatically when completed.'}</p><button class="primary" type="button" onclick="navigateTo('tasks')">${currentLang==='ar'?'العودة للمهام النشطة':'Back to active tasks'}</button></div>`;
+}
+
 function renderTasks(){
  syncActiveProjectsToTasks({persist:true});
- const cols=['To Do','In Progress','Review','Completed'];
+ const cols=['To Do','In Progress','Review'];
  const board=document.getElementById('taskBoard');
  if(!board)return;
  const searchInput=document.getElementById('taskSearch');
@@ -1531,23 +1556,25 @@ function renderTasks(){
  const ownerSelect=document.getElementById('taskOwnerFilter');
  const prioritySelect=document.getElementById('taskPriorityFilter');
  const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all';
- const projectNames=[...new Set(tasks.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const ownerNames=[...new Set(tasks.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const managedTasks=userManagedTasks();
+ const activeTasks=managedTasks.filter(task=>task.status!=='Completed');
+ const projectNames=[...new Set(activeTasks.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const ownerNames=[...new Set(activeTasks.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  if(projectSelect){projectSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المشروعات':'All projects'}</option>`+projectNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');projectSelect.value=projectNames.includes(previousProject)?previousProject:'all'}
  if(ownerSelect){ownerSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المسؤولين':'All assignees'}</option>`+ownerNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');ownerSelect.value=ownerNames.includes(previousOwner)?previousOwner:'all'}
  if(prioritySelect?.options?.[0])prioritySelect.options[0].textContent=currentLang==='ar'?'كل الأولويات':'All priorities';
  const query=String(searchInput?.value||'').trim().toLowerCase();
  const projectFilter=projectSelect?.value||'all',ownerFilter=ownerSelect?.value||'all',priorityFilter=prioritySelect?.value||'all';
- const visibleTasks=tasks.filter(task=>{
+ const visibleTasks=activeTasks.filter(task=>{
   const haystack=`${task.title||''} ${task.project||''} ${task.owner||''} ${task.collaborators||''} ${task.creativeBrief||''} ${task.requirements||''} ${task.deliverables||''}`.toLowerCase();
   return (!query||haystack.includes(query))&&(projectFilter==='all'||task.project===projectFilter)&&(ownerFilter==='all'||task.owner===ownerFilter)&&(priorityFilter==='all'||task.priority===priorityFilter);
  });
  const now=new Date();
- const openTasks=tasks.filter(task=>task.status!=='Completed').length;
- const overdue=tasks.filter(task=>task.status!=='Completed'&&taskDeadlineDate(task)&&taskDeadlineDate(task)<now).length;
- const dueSoon=tasks.filter(task=>{const due=taskDeadlineDate(task);if(!due||task.status==='Completed')return false;const hours=(due-now)/3600000;return hours>=0&&hours<=168}).length;
- const completed=tasks.filter(task=>task.status==='Completed').length;
- const completionRate=tasks.length?Math.round(completed/tasks.length*100):0;
+ const openTasks=activeTasks.length;
+ const overdue=activeTasks.filter(task=>taskDeadlineDate(task)&&taskDeadlineDate(task)<now).length;
+ const dueSoon=activeTasks.filter(task=>{const due=taskDeadlineDate(task);if(!due)return false;const hours=(due-now)/3600000;return hours>=0&&hours<=168}).length;
+ const completed=managedTasks.filter(task=>task.status==='Completed').length;
+ const completionRate=managedTasks.length?Math.round(completed/managedTasks.length*100):0;
  const overview=document.getElementById('taskOverviewKpis');
  if(overview)overview.innerHTML=[
   [currentLang==='ar'?'المهام المفتوحة':'Open Tasks',openTasks,'✓','task-kpi-blue'],
@@ -1556,7 +1583,7 @@ function renderTasks(){
   [currentLang==='ar'?'نسبة الإنجاز':'Completion Rate',completionRate+'%','↗','task-kpi-green']
  ].map(item=>`<article class="task-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('taskResultsLabel');
- if(label)label.textContent=currentLang==='ar'?`${visibleTasks.length} من ${tasks.length} مهمة`:`Showing ${visibleTasks.length} of ${tasks.length} tasks`;
+ if(label)label.textContent=currentLang==='ar'?`${visibleTasks.length} من ${activeTasks.length} مهمة نشطة`:`Showing ${visibleTasks.length} of ${activeTasks.length} active tasks`;
  const filterCopy=document.querySelector('.task-filter-copy b');if(filterCopy)filterCopy.textContent=currentLang==='ar'?'لوحة الإنتاج':'Production Board';
  if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث بالتاسك أو المشروع أو المسؤول أو البريف...':'Search task, project, assignee or brief...';
  const command=document.querySelector('.tasks-command-head');
@@ -1687,11 +1714,13 @@ function moveTask(id,status){
    addNotification(
      currentLang==='ar'?'تم تغيير حالة المهمة':'Task status changed',
      `${task.title}: ${previous} → ${task.status}`,
-     'tasks',
+     task.status==='Completed'?'completedTasks':'tasks',
      {type:'task-status',priority:task.status==='Completed'?'normal':'high',taskId:task.id}
    );
  }
- renderTasks();
+ if(task.status==='Completed')navigateTo('completedTasks');
+ else if(document.getElementById('completedTasks')?.classList.contains('active'))navigateTo('tasks');
+ else renderTasks();
  if(document.getElementById('dashboard')?.classList.contains('active'))renderDashboard();
 }
 
