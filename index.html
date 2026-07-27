@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="styles.css?v=20260725v57">
 <link rel="stylesheet" href="mobile-dashboard-fixes.css?v=20260726v3">
   <link rel="stylesheet" href="operations-sprint.css?v=20260727-1">
-  <link rel="stylesheet" href="completed-tasks.css?v=20260727-3">
+  <link rel="stylesheet" href="completed-tasks.css?v=20260727-work-layout-v4">
 </head>
 <body>
 
@@ -133,14 +133,16 @@
 </section>
 
 <section id="work" class="page work-command-page">
-  <div class="work-command-header">
-    <div><span class="eyebrow">Operations</span><h2>Work Command Center</h2><p>Projects and tasks in one workspace, clearly labeled and connected.</p></div>
-    <div class="work-command-actions"><button class="primary" type="button" onclick="openModal('project')">+ New Project</button><button class="iconbtn" type="button" onclick="openModal('task')">+ New Task</button></div>
-  </div>
-  <div class="work-tabs" role="tablist">
-    <button class="work-tab active" type="button" data-work-tab="all" onclick="switchWorkTab('all',this)">All Work <span id="allWorkTabCount">0</span></button>
-    <button class="work-tab" type="button" data-work-tab="projects" onclick="switchWorkTab('projects',this)">Projects <span id="activeProjectsTabCount">0</span></button>
-    <button class="work-tab" type="button" data-work-tab="tasks" onclick="switchWorkTab('tasks',this)">Tasks <span id="activeTasksTabCount">0</span></button>
+  <div class="work-command-toolbar">
+    <div class="work-tabs" role="tablist" aria-label="Work views">
+      <button class="work-tab active" type="button" data-work-tab="all" onclick="switchWorkTab('all',this)">All Work <span id="allWorkTabCount">0</span></button>
+      <button class="work-tab" type="button" data-work-tab="projects" onclick="switchWorkTab('projects',this)">Projects <span id="activeProjectsTabCount">0</span></button>
+      <button class="work-tab" type="button" data-work-tab="tasks" onclick="switchWorkTab('tasks',this)">Tasks <span id="activeTasksTabCount">0</span></button>
+    </div>
+    <div class="work-command-actions" aria-label="Create work">
+      <button class="primary" type="button" onclick="openModal('project')">+ New Project</button>
+      <button class="iconbtn" type="button" onclick="openModal('task')">+ New Task</button>
+    </div>
   </div>
   <div class="work-panel active" data-work-panel="all">
     <div class="work-unified-controls">
