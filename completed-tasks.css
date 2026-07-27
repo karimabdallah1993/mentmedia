@@ -10,3 +10,10 @@
 .completed-task-card small,.completed-task-card p{color:var(--muted)}.completed-task-card p{margin:3px 0 0}
 .completed-task-actions{display:flex;gap:8px;align-items:center}
 @media(max-width:700px){.completed-task-group>header{flex-wrap:wrap}.completed-task-group>header>div{width:100%}.completed-task-card{grid-template-columns:34px minmax(0,1fr)}.completed-task-actions{grid-column:1/-1;justify-content:flex-end}}
+.completed-work-page{display:grid;gap:20px}.completed-work-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:20px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--primary) 7%,var(--card)))}
+.completed-work-head h2{margin:4px 0}.completed-work-head p{margin:0;color:var(--muted)}
+.completed-work-tabs{display:flex;gap:7px;padding:5px;border:1px solid var(--border);border-radius:13px;background:var(--bg)}
+.completed-work-tab{display:flex;align-items:center;gap:8px;padding:10px 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.completed-work-tab span{min-width:22px;padding:2px 6px;border-radius:999px;background:var(--card);font-size:11px}.completed-work-tab.active{background:var(--primary);color:#fff}.completed-work-tab.active span{background:rgba(255,255,255,.18);color:#fff}
+.completed-work-panel{display:none}.completed-work-panel.active{display:block}.completed-work-panel>.projects-command-head,.completed-work-panel>.tasks-command-head{margin-top:0}
+@media(max-width:760px){.completed-work-head{display:grid;align-items:start}.completed-work-tabs{width:100%}.completed-work-tab{flex:1;justify-content:center}}
