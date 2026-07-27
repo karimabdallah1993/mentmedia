@@ -1,7 +1,7 @@
 
 const translations={
  en:{
-  "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
+  "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","nav.completedProjects":"Completed Projects","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
   "nav.tasks":"Tasks","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
   "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
   "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
@@ -15,7 +15,7 @@ const translations={
   "finance.totalCost":"Total Cost","finance.suggestedPrice":"Suggested Price","finance.expectedProfit":"Expected Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Base Revenue","table.companyPercent":"Company %","table.vat":"VAT 14%","table.totalRevenue":"Total","table.cost":"Cost","table.profit":"Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.rate":"Rate","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Price","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Base Revenue","form.companyPercent":"Company Percentage %","form.addVat":"Add VAT 14%?","form.actualCost":"Actual Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.dueTime":"Due Time","form.mentionEmail":"Mention by Email","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.dayRate":"Day Rate","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Price","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
  },
  ar:{
-  "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
+  "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","nav.completedProjects":"المشروعات المكتملة","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
   "nav.tasks":"المهام","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
   "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
   "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
@@ -135,15 +135,16 @@ const DEFAULT_USERS=[
  {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
 ];
 const ROLE_PERMISSIONS={
- Admin:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['dashboard','roadmap','projects','tasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
- Staff:{pages:['dashboard','roadmap','projects','tasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Admin:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['dashboard','roadmap','projects','completedProjects','tasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
 const ACCESS_PAGES=[
  {id:'dashboard',label:'Dashboard'},
  {id:'roadmap',label:'40-Day Roadmap'},
  {id:'projects',label:'Projects'},
+ {id:'completedProjects',label:'Completed Projects'},
  {id:'tasks',label:'Tasks'},
  {id:'crm',label:'CRM'},
  {id:'vendors',label:'Vendors'},
@@ -890,6 +891,7 @@ function renderCurrentPage(id){
    dashboard:()=>renderDashboard(),
    roadmap:()=>renderRoadmap(),
    projects:()=>renderProjects(),
+   completedProjects:()=>renderCompletedProjects(),
    tasks:()=>renderTasks(),
    crm:()=>renderCRM(),
    vendors:()=>renderVendors(),
@@ -908,7 +910,8 @@ const PAGE_SUBTITLES={
  dashboard:['Ment Media Department control center','مركز التحكم في قسم الميديا'],
  roadmap:['Department development plan','خطة تطوير القسم'],
  crm:['Clients, brand information and project history','العملاء والهوية وسجل المشروعات'],
- projects:['Project pipeline and delivery status','المشروعات ومراحل التنفيذ والتسليم'],
+ projects:['Active project pipeline and delivery status','المشروعات النشطة ومراحل التنفيذ والتسليم'],
+ completedProjects:['Delivered projects and completion history','المشروعات المنتهية وسجل التسليم'],
  tasks:['Team assignments and production deadlines','مهام الفريق ومواعيد الإنتاج والتسليم'],
  calendar:['Shoots, meetings and delivery calendar','تقويم التصوير والاجتماعات والتسليم'],
  vendors:['Supplier network and performance','شبكة الموردين وتقييم الأداء'],
@@ -1016,7 +1019,7 @@ function handleRoute({replace=false}={}){
 window.addEventListener('popstate',()=>handleRoute());
 
 function renderAll(){
- ['dashboard','roadmap','projects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
+ ['dashboard','roadmap','projects','completedProjects','tasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
    .forEach(id=>renderCurrentPage(id));
  applyPermissions();
  applyLanguage();
@@ -1339,16 +1342,75 @@ function setProjectCompletion(index,completed=true){
  addNotification(
   completed?(currentLang==='ar'?'تم إغلاق المشروع':'Project completed'):(currentLang==='ar'?'تمت إعادة فتح المشروع':'Project reopened'),
   project.name||'Project',
-  'projects',
+  completed?'completedProjects':'projects',
   {type:'project',priority:completed?'normal':'high'}
  );
  renderAll();
- if(location.hash.startsWith('#/projects/project/'))renderProjectWorkspacePage(index,{skipHistory:true});
+ navigateTo(completed?'completedProjects':'projects');
 }
 function projectStageProgress(status){
  return ({Planning:18,'To Do':18,'In Progress':55,Review:82,Completed:100})[status]??32;
 }
 function projectStatusClass(status){return String(status||'planning').toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+
+function renderCompletedProjects(){
+ const cards=document.getElementById('completedProjectCards');
+ if(!cards)return;
+ const financeAllowed=permission().finance;
+ const searchInput=document.getElementById('completedProjectSearch');
+ const clientSelect=document.getElementById('completedProjectClientFilter');
+ const query=String(searchInput?.value||'').trim().toLowerCase();
+ const completed=projects.map((project,index)=>({project,index})).filter(({project})=>project.status==='Completed');
+ const clientNames=[...new Set(completed.map(({project})=>String(project.client||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const previousClient=clientSelect?.value||'all';
+ if(clientSelect){
+  clientSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل العملاء':'All clients'}</option>`+clientNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+  clientSelect.value=clientNames.includes(previousClient)?previousClient:'all';
+ }
+ const client=clientSelect?.value||'all';
+ const visible=completed.filter(({project})=>{
+  const haystack=`${project.name||''} ${project.client||''} ${project.type||''} ${project.brief||''}`.toLowerCase();
+  return (!query||haystack.includes(query))&&(client==='all'||project.client===client);
+ });
+ const totalInvoice=completed.reduce((sum,{project})=>sum+projectTotal(project),0);
+ const totalProfit=completed.reduce((sum,{project})=>sum+profit(project),0);
+ const totalOutstanding=completed.reduce((sum,{project})=>sum+Math.max(0,projectOutstanding(project)),0);
+ const overview=document.getElementById('completedProjectOverviewKpis');
+ if(overview)overview.innerHTML=[
+  [currentLang==='ar'?'المشروعات المكتملة':'Completed Projects',completed.length,'✓','project-kpi-green'],
+  [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalInvoice):'—','EGP','project-kpi-blue'],
+  [currentLang==='ar'?'صافي الربح':'Net Profit',financeAllowed?money(totalProfit):'—','↗',totalProfit<0?'project-kpi-red':'project-kpi-yellow'],
+  [currentLang==='ar'?'مبالغ لم تُحصّل':'Uncollected',financeAllowed?money(totalOutstanding):'—','!','project-kpi-red']
+ ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
+ const label=document.getElementById('completedProjectResultsLabel');
+ if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${completed.length} مشروع مكتمل`:`Showing ${visible.length} of ${completed.length} completed projects`;
+ if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث في المشروعات المكتملة...':'Search completed project or client...';
+
+ cards.innerHTML=visible.map(({project,index},position)=>{
+  const financials=calculateProjectFinancials(project);
+  const revenue=financials.totalInvoice;
+  const margin=Math.round(financials.profitMargin);
+  const paid=Math.min(revenue,financials.paidAmount);
+  const paidPct=revenue?Math.round(paid/revenue*100):0;
+  const brief=String(project.brief||'').trim();
+  const clientInitial=String(project.client||project.name||'P').trim().charAt(0).toUpperCase();
+  const completionDate=project.completedAt?new Date(project.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):'-';
+  return `<article class="project-portfolio-card completed-project-card" style="--card-order:${position}">
+   <div class="project-card-accent status-completed"></div>
+   <header class="project-card-head">
+    <div class="project-client-mark" aria-hidden="true">${escapeHtml(clientInitial)}</div>
+    <div class="project-card-title"><small>${escapeHtml(project.client|| (currentLang==='ar'?'عميل غير محدد':'Unassigned client'))}</small><button type="button" onclick="openProjectDetails(${index})">${escapeHtml(project.name||'Project')}</button></div>
+    <span class="project-status-badge status-completed">${currentLang==='ar'?'مكتمل':'Completed'}</span>
+   </header>
+   <div class="project-card-meta"><span>▣ ${escapeHtml(project.type||'-')}</span><span>✓ ${currentLang==='ar'?'اكتمل':'Completed'} ${completionDate}</span></div>
+   <p class="project-card-brief">${escapeHtml(brief|| (currentLang==='ar'?'لم تتم إضافة بريف للمشروع بعد.':'No project brief has been added yet.'))}</p>
+   ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'صافي الربح':'Net Profit'}</small><b class="${financials.netProfit<0?'negative':''}">${money(financials.netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
+   <div class="project-payment-line"><span>${currentLang==='ar'?'المحصّل':'Collected'} ${paidPct}%</span><small>${money(financials.outstanding)} ${currentLang==='ar'?'متبقي':'remaining'}</small></div><div class="project-payment-track"><i style="width:${paidPct}%"></i></div>`:''}
+   <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn project-reopen-action" type="button" onclick="setProjectCompletion(${index},false)">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
+  </article>`;
+ }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مشروعات مكتملة':'No completed projects yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مشروع سيظهر هنا تلقائياً.':'Projects will appear here automatically when marked complete.'}</p><button class="primary" type="button" onclick="navigateTo('projects')">${currentLang==='ar'?'العودة للمشروعات النشطة':'Back to active projects'}</button></div>`;
+}
+
 function renderProjects(){
  const cards=document.getElementById('projectCards');
  if(!cards)return;
@@ -1359,7 +1421,8 @@ function renderProjects(){
  const query=String(searchInput?.value||'').trim().toLowerCase();
  const status=statusSelect?.value||'all';
  const previousClient=clientSelect?.value||'all';
- const clientNames=[...new Set(projects.map(project=>String(project.client||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const activeProjects=projects.filter(project=>!['Completed','Archived'].includes(project.status));
+ const clientNames=[...new Set(activeProjects.map(project=>String(project.client||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  if(clientSelect){
   clientSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل العملاء':'All clients'}</option>`+clientNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
   clientSelect.value=clientNames.includes(previousClient)?previousClient:'all';
@@ -1367,20 +1430,21 @@ function renderProjects(){
  const client=clientSelect?.value||'all';
  const visible=projects.map((project,index)=>({project,index})).filter(({project})=>{
   const haystack=`${project.name||''} ${project.client||''} ${project.type||''} ${project.brief||''}`.toLowerCase();
-  return (!query||haystack.includes(query))&&(status==='all'||project.status===status)&&(client==='all'||project.client===client);
+  return !['Completed','Archived'].includes(project.status)&&(!query||haystack.includes(query))&&(status==='all'||project.status===status)&&(client==='all'||project.client===client);
  });
- const active=projects.filter(project=>!['Completed','Archived'].includes(project.status)).length;
- const totalRevenue=projects.reduce((sum,project)=>sum+projectTotal(project),0);
- const outstanding=projects.reduce((sum,project)=>sum+projectOutstanding(project),0);
+ const active=activeProjects.length;
+ const inProgress=activeProjects.filter(project=>['In Progress','Review'].includes(project.status)).length;
+ const totalRevenue=activeProjects.reduce((sum,project)=>sum+projectTotal(project),0);
+ const outstanding=activeProjects.reduce((sum,project)=>sum+projectOutstanding(project),0);
  const overview=document.getElementById('projectOverviewKpis');
  if(overview)overview.innerHTML=[
-  [currentLang==='ar'?'إجمالي المشروعات':'Total Projects',projects.length,'◆','project-kpi-blue'],
-  [currentLang==='ar'?'المشروعات النشطة':'Active Projects',active,'↗','project-kpi-yellow'],
+  [currentLang==='ar'?'المشروعات النشطة':'Active Projects',activeProjects.length,'◆','project-kpi-blue'],
+  [currentLang==='ar'?'قيد التنفيذ والمراجعة':'In Progress & Review',inProgress,'↗','project-kpi-yellow'],
   [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalRevenue):'—','EGP','project-kpi-green'],
   [currentLang==='ar'?'المبالغ المستحقة':'Outstanding',financeAllowed?money(outstanding):'—','!','project-kpi-red']
  ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('projectResultsLabel');
- if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${projects.length} مشروع`:`Showing ${visible.length} of ${projects.length} projects`;
+ if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${activeProjects.length} مشروع نشط`:`Showing ${visible.length} of ${activeProjects.length} active projects`;
  const filterCopy=document.querySelector('.project-filter-copy b');
  if(filterCopy)filterCopy.textContent=currentLang==='ar'?'سجل المشروعات':'Project Portfolio';
  if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث بالمشروع أو العميل أو البريف...':'Search project, client or brief...';
