@@ -57,3 +57,67 @@
 @media(max-width:980px){.work-unified-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.unified-work-card{grid-template-columns:minmax(0,1fr) auto}.unified-work-meta{grid-row:2;grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;text-align:start}.unified-work-card>.primary{grid-column:2;grid-row:1}}
 @media(max-width:700px){.work-command-header{display:grid;align-items:start;padding:17px}.work-command-actions{display:grid;grid-template-columns:1fr 1fr}.work-command-actions button{width:100%}.work-tabs{width:100%}.work-tab{flex:1;padding-inline:9px}.work-unified-controls{grid-template-columns:1fr}.work-unified-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.unified-work-card{grid-template-columns:1fr;padding:15px}.unified-work-main{grid-template-columns:1fr}.work-type-badge{width:max-content}.unified-work-meta{grid-row:auto;grid-column:auto;display:flex;flex-wrap:wrap;justify-content:flex-start}.unified-work-card>.primary{grid-column:auto;grid-row:auto;width:100%}}
 @media(max-width:430px){.work-command-actions,.work-unified-kpis{grid-template-columns:1fr}.work-tab{font-size:12px}.work-tab span{min-width:20px;padding-inline:5px}}
+
+
+/* Organized Work layout */
+.work-command-page{gap:12px}
+.work-command-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px;border:1px solid var(--border);border-radius:17px;background:var(--card);box-shadow:0 8px 26px rgba(2,6,23,.05)}
+.work-command-toolbar .work-tabs{flex:0 1 auto;width:auto;max-width:100%;padding:0;border:0;background:transparent}
+.work-command-toolbar .work-tab{min-height:40px;padding:8px 15px}
+.work-command-toolbar .work-command-actions{margin-inline-start:auto;flex:0 0 auto}
+.work-command-toolbar .work-command-actions button{min-height:40px}
+#work .work-panel.active{animation:mentWorkPanelIn .2s ease both}
+#work .work-panel.active[data-work-panel="all"],
+#work .work-panel.active[data-work-panel="projects"],
+#work .work-panel.active[data-work-panel="tasks"]{display:grid;gap:12px}
+#work .work-panel>.projects-command-head,
+#work .work-panel>.tasks-command-head{display:none!important}
+#work .work-unified-controls,
+#work .project-controlbar,
+#work .task-controlbar{margin:0;padding:12px 14px;border-radius:14px}
+#work .work-unified-kpis,
+#work .project-overview-kpis,
+#work .task-overview-kpis{margin:0;gap:10px}
+#work .task-overview-card,
+#work .project-overview-card{min-height:82px;padding:13px 15px}
+#work .task-overview-card>span{width:36px;height:36px;flex-basis:36px}
+#work .task-controlbar{align-items:center;gap:14px}
+#work .task-filter-copy{min-width:150px}
+#work .task-filters{flex:1}
+#work .task-search-field{min-width:260px}
+#work .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+#work .task-column{min-width:0;min-height:360px;padding:10px;border-radius:16px}
+#work .task-column-list{min-height:260px}
+#work .task-column-head{padding:7px 6px 10px}
+#work .task-column-empty{min-height:120px}
+#work .projects-grid{margin-top:0}
+#work .work-unified-list{margin-top:0}
+@keyframes mentWorkPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:1180px){
+  .work-command-toolbar{align-items:stretch}
+  #work .task-controlbar{align-items:flex-start;flex-direction:column}
+  #work .task-filters{width:100%;justify-content:flex-start}
+  #work .kanban{grid-template-columns:repeat(2,minmax(270px,1fr))}
+}
+@media(max-width:760px){
+  .work-command-toolbar{display:grid;padding:8px}
+  .work-command-toolbar .work-tabs{width:100%}
+  .work-command-toolbar .work-tab{flex:1;padding-inline:8px}
+  .work-command-toolbar .work-command-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
+  .work-command-toolbar .work-command-actions button{width:100%}
+  #work .task-overview-kpis,
+  #work .project-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #work .task-filters{display:grid;grid-template-columns:1fr 1fr}
+  #work .task-search-field{grid-column:1/-1;width:100%;min-width:0}
+  #work .task-filters select{width:100%;min-width:0}
+  #work .kanban{grid-template-columns:1fr}
+  #work .task-column{min-height:190px}
+  #work .task-column-list{min-height:90px}
+}
+@media(max-width:430px){
+  .work-command-toolbar .work-command-actions,
+  #work .task-overview-kpis,
+  #work .project-overview-kpis,
+  #work .task-filters{grid-template-columns:1fr}
+  #work .task-search-field{grid-column:auto}
+}
