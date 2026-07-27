@@ -821,7 +821,6 @@ function initQuickAddMenu(){
    if(event.key==='Escape')setQuickAddMenu(false);
  });
 }
-document.getElementById('newTaskBtn').addEventListener('click',()=>openModal('task'));
 document.getElementById('importFile').onchange=importData;
 document.getElementById('loginForm').onsubmit=async(e)=>{
  e.preventDefault();
