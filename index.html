@@ -46,9 +46,8 @@
     <span class="nav-section-title" data-i18n="navSection.operations">Operations</span>
     <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
-    <button class="nav" data-page="completedProjects" data-i18n="nav.completedProjects">Completed Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
-    <button class="nav" data-page="completedTasks" data-i18n="nav.completedTasks">Completed Tasks</button>
+    <button class="nav" data-page="completedWork" data-i18n="nav.completedWork">Completed Work</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
@@ -151,20 +150,47 @@
   <div class="projects-grid" id="projectCards"></div>
 </section>
 
-<section id="completedProjects" class="page completed-projects-page">
-  <div class="projects-command-head completed-projects-head">
-    <div><span class="eyebrow">Archive</span><h2>Completed Projects</h2><p>Delivered projects, completion history and financial results.</p></div>
-    <button class="iconbtn" type="button" onclick="navigateTo('projects')">← Active Projects</button>
-  </div>
-  <div class="project-overview-kpis" id="completedProjectOverviewKpis"></div>
-  <div class="project-controlbar">
-    <div class="project-filter-copy"><b>Completed Portfolio</b><small id="completedProjectResultsLabel">Completed records</small></div>
-    <div class="project-filters">
-      <label class="project-search-field"><span>⌕</span><input id="completedProjectSearch" type="search" placeholder="Search completed project or client..." oninput="renderCompletedProjects()"></label>
-      <select id="completedProjectClientFilter" onchange="renderCompletedProjects()" aria-label="Filter completed projects by client"><option value="all">All clients</option></select>
+<section id="completedWork" class="page completed-work-page">
+  <div class="completed-work-head">
+    <div><span class="eyebrow">Archive</span><h2>Completed Work</h2><p>Completed projects and delivered tasks in one organized workspace.</p></div>
+    <div class="completed-work-tabs" role="tablist">
+      <button class="completed-work-tab active" type="button" data-completed-tab="projects" onclick="switchCompletedWorkTab('projects',this)">Projects <span id="completedProjectsTabCount">0</span></button>
+      <button class="completed-work-tab" type="button" data-completed-tab="tasks" onclick="switchCompletedWorkTab('tasks',this)">Tasks <span id="completedTasksTabCount">0</span></button>
     </div>
   </div>
-  <div class="projects-grid" id="completedProjectCards"></div>
+
+  <div class="completed-work-panel active" data-completed-panel="projects">
+    <div class="projects-command-head completed-projects-head">
+      <div><span class="eyebrow">Projects</span><h2>Completed Projects</h2><p>Delivered projects, completion history and financial results.</p></div>
+      <button class="iconbtn" type="button" onclick="navigateTo('projects')">← Active Projects</button>
+    </div>
+    <div class="project-overview-kpis" id="completedProjectOverviewKpis"></div>
+    <div class="project-controlbar">
+      <div class="project-filter-copy"><b>Completed Portfolio</b><small id="completedProjectResultsLabel">Completed records</small></div>
+      <div class="project-filters">
+        <label class="project-search-field"><span>⌕</span><input id="completedProjectSearch" type="search" placeholder="Search completed project or client..." oninput="renderCompletedProjects()"></label>
+        <select id="completedProjectClientFilter" onchange="renderCompletedProjects()" aria-label="Filter completed projects by client"><option value="all">All clients</option></select>
+      </div>
+    </div>
+    <div class="projects-grid" id="completedProjectCards"></div>
+  </div>
+
+  <div class="completed-work-panel" data-completed-panel="tasks" hidden>
+    <div class="tasks-command-head completed-tasks-head">
+      <div><span class="eyebrow">Tasks</span><h2>Completed Tasks</h2><p>Delivered work items grouped by their related project.</p></div>
+      <button class="iconbtn" type="button" onclick="navigateTo('tasks')">← Active Tasks</button>
+    </div>
+    <div class="task-overview-kpis" id="completedTaskOverviewKpis"></div>
+    <div class="task-controlbar">
+      <div class="task-filter-copy"><b>Completed Work</b><small id="completedTaskResultsLabel">Completed tasks</small></div>
+      <div class="task-filters">
+        <label class="task-search-field"><span>⌕</span><input id="completedTaskSearch" type="search" placeholder="Search completed task, project or assignee..." oninput="renderCompletedTasks()"></label>
+        <select id="completedTaskProjectFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by project"><option value="all">All projects</option></select>
+        <select id="completedTaskOwnerFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by assignee"><option value="all">All assignees</option></select>
+      </div>
+    </div>
+    <div class="completed-task-groups" id="completedTaskGroups"></div>
+  </div>
 </section>
 
 <section id="projectWorkspace" class="page page-workspace" aria-labelledby="projectWorkspaceTitle">
@@ -188,23 +214,6 @@
     </div>
   </div>
   <div class="kanban" id="taskBoard"></div>
-</section>
-
-<section id="completedTasks" class="page completed-tasks-page">
-  <div class="tasks-command-head completed-tasks-head">
-    <div><span class="eyebrow">Archive</span><h2>Completed Tasks</h2><p>Delivered work items grouped by their related project.</p></div>
-    <button class="iconbtn" type="button" onclick="navigateTo('tasks')">← Active Tasks</button>
-  </div>
-  <div class="task-overview-kpis" id="completedTaskOverviewKpis"></div>
-  <div class="task-controlbar">
-    <div class="task-filter-copy"><b>Completed Work</b><small id="completedTaskResultsLabel">Completed tasks</small></div>
-    <div class="task-filters">
-      <label class="task-search-field"><span>⌕</span><input id="completedTaskSearch" type="search" placeholder="Search completed task, project or assignee..." oninput="renderCompletedTasks()"></label>
-      <select id="completedTaskProjectFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by project"><option value="all">All projects</option></select>
-      <select id="completedTaskOwnerFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by assignee"><option value="all">All assignees</option></select>
-    </div>
-  </div>
-  <div class="completed-task-groups" id="completedTaskGroups"></div>
 </section>
 
 <section id="taskWorkspace" class="page page-workspace" aria-labelledby="taskWorkspaceTitle">
