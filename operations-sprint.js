@@ -13,7 +13,6 @@
       vat:rows.reduce((sum,row)=>sum+row.financials.vat,0),
       paid:rows.reduce((sum,row)=>sum+row.financials.paidAmount,0),
       outstanding:rows.reduce((sum,row)=>sum+Math.max(0,row.financials.outstanding),0),
-      clientCredit:rows.reduce((sum,row)=>sum+Math.max(0,-row.financials.outstanding),0),
       cost:rows.reduce((sum,row)=>sum+row.financials.actualCost,0),
       netProfit:rows.reduce((sum,row)=>sum+row.financials.netProfit,0),
       losses:rows.filter(row=>row.financials.isLoss)
@@ -57,7 +56,6 @@
         <div><small>${text('التكلفة الفعلية','Actual cost')}</small><b>${money(portfolio.cost)}</b></div>
         <div class="${portfolio.netProfit<0?'finance-loss':'finance-profit'}"><small>${text('صافي الربح','Net profit')}</small><b>${money(portfolio.netProfit)}</b><span>${Math.round(margin)}%</span></div>
         <div><small>${text('ضريبة القيمة المضافة','VAT liability')}</small><b>${money(portfolio.vat)}</b></div>
-        <div><small>${text('رصيد زائد للعملاء','Client credit')}</small><b>${money(portfolio.clientCredit)}</b></div>
       </div>
       <article class="finance-exposure">
         <div class="section-heading"><div><span class="eyebrow">${text('متابعة','Attention')}</span><h3>${text('مشروعات تحتاج متابعة مالية','Projects needing financial attention')}</h3></div></div>
