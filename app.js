@@ -1342,8 +1342,7 @@ function switchCompletedWorkTab(tab='projects',button){
   panel.classList.toggle('active',active);
   panel.hidden=!active;
  });
- const selectedButton=button||page.querySelector(`[data-completed-tab="${selected}"]`);
- selectedButton?.focus({preventScroll:true});
+ if(button)button.focus({preventScroll:true});
 }
 
 function renderCompletedWork(){
