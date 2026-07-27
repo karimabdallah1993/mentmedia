@@ -45,6 +45,7 @@
     <span class="nav-section-title" data-i18n="navSection.operations">Operations</span>
     <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
+    <button class="nav" data-page="completedProjects" data-i18n="nav.completedProjects">Completed Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
@@ -141,11 +142,27 @@
     <div class="project-filter-copy"><b>Project Portfolio</b><small id="projectResultsLabel">All active records</small></div>
     <div class="project-filters">
       <label class="project-search-field"><span>⌕</span><input id="projectSearch" type="search" placeholder="Search project, client or brief..." oninput="renderProjects()"></label>
-      <select id="projectStatusFilter" onchange="renderProjects()" aria-label="Filter projects by status"><option value="all">All statuses</option><option>Planning</option><option>In Progress</option><option>Review</option><option>Completed</option></select>
+      <select id="projectStatusFilter" onchange="renderProjects()" aria-label="Filter projects by status"><option value="all">All statuses</option><option>Planning</option><option>In Progress</option><option>Review</option></select>
       <select id="projectClientFilter" onchange="renderProjects()" aria-label="Filter projects by client"><option value="all">All clients</option></select>
     </div>
   </div>
   <div class="projects-grid" id="projectCards"></div>
+</section>
+
+<section id="completedProjects" class="page completed-projects-page">
+  <div class="projects-command-head completed-projects-head">
+    <div><span class="eyebrow">Archive</span><h2>Completed Projects</h2><p>Delivered projects, completion history and financial results.</p></div>
+    <button class="iconbtn" type="button" onclick="navigateTo('projects')">← Active Projects</button>
+  </div>
+  <div class="project-overview-kpis" id="completedProjectOverviewKpis"></div>
+  <div class="project-controlbar">
+    <div class="project-filter-copy"><b>Completed Portfolio</b><small id="completedProjectResultsLabel">Completed records</small></div>
+    <div class="project-filters">
+      <label class="project-search-field"><span>⌕</span><input id="completedProjectSearch" type="search" placeholder="Search completed project or client..." oninput="renderCompletedProjects()"></label>
+      <select id="completedProjectClientFilter" onchange="renderCompletedProjects()" aria-label="Filter completed projects by client"><option value="all">All clients</option></select>
+    </div>
+  </div>
+  <div class="projects-grid" id="completedProjectCards"></div>
 </section>
 
 <section id="projectWorkspace" class="page page-workspace" aria-labelledby="projectWorkspaceTitle">
