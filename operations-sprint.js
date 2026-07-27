@@ -2,7 +2,6 @@
   'use strict';
 
   const text = (ar,en) => currentLang==='ar'?ar:en;
-  const positiveOutstanding = project => Math.max(0, calculateProjectFinancials(project).outstanding);
 
   function portfolioFinancials(){
     const rows=projects.map(project=>({project,financials:calculateProjectFinancials(project)}));
@@ -12,7 +11,6 @@
       revenueBeforeVat:rows.reduce((sum,row)=>sum+row.financials.revenueBeforeVat,0),
       vat:rows.reduce((sum,row)=>sum+row.financials.vat,0),
       paid:rows.reduce((sum,row)=>sum+row.financials.paidAmount,0),
-      outstanding:rows.reduce((sum,row)=>sum+Math.max(0,row.financials.outstanding),0),
       cost:rows.reduce((sum,row)=>sum+row.financials.actualCost,0),
       netProfit:rows.reduce((sum,row)=>sum+row.financials.netProfit,0),
       losses:rows.filter(row=>row.financials.isLoss)
@@ -20,10 +18,12 @@
   }
 
   function paymentStatus(financials){
-    if(financials.totalInvoice<=0)return {key:'not-invoiced',label:text('غير مفوتر','Not invoiced')};
-    if(financials.outstanding<=0)return {key:'paid',label:financials.outstanding<0?text('رصيد للعميل','Client credit'):text('مدفوع','Paid')};
-    if(financials.paidAmount>0)return {key:'partial',label:text('مدفوع جزئياً','Partially paid')};
-    return {key:'unpaid',label:text('غير مدفوع','Unpaid')};
+    const total=Number(financials.totalInvoice||0);
+    const paid=Number(financials.paidAmount||0);
+    if(total<=0)return {key:'not-invoiced',label:text('غير مفوتر','Not invoiced')};
+    if(paid<=0)return {key:'unpaid',label:text('لم يتم الاستلام','Not received')};
+    if(paid<total)return {key:'partial',label:text('استلام جزئي','Partial')};
+    return {key:'paid',label:text('تم الاستلام بالكامل','Paid in Full')};
   }
 
   function renderFinanceOverview(){
@@ -38,9 +38,9 @@
     }
     const portfolio=portfolioFinancials();
     const margin=portfolio.revenueBeforeVat?portfolio.netProfit/portfolio.revenueBeforeVat*100:0;
-    const exposure=portfolio.rows
-      .filter(row=>row.financials.outstanding>0||row.financials.isLoss)
-      .sort((a,b)=>Math.max(b.financials.outstanding,0)-Math.max(a.financials.outstanding,0))
+    const attention=portfolio.rows
+      .filter(row=>paymentStatus(row.financials).key!=='paid'||row.financials.isLoss)
+      .sort((a,b)=>Number(b.financials.totalInvoice||0)-Number(a.financials.totalInvoice||0))
       .slice(0,8);
 
     host.innerHTML=`
@@ -50,27 +50,41 @@
       </div>
       <div class="finance-kpi-grid">
         <div><small>${text('إجمالي الفواتير','Total invoices')}</small><b>${money(portfolio.totalInvoice)}</b></div>
-        <div><small>${text('المحصل من العملاء','Collected')}</small><b>${money(portfolio.paid)}</b></div>
-        <div class="finance-warning"><small>${text('المبالغ المستحقة','Outstanding')}</small><b>${money(portfolio.outstanding)}</b></div>
+        <div><small>${text('المبلغ المستلم','Paid Amount')}</small><b>${money(portfolio.paid)}</b></div>
         <div><small>${text('الإيراد قبل الضريبة','Revenue before VAT')}</small><b>${money(portfolio.revenueBeforeVat)}</b></div>
-        <div><small>${text('التكلفة الفعلية','Actual cost')}</small><b>${money(portfolio.cost)}</b></div>
+        <div><small>${text('تكلفة التنفيذ','Execution cost')}</small><b>${money(portfolio.cost)}</b></div>
         <div class="${portfolio.netProfit<0?'finance-loss':'finance-profit'}"><small>${text('صافي الربح','Net profit')}</small><b>${money(portfolio.netProfit)}</b><span>${Math.round(margin)}%</span></div>
         <div><small>${text('ضريبة القيمة المضافة','VAT liability')}</small><b>${money(portfolio.vat)}</b></div>
       </div>
       <article class="finance-exposure">
         <div class="section-heading"><div><span class="eyebrow">${text('متابعة','Attention')}</span><h3>${text('مشروعات تحتاج متابعة مالية','Projects needing financial attention')}</h3></div></div>
-        ${exposure.map(row=>{
+        ${attention.map(row=>{
           const status=paymentStatus(row.financials);
           const index=projects.indexOf(row.project);
-          return `<button class="finance-exposure-row" type="button" onclick="openProjectDetails(${index})"><span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${status.label}</small></span><span><strong>${money(Math.max(0,row.financials.outstanding))}</strong><small>${text('مستحق','outstanding')}</small></span>${row.financials.isLoss?`<em>${text('خسارة','Loss')} ${money(Math.abs(row.financials.netProfit))}</em>`:''}<i>→</i></button>`;
+          return `<button class="finance-exposure-row" type="button" onclick="openProjectDetails(${index})"><span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${status.label}</small></span><span><strong>${money(row.financials.paidAmount)}</strong><small>${text('من','of')} ${money(row.financials.totalInvoice)}</small></span>${row.financials.isLoss?`<em>${text('خسارة','Loss')} ${money(Math.abs(row.financials.netProfit))}</em>`:''}<i>→</i></button>`;
         }).join('')||`<div class="empty-state">${text('لا توجد مخاطر مالية حالياً.','No financial risks at the moment.')}</div>`}
       </article>`;
+  }
+
+  function removeOutstandingFromRenderedUi(){
+    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectDetailsContent [class*="financial"], #projectWorkspaceContent [class*="financial"]').forEach(node=>{
+      const label=(node.textContent||'').toLowerCase();
+      if(label.includes('outstanding')||label.includes('مستحق')||label.includes('المتبقي'))node.remove();
+    });
   }
 
   const baseRenderFinance=window.renderFinance;
   window.renderFinance=function(){
     if(typeof baseRenderFinance==='function')baseRenderFinance.apply(this,arguments);
     renderFinanceOverview();
+    removeOutstandingFromRenderedUi();
+  };
+
+  const baseRenderDashboard=window.renderDashboard;
+  window.renderDashboard=function(){
+    const result=typeof baseRenderDashboard==='function'?baseRenderDashboard.apply(this,arguments):undefined;
+    removeOutstandingFromRenderedUi();
+    return result;
   };
 
   function financialSnapshot(project){
@@ -83,7 +97,7 @@
       vat:f.vat,
       totalInvoice:f.totalInvoice,
       paidAmount:f.paidAmount,
-      outstanding:f.outstanding,
+      paymentDueDate:project.paymentDueDate||'',
       actualCost:f.actualCost,
       netProfit:f.netProfit
     };
@@ -91,7 +105,7 @@
 
   function changedFinancialFields(before,after){
     if(!after)return [];
-    return Object.keys(after).filter(key=>!before||Number(before[key]||0)!==Number(after[key]||0));
+    return Object.keys(after).filter(key=>String(before?.[key]??'')!==String(after[key]??''));
   }
 
   const baseSaveForm=window.saveForm;
@@ -126,17 +140,18 @@
     const now=new Date();
     projects.forEach(project=>{
       const f=calculateProjectFinancials(project);
-      const fingerprint=[f.netProfit,f.outstanding,project.paymentDueDate||''].join('-');
+      const status=paymentStatus(f);
+      const fingerprint=[f.netProfit,f.paidAmount,f.totalInvoice,project.paymentDueDate||''].join('-');
       if(f.isLoss){
         const key=`financial-loss-${project.id||project.name}-${fingerprint}`;
         if(!notifications.some(item=>item.key===key)){
           notifications.unshift({id:key,key,title:text('تحذير مشروع خاسر','Loss project warning'),message:`${project.name}: ${money(f.netProfit)}`,target:permission().finance?'finance':'projects',type:'financial-loss',priority:'urgent',read:false,createdAt:new Date().toISOString()});
         }
       }
-      if(f.outstanding>0&&project.paymentDueDate&&new Date(project.paymentDueDate+'T23:59:59')<now){
+      if(status.key!=='paid'&&project.paymentDueDate&&new Date(project.paymentDueDate+'T23:59:59')<now){
         const key=`payment-overdue-${project.id||project.name}-${fingerprint}`;
         if(!notifications.some(item=>item.key===key)){
-          notifications.unshift({id:key,key,title:text('دفعة متأخرة','Overdue payment'),message:`${project.name}: ${money(f.outstanding)}`,target:permission().finance?'finance':'projects',type:'payment-overdue',priority:'urgent',read:false,createdAt:new Date().toISOString()});
+          notifications.unshift({id:key,key,title:text('موعد التحصيل متأخر','Payment due date passed'),message:`${project.name}: ${status.label}`,target:permission().finance?'finance':'projects',type:'payment-overdue',priority:'urgent',read:false,createdAt:new Date().toISOString()});
         }
       }
     });
@@ -160,9 +175,10 @@
     const status=paymentStatus(f);
     const banner=document.createElement('div');
     banner.className=`project-financial-health ${f.isLoss?'loss':'profit'} payment-${status.key}`;
-    banner.innerHTML=`<div><span class="eyebrow">${text('الحالة المالية','Financial health')}</span><b>${f.isLoss?text('المشروع خاسر','Project is at a loss'):text('المشروع رابح','Project is profitable')}</b><small>${status.label}</small></div><div><small>${text('صافي الربح','Net profit')}</small><strong>${money(f.netProfit)}</strong></div><div><small>${text('المتبقي','Outstanding')}</small><strong>${money(f.outstanding)}</strong></div>`;
+    banner.innerHTML=`<div><span class="eyebrow">${text('الحالة المالية','Financial health')}</span><b>${f.isLoss?text('المشروع خاسر','Project is at a loss'):text('المشروع رابح','Project is profitable')}</b><small>${status.label}</small></div><div><small>${text('صافي الربح','Net profit')}</small><strong>${money(f.netProfit)}</strong></div><div><small>${text('المبلغ المستلم','Paid Amount')}</small><strong>${money(f.paidAmount)}</strong><small>${text('من','of')} ${money(f.totalInvoice)}</small></div>`;
     const head=workspace.querySelector('.workspace-head');
     if(head)head.insertAdjacentElement('afterend',banner);
+    removeOutstandingFromRenderedUi();
     return result;
   };
 })();
