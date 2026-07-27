@@ -1,0 +1,12 @@
+.completed-task-groups{display:grid;gap:18px}
+.completed-task-group{border:1px solid var(--border);border-radius:18px;background:var(--card);overflow:hidden}
+.completed-task-group>header{display:flex;align-items:center;gap:12px;justify-content:flex-start;padding:17px 18px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--primary) 5%,var(--card))}
+.completed-task-group>header>div{margin-inline-end:auto}.completed-task-group h3{margin:3px 0 0}
+.completed-task-list{display:grid}
+.completed-task-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:13px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--border)}
+.completed-task-card:last-child{border-bottom:0}.completed-task-card:hover{background:color-mix(in srgb,var(--primary) 5%,transparent)}
+.completed-task-check{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(34,197,94,.14);color:#16a34a;font-weight:900}
+.completed-task-card>div:nth-child(2){display:grid;gap:4px}.completed-task-card>div:nth-child(2)>button{padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:800;text-align:initial;cursor:pointer}
+.completed-task-card small,.completed-task-card p{color:var(--muted)}.completed-task-card p{margin:3px 0 0}
+.completed-task-actions{display:flex;gap:8px;align-items:center}
+@media(max-width:700px){.completed-task-group>header{flex-wrap:wrap}.completed-task-group>header>div{width:100%}.completed-task-card{grid-template-columns:34px minmax(0,1fr)}.completed-task-actions{grid-column:1/-1;justify-content:flex-end}}
