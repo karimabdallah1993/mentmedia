@@ -67,10 +67,55 @@
   }
 
   function removeOutstandingFromRenderedUi(){
-    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectOverviewKpis > article, #completedProjectOverviewKpis > article, #projectDetailsContent [class*="financial"], #projectWorkspaceContent [class*="financial"]').forEach(node=>{
+    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectOverviewKpis > article, #completedProjectOverviewKpis > article, #projectDetailsContent [class*="financial"]').forEach(node=>{
       const label=(node.textContent||'').toLowerCase();
       if(label.includes('outstanding')||label.includes('uncollected')||label.includes('مستحق')||label.includes('لم تُحصّل')||label.includes('المتبقي'))node.remove();
     });
+  }
+
+  function replaceWorkspaceMetric(root,oldLabels,newLabel,newValue){
+    const targets=[...root.querySelectorAll('small,span,label,p,div')].filter(node=>{
+      if(node.children.length)return false;
+      const value=(node.textContent||'').trim().toLowerCase();
+      return oldLabels.some(label=>value===label.toLowerCase());
+    });
+    targets.forEach(labelNode=>{
+      let row=labelNode.parentElement;
+      while(row&&row!==root&&!row.querySelector('b,strong'))row=row.parentElement;
+      if(!row||row===root)return;
+      labelNode.textContent=newLabel;
+      const valueNode=row.querySelector('b,strong');
+      if(valueNode)valueNode.textContent=newValue;
+    });
+  }
+
+  function normalizeProjectWorkspaceFinance(project){
+    const root=document.getElementById('projectWorkspaceContent');
+    if(!root||!project)return;
+    const f=calculateProjectFinancials(project);
+    const status=paymentStatus(f);
+
+    replaceWorkspaceMetric(root,['Remaining','المتبقي'],text('المبلغ المستلم','Paid Amount'),money(f.paidAmount));
+    replaceWorkspaceMetric(root,['Outstanding','المبالغ المستحقة','المستحق'],text('حالة الدفع','Payment Status'),status.label);
+    replaceWorkspaceMetric(root,['Actual Cost','التكلفة الفعلية'],text('تكلفة التنفيذ','Execution Cost'),money(f.actualCost));
+
+    root.querySelectorAll('*').forEach(node=>{
+      if(node.children.length)return;
+      const value=(node.textContent||'').trim().toLowerCase();
+      if(['remaining','outstanding','المتبقي','المبالغ المستحقة','المستحق'].includes(value))node.remove();
+    });
+
+    const financePanel=[...root.querySelectorAll('section,article,div')].find(node=>{
+      const value=(node.textContent||'').toLowerCase();
+      return value.includes('base revenue')&&value.includes('net profit');
+    });
+    if(financePanel&&!financePanel.querySelector('[data-payment-due-date]')){
+      const due=document.createElement('div');
+      due.dataset.paymentDueDate='true';
+      due.className='project-payment-due-row';
+      due.innerHTML=`<small>${text('تاريخ استحقاق الدفع','Payment Due Date')}</small><strong>${project.paymentDueDate?escapeHtml(formatDate(project.paymentDueDate)):text('غير محدد','Not set')}</strong>`;
+      financePanel.appendChild(due);
+    }
   }
 
   const baseRenderFinance=window.renderFinance;
@@ -194,12 +239,15 @@
     if(!project||!workspace)return result;
     const f=calculateProjectFinancials(project);
     const status=paymentStatus(f);
+    workspace.querySelectorAll('.project-financial-health').forEach(node=>node.remove());
     const banner=document.createElement('div');
     banner.className=`project-financial-health ${f.isLoss?'loss':'profit'} payment-${status.key}`;
     banner.innerHTML=`<div><span class="eyebrow">${text('الحالة المالية','Financial health')}</span><b>${f.isLoss?text('المشروع خاسر','Project is at a loss'):text('المشروع رابح','Project is profitable')}</b><small>${status.label}</small></div><div><small>${text('صافي الربح','Net profit')}</small><strong>${money(f.netProfit)}</strong></div><div><small>${text('المبلغ المستلم','Paid Amount')}</small><strong>${money(f.paidAmount)}</strong><small>${text('من','of')} ${money(f.totalInvoice)}</small></div>`;
     const head=workspace.querySelector('.workspace-head');
     if(head)head.insertAdjacentElement('afterend',banner);
+    normalizeProjectWorkspaceFinance(project);
     removeOutstandingFromRenderedUi();
+    requestAnimationFrame(()=>normalizeProjectWorkspaceFinance(project));
     return result;
   };
 })();
