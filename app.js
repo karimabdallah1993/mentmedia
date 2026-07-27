@@ -1433,12 +1433,13 @@ function renderProjects(){
   return !['Completed','Archived'].includes(project.status)&&(!query||haystack.includes(query))&&(status==='all'||project.status===status)&&(client==='all'||project.client===client);
  });
  const active=activeProjects.length;
+ const inProgress=activeProjects.filter(project=>['In Progress','Review'].includes(project.status)).length;
  const totalRevenue=activeProjects.reduce((sum,project)=>sum+projectTotal(project),0);
  const outstanding=activeProjects.reduce((sum,project)=>sum+projectOutstanding(project),0);
  const overview=document.getElementById('projectOverviewKpis');
  if(overview)overview.innerHTML=[
   [currentLang==='ar'?'المشروعات النشطة':'Active Projects',activeProjects.length,'◆','project-kpi-blue'],
-  [currentLang==='ar'?'المشروعات النشطة':'Active Projects',active,'↗','project-kpi-yellow'],
+  [currentLang==='ar'?'قيد التنفيذ والمراجعة':'In Progress & Review',inProgress,'↗','project-kpi-yellow'],
   [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalRevenue):'—','EGP','project-kpi-green'],
   [currentLang==='ar'?'المبالغ المستحقة':'Outstanding',financeAllowed?money(outstanding):'—','!','project-kpi-red']
  ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
