@@ -1376,7 +1376,7 @@ function renderProjects(){
  if(overview)overview.innerHTML=[
   [currentLang==='ar'?'إجمالي المشروعات':'Total Projects',projects.length,'◆','project-kpi-blue'],
   [currentLang==='ar'?'المشروعات النشطة':'Active Projects',active,'↗','project-kpi-yellow'],
-  [currentLang==='ar'?'إجمالي الإيراد':'Portfolio Revenue',financeAllowed?money(totalRevenue):'—','EGP','project-kpi-green'],
+  [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalRevenue):'—','EGP','project-kpi-green'],
   [currentLang==='ar'?'المبالغ المستحقة':'Outstanding',financeAllowed?money(outstanding):'—','!','project-kpi-red']
  ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('projectResultsLabel');
@@ -2748,8 +2748,9 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  if(!p)return;
  if(!skipHistory)setRoute(`projects/project/${routeKey(p,index)}`);
  const related=tasks.filter(t=>t.project===p.name);
- const paid=Number(p.paidAmount||0);
- const remaining=Math.max(0,projectTotal(p)-paid);
+ const financials=calculateProjectFinancials(p);
+ const paid=financials.paidAmount;
+ const remaining=financials.outstanding;
  const progress=p.status==='Completed'?100:projectWorkspaceTaskProgress(related);
  const completed=related.filter(t=>t.status==='Completed').length;
  const overdue=related.filter(t=>t.status!=='Completed'&&taskDeadlineDate(t)&&taskDeadlineDate(t)<new Date()).length;
@@ -2776,7 +2777,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
    <div class="detail-kpis workspace-kpis">
      <div><small>${currentLang==='ar'?'تقدم المهام':'Task Progress'}</small><b>${progress}%</b><span>${completed}/${related.length}</span></div>
      <div><small>${currentLang==='ar'?'المهام المتأخرة':'Overdue Tasks'}</small><b>${overdue}</b></div>
-     <div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Total Invoice'}</small><b>${money(projectTotal(p))}</b></div>
+     <div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Total Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
      <div><small>${currentLang==='ar'?'المتبقي':'Remaining'}</small><b>${money(remaining)}</b></div>
    </div>
 
@@ -2813,15 +2814,16 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
 
    ${permission().finance?`<section class="workspace-tab" data-workspace-tab="finance">
      <div class="detail-kpis">
-       <div><small>Base Revenue</small><b>${money(projectBaseRevenue(p))}</b></div>
-       <div><small>Company Fee</small><b>${money(projectCompanyFee(p))}</b></div>
-       <div><small>VAT</small><b>${money(projectVat(p))}</b></div>
-       <div><small>Net Profit</small><b>${money(profit(p))}</b></div>
+       <div><small>Base Revenue</small><b>${money(financials.baseRevenue)}</b></div>
+       <div><small>Company Fee</small><b>${money(financials.companyFee)}</b></div>
+       <div><small>VAT</small><b>${money(financials.vat)}</b></div>
+       <div><small>Net Profit</small><b class="${financials.isLoss?'negative':''}">${money(financials.netProfit)}</b></div>
      </div>
+     ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'التكلفة الفعلية أعلى من الإيراد قبل الضريبة.':'Actual cost exceeds revenue before VAT.'}</span></div>`:''}
      <article>
-       <div class="report-stat"><span>${currentLang==='ar'?'التكلفة':'Cost'}</span><b>${money(p.cost)}</b></div>
-       <div class="report-stat"><span>${currentLang==='ar'?'المدفوع':'Paid'}</span><b>${money(paid)}</b></div>
-       <div class="report-stat"><span>${currentLang==='ar'?'المتبقي':'Remaining'}</span><b>${money(remaining)}</b></div>
+       <div class="report-stat"><span>${currentLang==='ar'?'التكلفة الفعلية':'Actual Cost'}</span><b>${money(financials.actualCost)}</b></div>
+       <div class="report-stat"><span>${currentLang==='ar'?'المدفوع':'Paid Amount'}</span><b>${money(paid)}</b></div>
+       <div class="report-stat"><span>${currentLang==='ar'?'المتبقي على العميل':'Outstanding'}</span><b>${money(remaining)}</b></div>
      </article>
    </section>`:''}
 
