@@ -1467,8 +1467,6 @@ function renderCompletedProjects(){
   const financials=calculateProjectFinancials(project);
   const revenue=financials.totalInvoice;
   const margin=Math.round(financials.profitMargin);
-  const paid=Math.min(revenue,financials.paidAmount);
-  const paidPct=revenue?Math.round(paid/revenue*100):0;
   const brief=String(project.brief||'').trim();
   const clientInitial=String(project.client||project.name||'P').trim().charAt(0).toUpperCase();
   const completionDate=project.completedAt?new Date(project.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):'-';
@@ -1482,7 +1480,7 @@ function renderCompletedProjects(){
    <div class="project-card-meta"><span>▣ ${escapeHtml(project.type||'-')}</span><span>✓ ${currentLang==='ar'?'اكتمل':'Completed'} ${completionDate}</span></div>
    <p class="project-card-brief">${escapeHtml(brief|| (currentLang==='ar'?'لم تتم إضافة بريف للمشروع بعد.':'No project brief has been added yet.'))}</p>
    ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'صافي الربح':'Net Profit'}</small><b class="${financials.netProfit<0?'negative':''}">${money(financials.netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
-   <div class="project-payment-line"><span>${currentLang==='ar'?'المحصّل':'Collected'} ${paidPct}%</span><small>${money(financials.outstanding)} ${currentLang==='ar'?'متبقي':'remaining'}</small></div><div class="project-payment-track"><i style="width:${paidPct}%"></i></div>`:''}
+   `:''}
    <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn project-reopen-action" type="button" onclick="setProjectCompletion(${index},false)">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
   </article>`;
  }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مشروعات مكتملة':'No completed projects yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مشروع سيظهر هنا تلقائياً.':'Projects will appear here automatically when marked complete.'}</p><button class="primary" type="button" onclick="navigateTo('projects')">${currentLang==='ar'?'العودة للمشروعات النشطة':'Back to active projects'}</button></div>`;
@@ -1537,8 +1535,6 @@ function renderProjects(){
   const financials=calculateProjectFinancials(project);
   const revenue=financials.totalInvoice,netProfit=financials.netProfit;
   const margin=Math.round(financials.profitMargin);
-  const paid=Math.min(revenue,financials.paidAmount);
-  const paidPct=revenue?Math.round(paid/revenue*100):0;
   const brief=String(project.brief||'').trim();
   const clientInitial=String(project.client||project.name||'P').trim().charAt(0).toUpperCase();
   return `<article class="project-portfolio-card" style="--card-order:${position}">
@@ -1553,7 +1549,7 @@ function renderProjects(){
    <div class="project-progress-head"><span>${currentLang==='ar'?'تقدم المشروع':'Project progress'}</span><b>${progress}%</b></div>
    <div class="project-progress-track"><i style="width:${progress}%"></i></div>
    ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'صافي الربح':'Net Profit'}</small><b class="${netProfit<0?'negative':''}">${money(netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
-   <div class="project-payment-line"><span>${currentLang==='ar'?'المحصّل':'Collected'} ${paidPct}%</span><small>${money(financials.outstanding)} ${currentLang==='ar'?'متبقي':'remaining'}</small></div><div class="project-payment-track"><i style="width:${paidPct}%"></i></div>${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'التكلفة الفعلية أعلى من الإيراد قبل الضريبة.':'Actual cost exceeds revenue before VAT.'}</span></div>`:''}`:''}
+   ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'التكلفة الفعلية أعلى من الإيراد قبل الضريبة.':'Actual cost exceeds revenue before VAT.'}</span></div>`:''}`:''}
    <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn ${project.status==='Completed'?'project-reopen-action':'project-complete-action'}" type="button" onclick="setProjectCompletion(${index},${project.status==='Completed'?'false':'true'})">${project.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ المشروع خلص':'✓ Mark Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
   </article>`;
  }).join('')||`<div class="project-empty-state"><span>⌕</span><h3>${currentLang==='ar'?'لا توجد مشروعات مطابقة':'No matching projects'}</h3><p>${currentLang==='ar'?'جرّب تغيير البحث أو الفلاتر.':'Try changing the search or filters.'}</p><button class="iconbtn" type="button" onclick="document.getElementById('projectSearch').value='';document.getElementById('projectStatusFilter').value='all';document.getElementById('projectClientFilter').value='all';renderProjects()">${currentLang==='ar'?'مسح الفلاتر':'Clear filters'}</button></div>`;
@@ -2229,33 +2225,33 @@ function exportReportsXLSX(){
 
  const headers=[
    'Project','Client','Type','Project Date','Status',
-   'Base Revenue','Company %','Company Fee','VAT 14%','Total Invoice','Paid Amount','Outstanding','Actual Cost','Net Profit','Profit Margin %','Financial Status'
+   'Base Revenue','Company %','Company Fee','VAT 14%','Total Invoice','Outstanding','Actual Cost','Net Profit','Profit Margin %','Financial Status'
  ];
 
  const rows=projects.map(p=>{
    const f=calculateProjectFinancials(p);
    return [
      p.name||'',p.client||'',p.type||'',p.projectDate||'',p.status||'',
-     f.baseRevenue,f.companyPercent,f.companyFee,f.vat,f.totalInvoice,f.paidAmount,f.outstanding,f.actualCost,f.netProfit,f.profitMargin/100,f.isLoss?'LOSS':'PROFIT'
+     f.baseRevenue,f.companyPercent,f.companyFee,f.vat,f.totalInvoice,f.outstanding,f.actualCost,f.netProfit,f.profitMargin/100,f.isLoss?'LOSS':'PROFIT'
    ];
  });
 
  const totals=projects.reduce((sum,p)=>{
   const f=calculateProjectFinancials(p);
   sum.baseRevenue+=f.baseRevenue;sum.companyFee+=f.companyFee;sum.vat+=f.vat;sum.totalInvoice+=f.totalInvoice;
-  sum.paidAmount+=f.paidAmount;sum.outstanding+=f.outstanding;sum.actualCost+=f.actualCost;sum.netProfit+=f.netProfit;
+  sum.outstanding+=f.outstanding;sum.actualCost+=f.actualCost;sum.netProfit+=f.netProfit;
   return sum;
- },{baseRevenue:0,companyFee:0,vat:0,totalInvoice:0,paidAmount:0,outstanding:0,actualCost:0,netProfit:0});
+ },{baseRevenue:0,companyFee:0,vat:0,totalInvoice:0,outstanding:0,actualCost:0,netProfit:0});
  const totalMargin=(totals.baseRevenue+totals.companyFee)?totals.netProfit/(totals.baseRevenue+totals.companyFee):0;
 
- const data=[headers,...rows,[],['TOTAL','','','','',totals.baseRevenue,'',totals.companyFee,totals.vat,totals.totalInvoice,totals.paidAmount,totals.outstanding,totals.actualCost,totals.netProfit,totalMargin,totals.netProfit<0?'LOSS':'PROFIT']];
+ const data=[headers,...rows,[],['TOTAL','','','','',totals.baseRevenue,'',totals.companyFee,totals.vat,totals.totalInvoice,totals.outstanding,totals.actualCost,totals.netProfit,totalMargin,totals.netProfit<0?'LOSS':'PROFIT']];
  const sheet=XLSX.utils.aoa_to_sheet(data);
 
  sheet['!cols']=[
    {wch:30},{wch:20},{wch:20},{wch:14},{wch:14},
-   {wch:16},{wch:12},{wch:16},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16}
+   {wch:16},{wch:12},{wch:16},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16}
  ];
- sheet['!autofilter']={ref:`A1:P${Math.max(1,rows.length+1)}`};
+ sheet['!autofilter']={ref:`A1:O${Math.max(1,rows.length+1)}`};
  sheet['!freeze']={xSplit:0,ySplit:1};
 
  const currencyColumns=['F','H','I','J','K','L','M','N'];
@@ -2354,7 +2350,6 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['companyPercent',tr('form.companyPercent'),'number'],
  ['addVat',tr('form.addVat'),'vat-select'],
  ['cost',tr('form.actualCost'),'number'],
- ['paidAmount',currentLang==='ar'?'المبلغ المدفوع':'Paid Amount','number'],
  ['paymentDueDate',currentLang==='ar'?'موعد الدفع':'Payment Due Date','date']
 ]],
  task:[tr('form.newTask'),[
@@ -2591,9 +2586,9 @@ async function saveForm(e){
    obj.revenue=Number(obj.revenue||0);
    obj.companyPercent=Number(obj.companyPercent||0);
    obj.cost=Number(obj.cost||0);
-   obj.paidAmount=Number(obj.paidAmount||0);
    obj.addVat=obj.addVat==='true';
    const previousProject=idx===null?null:projects[idx];
+   obj.paidAmount=Number(previousProject?.paidAmount||0);
    obj.id=previousProject?.id||obj.id||createMentRecordId('project');
    obj.completedAt=obj.status==='Completed'?(previousProject?.completedAt||new Date().toISOString()):'';
    idx===null?projects.push(obj):projects[idx]={...projects[idx],...obj};
@@ -2955,7 +2950,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  if(!skipHistory)setRoute(`projects/project/${routeKey(p,index)}`);
  const related=tasks.filter(t=>t.project===p.name);
  const financials=calculateProjectFinancials(p);
- const paid=financials.paidAmount;
  const remaining=financials.outstanding;
  const progress=p.status==='Completed'?100:projectWorkspaceTaskProgress(related);
  const completed=related.filter(t=>t.status==='Completed').length;
@@ -3028,7 +3022,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
      ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'التكلفة الفعلية أعلى من الإيراد قبل الضريبة.':'Actual cost exceeds revenue before VAT.'}</span></div>`:''}
      <article>
        <div class="report-stat"><span>${currentLang==='ar'?'التكلفة الفعلية':'Actual Cost'}</span><b>${money(financials.actualCost)}</b></div>
-       <div class="report-stat"><span>${currentLang==='ar'?'المدفوع':'Paid Amount'}</span><b>${money(paid)}</b></div>
        <div class="report-stat"><span>${currentLang==='ar'?'المتبقي على العميل':'Outstanding'}</span><b>${money(remaining)}</b></div>
      </article>
    </section>`:''}
@@ -3052,7 +3045,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  });
 }
 function closeProjectDetails(){navigateTo('projects')}
-function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const f=calculateProjectFinancials(p);const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Base Revenue':f.baseRevenue,'Company %':f.companyPercent,'Company Fee':f.companyFee,'VAT 14%':f.vat,'Total Invoice':f.totalInvoice,'Paid Amount':f.paidAmount,Outstanding:f.outstanding,'Actual Cost':f.actualCost,'Net Profit':f.netProfit,'Profit Margin %':f.profitMargin/100,'Financial Status':f.isLoss?'LOSS':'PROFIT'};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
+function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const f=calculateProjectFinancials(p);const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Base Revenue':f.baseRevenue,'Company %':f.companyPercent,'Company Fee':f.companyFee,'VAT 14%':f.vat,'Total Invoice':f.totalInvoice,Outstanding:f.outstanding,'Actual Cost':f.actualCost,'Net Profit':f.netProfit,'Profit Margin %':f.profitMargin/100,'Financial Status':f.isLoss?'LOSS':'PROFIT'};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
 function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];const linkedTaskChanged=type==='projects'?syncProjectTask(item,{forceComplete:true}):false;archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
 function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);const linkedTaskChanged=rec.type==='projects'?syncProjectTask(rec.item,{syncStatus:true}):false;db.set(rec.type,map[rec.type]);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();renderArchiveList();renderAll();}
 function renderArchiveList(){let host=document.getElementById('archiveList');if(!host){const data=document.getElementById('data');if(!data)return;const article=document.createElement('article');article.innerHTML='<h3>Archive & Trash</h3><div id="archiveList"></div>';data.appendChild(article);host=article.querySelector('#archiveList');}host.innerHTML=archivedItems.map(x=>`<div class="archive-row"><span><b>${escapeHtml(x.item.name||x.item.title||x.item.asset||'Record')}</b><small>${escapeHtml(x.type)} · ${new Date(x.archivedAt).toLocaleString()}</small></span><button class="iconbtn" onclick="restoreArchived('${x.id}')">Restore</button></div>`).join('')||'<div class="empty-state">Archive is empty</div>';}
