@@ -118,24 +118,7 @@
           current:after
         });
       }
-      if(savedProject&&after){
-        if(after.netProfit<0){
-          addNotification(
-            text('تحذير: مشروع خاسر','Warning: loss project'),
-            `${savedProject.name}: ${money(after.netProfit)}`,
-            'finance',
-            {type:'financial-loss',priority:'urgent',projectId:savedProject.id||''}
-          );
-        }
-        if(after.outstanding>0&&savedProject.paymentDueDate&&new Date(savedProject.paymentDueDate+'T23:59:59')<new Date()){
-          addNotification(
-            text('دفعة مشروع متأخرة','Overdue project payment'),
-            `${savedProject.name}: ${money(after.outstanding)}`,
-            'finance',
-            {type:'payment-overdue',priority:'urgent',projectId:savedProject.id||''}
-          );
-        }
-      }
+      if(savedProject&&after)window.generateFinancialNotifications();
       scheduleCloudSave();
     }
     return result;
@@ -149,13 +132,13 @@
       if(f.isLoss){
         const key=`financial-loss-${project.id||project.name}-${fingerprint}`;
         if(!notifications.some(item=>item.key===key)){
-          notifications.unshift({id:key,key,title:text('تحذير مشروع خاسر','Loss project warning'),message:`${project.name}: ${money(f.netProfit)}`,target:'finance',type:'financial-loss',priority:'urgent',read:false,createdAt:new Date().toISOString()});
+          notifications.unshift({id:key,key,title:text('تحذير مشروع خاسر','Loss project warning'),message:`${project.name}: ${money(f.netProfit)}`,target:permission().finance?'finance':'projects',type:'financial-loss',priority:'urgent',read:false,createdAt:new Date().toISOString()});
         }
       }
       if(f.outstanding>0&&project.paymentDueDate&&new Date(project.paymentDueDate+'T23:59:59')<now){
         const key=`payment-overdue-${project.id||project.name}-${fingerprint}`;
         if(!notifications.some(item=>item.key===key)){
-          notifications.unshift({id:key,key,title:text('دفعة متأخرة','Overdue payment'),message:`${project.name}: ${money(f.outstanding)}`,target:'finance',type:'payment-overdue',priority:'urgent',read:false,createdAt:new Date().toISOString()});
+          notifications.unshift({id:key,key,title:text('دفعة متأخرة','Overdue payment'),message:`${project.name}: ${money(f.outstanding)}`,target:permission().finance?'finance':'projects',type:'payment-overdue',priority:'urgent',read:false,createdAt:new Date().toISOString()});
         }
       }
     });
