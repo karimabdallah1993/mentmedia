@@ -47,6 +47,7 @@
     <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
     <button class="nav" data-page="completedProjects" data-i18n="nav.completedProjects">Completed Projects</button>
     <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
+    <button class="nav" data-page="completedTasks" data-i18n="nav.completedTasks">Completed Tasks</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
@@ -186,6 +187,23 @@
     </div>
   </div>
   <div class="kanban" id="taskBoard"></div>
+</section>
+
+<section id="completedTasks" class="page completed-tasks-page">
+  <div class="tasks-command-head completed-tasks-head">
+    <div><span class="eyebrow">Archive</span><h2>Completed Tasks</h2><p>Delivered work items grouped by their related project.</p></div>
+    <button class="iconbtn" type="button" onclick="navigateTo('tasks')">← Active Tasks</button>
+  </div>
+  <div class="task-overview-kpis" id="completedTaskOverviewKpis"></div>
+  <div class="task-controlbar">
+    <div class="task-filter-copy"><b>Completed Work</b><small id="completedTaskResultsLabel">Completed tasks</small></div>
+    <div class="task-filters">
+      <label class="task-search-field"><span>⌕</span><input id="completedTaskSearch" type="search" placeholder="Search completed task, project or assignee..." oninput="renderCompletedTasks()"></label>
+      <select id="completedTaskProjectFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by project"><option value="all">All projects</option></select>
+      <select id="completedTaskOwnerFilter" onchange="renderCompletedTasks()" aria-label="Filter completed tasks by assignee"><option value="all">All assignees</option></select>
+    </div>
+  </div>
+  <div class="completed-task-groups" id="completedTaskGroups"></div>
 </section>
 
 <section id="taskWorkspace" class="page page-workspace" aria-labelledby="taskWorkspaceTitle">
