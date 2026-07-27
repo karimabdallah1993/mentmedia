@@ -535,7 +535,9 @@ function normalizeTasksCollection(collection){
    requirements:task.requirements||'',
    deliverables:task.deliverables||'',
    executionNotes:task.executionNotes||task.notes||'',
-   description:task.description||''
+   description:task.description||'',
+   completedAt:task.completedAt||'',
+   completedBy:task.completedBy||''
  }));
 }
 
@@ -1540,7 +1542,7 @@ function renderCompletedTasks(){
    <div class="completed-task-list">${projectTasks.map(task=>{
     const realIndex=tasks.findIndex(item=>item.id===task.id);
     const encodedId=encodeURIComponent(String(task.id||''));
-    return `<article class="completed-task-card"><div class="completed-task-check">✓</div><div><button type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${escapeHtml(task.title||'Task')}</button><small>${escapeHtml(task.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}${task.dueDate?' · '+formatDate(task.dueDate):''}</small>${task.deliverables?`<p>${escapeHtml(String(task.deliverables).slice(0,160))}</p>`:''}</div><div class="completed-task-actions"><button class="iconbtn" type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${currentLang==='ar'?'التفاصيل':'Details'}</button>${permission().edit?`<button class="iconbtn task-reopen-action" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'In Progress')">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button>`:''}</div></article>`;
+    return `<article class="completed-task-card"><div class="completed-task-check">✓</div><div><button type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${escapeHtml(task.title||'Task')}</button><small>${escapeHtml(task.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}${task.completedAt?' · '+(currentLang==='ar'?'اكتمل ':'Completed ')+new Date(task.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):(task.dueDate?' · '+formatDate(task.dueDate):'')}</small>${task.deliverables?`<p>${escapeHtml(String(task.deliverables).slice(0,160))}</p>`:''}</div><div class="completed-task-actions"><button class="iconbtn" type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${currentLang==='ar'?'التفاصيل':'Details'}</button>${permission().edit?`<button class="iconbtn task-reopen-action" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'In Progress')">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button>`:''}</div></article>`;
    }).join('')}</div>
   </section>`;
  }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مهام مكتملة':'No completed tasks yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مهمة ستظهر هنا تلقائياً.':'Tasks will appear here automatically when completed.'}</p><button class="primary" type="button" onclick="navigateTo('tasks')">${currentLang==='ar'?'العودة للمهام النشطة':'Back to active tasks'}</button></div>`;
@@ -1694,6 +1696,8 @@ function moveTask(id,status){
  if(!task)return;
  const previous=task.status;
  task.status=normalizeTaskStatus(status);
+ task.completedAt=task.status==='Completed'?(task.completedAt||new Date().toISOString()):'';
+ task.completedBy=task.status==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
  const linkedProjectChange=syncLinkedProjectFromTask(task);
  db.set('tasks',tasks);
  scheduleCloudSave();
