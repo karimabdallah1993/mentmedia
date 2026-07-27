@@ -2526,6 +2526,8 @@ async function saveForm(e){
    }
    if(!allowedStatuses.includes(obj.status)) obj.status='To Do';
    const previousTask=idx===null?null:{...tasks[idx]};
+   obj.completedAt=obj.status==='Completed'?(previousTask?.completedAt||new Date().toISOString()):'';
+   obj.completedBy=obj.status==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
    if(idx===null){
      obj.id=(typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString();
      tasks.push(obj);
