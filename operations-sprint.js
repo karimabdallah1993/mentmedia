@@ -67,9 +67,9 @@
   }
 
   function removeOutstandingFromRenderedUi(){
-    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectDetailsContent [class*="financial"], #projectWorkspaceContent [class*="financial"]').forEach(node=>{
+    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectOverviewKpis > article, #completedProjectOverviewKpis > article, #projectDetailsContent [class*="financial"], #projectWorkspaceContent [class*="financial"]').forEach(node=>{
       const label=(node.textContent||'').toLowerCase();
-      if(label.includes('outstanding')||label.includes('مستحق')||label.includes('المتبقي'))node.remove();
+      if(label.includes('outstanding')||label.includes('uncollected')||label.includes('مستحق')||label.includes('لم تُحصّل')||label.includes('المتبقي'))node.remove();
     });
   }
 
@@ -83,6 +83,27 @@
   const baseRenderDashboard=window.renderDashboard;
   window.renderDashboard=function(){
     const result=typeof baseRenderDashboard==='function'?baseRenderDashboard.apply(this,arguments):undefined;
+    removeOutstandingFromRenderedUi();
+    return result;
+  };
+
+  const baseRenderProjects=window.renderProjects;
+  window.renderProjects=function(){
+    const result=typeof baseRenderProjects==='function'?baseRenderProjects.apply(this,arguments):undefined;
+    removeOutstandingFromRenderedUi();
+    return result;
+  };
+
+  const baseRenderCompletedProjects=window.renderCompletedProjects;
+  window.renderCompletedProjects=function(){
+    const result=typeof baseRenderCompletedProjects==='function'?baseRenderCompletedProjects.apply(this,arguments):undefined;
+    removeOutstandingFromRenderedUi();
+    return result;
+  };
+
+  const baseRenderWork=window.renderWork;
+  window.renderWork=function(){
+    const result=typeof baseRenderWork==='function'?baseRenderWork.apply(this,arguments):undefined;
     removeOutstandingFromRenderedUi();
     return result;
   };
