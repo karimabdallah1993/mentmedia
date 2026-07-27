@@ -1,32 +1,54 @@
 (function(){
   'use strict';
 
-  const text = (ar,en) => currentLang==='ar'?ar:en;
+  const text=(ar,en)=>currentLang==='ar'?ar:en;
 
-  function portfolioFinancials(){
-    const rows=projects.map(project=>({project,financials:calculateProjectFinancials(project)}));
+  function projectLedger(project){
+    const f=calculateProjectFinancials(project||{});
+    const totalInvoice=Number(f.totalInvoice||0);
+    const mediaPaidAmount=Number(f.paidAmount||0);
+    const executionCost=Number(f.actualCost||0);
+    const vat=Number(f.vat||0);
+    const companyAccountBalance=totalInvoice-mediaPaidAmount;
+    const companyAvailableAfterVat=companyAccountBalance-vat;
+    const mediaNetBalance=mediaPaidAmount-executionCost;
     return {
-      rows,
-      totalInvoice:rows.reduce((sum,row)=>sum+row.financials.totalInvoice,0),
-      revenueBeforeVat:rows.reduce((sum,row)=>sum+row.financials.revenueBeforeVat,0),
-      vat:rows.reduce((sum,row)=>sum+row.financials.vat,0),
-      paid:rows.reduce((sum,row)=>sum+row.financials.paidAmount,0),
-      cost:rows.reduce((sum,row)=>sum+row.financials.actualCost,0),
-      netProfit:rows.reduce((sum,row)=>sum+row.financials.netProfit,0),
-      losses:rows.filter(row=>row.financials.isLoss)
+      ...f,
+      totalInvoice,
+      clientCollected:totalInvoice,
+      mediaPaidAmount,
+      executionCost,
+      vat,
+      companyAccountBalance,
+      companyAvailableAfterVat,
+      mediaNetBalance,
+      clientPaymentStatus:totalInvoice>0?text('مدفوع بالكامل','Paid in Full'):text('غير مفوتر','Not invoiced')
     };
   }
 
-  function paymentStatus(financials){
-    const total=Number(financials.totalInvoice||0);
-    const paid=Number(financials.paidAmount||0);
-    if(total<=0)return {key:'not-invoiced',label:text('غير مفوتر','Not invoiced')};
-    if(paid<=0)return {key:'unpaid',label:text('لم يتم الاستلام','Not received')};
-    if(paid<total)return {key:'partial',label:text('استلام جزئي','Partial')};
-    return {key:'paid',label:text('تم الاستلام بالكامل','Paid in Full')};
+  window.getProjectLedger=projectLedger;
+
+  function portfolioLedger(){
+    const rows=projects.map(project=>({project,ledger:projectLedger(project)}));
+    const sum=key=>rows.reduce((total,row)=>total+Number(row.ledger[key]||0),0);
+    return {
+      rows,
+      totalInvoice:sum('totalInvoice'),
+      clientCollected:sum('clientCollected'),
+      mediaPaidAmount:sum('mediaPaidAmount'),
+      companyAccountBalance:sum('companyAccountBalance'),
+      companyAvailableAfterVat:sum('companyAvailableAfterVat'),
+      executionCost:sum('executionCost'),
+      mediaNetBalance:sum('mediaNetBalance'),
+      vat:sum('vat')
+    };
   }
 
-  function renderFinanceOverview(){
+  function metric(label,value,extraClass=''){
+    return `<div class="${extraClass}"><small>${label}</small><b>${money(value)}</b></div>`;
+  }
+
+  function renderCompanyFinanceOverview(){
     const section=document.getElementById('finance');
     if(!section)return;
     let host=document.getElementById('financeOverview');
@@ -36,50 +58,61 @@
       host.className='finance-overview';
       section.prepend(host);
     }
-    const portfolio=portfolioFinancials();
-    const margin=portfolio.revenueBeforeVat?portfolio.netProfit/portfolio.revenueBeforeVat*100:0;
-    const attention=portfolio.rows
-      .filter(row=>paymentStatus(row.financials).key!=='paid'||row.financials.isLoss)
-      .sort((a,b)=>Number(b.financials.totalInvoice||0)-Number(a.financials.totalInvoice||0))
-      .slice(0,8);
-
+    const p=portfolioLedger();
     host.innerHTML=`
       <div class="finance-overview-head">
-        <div><span class="eyebrow">${text('المركز المالي','Finance command center')}</span><h2>${text('نظرة مالية موحدة','Unified financial overview')}</h2><p>${text('الفواتير والتحصيل والتكلفة والربح من نفس معادلات المشروعات.','Invoices, collections, costs and profit from one calculation source.')}</p></div>
-        <span class="finance-health ${portfolio.losses.length?'has-loss':'healthy'}">${portfolio.losses.length?text(`${portfolio.losses.length} مشروع خاسر`,`${portfolio.losses.length} loss project(s)`):text('المحفظة رابحة','Portfolio profitable')}</span>
+        <div><span class="eyebrow">${text('النظام المالي','Financial system')}</span><h2>${text('حساب الشركة وتحويلات الميديا','Company account & media transfers')}</h2><p>${text('العميل يسدد إجمالي الفاتورة، ويتم تسجيل المبلغ المحول للميديا والتكلفة بشكل منفصل.','The client pays the full invoice. Media transfers and execution costs are tracked separately.')}</p></div>
+        <span class="finance-health healthy">${text('تحصيل العميل: مدفوع بالكامل','Client collection: Paid in Full')}</span>
       </div>
       <div class="finance-kpi-grid">
-        <div><small>${text('إجمالي الفواتير','Total invoices')}</small><b>${money(portfolio.totalInvoice)}</b></div>
-        <div><small>${text('المبلغ المستلم','Paid Amount')}</small><b>${money(portfolio.paid)}</b></div>
-        <div><small>${text('الإيراد قبل الضريبة','Revenue before VAT')}</small><b>${money(portfolio.revenueBeforeVat)}</b></div>
-        <div><small>${text('تكلفة التنفيذ','Execution cost')}</small><b>${money(portfolio.cost)}</b></div>
-        <div class="${portfolio.netProfit<0?'finance-loss':'finance-profit'}"><small>${text('صافي الربح','Net profit')}</small><b>${money(portfolio.netProfit)}</b><span>${Math.round(margin)}%</span></div>
-        <div><small>${text('ضريبة القيمة المضافة','VAT liability')}</small><b>${money(portfolio.vat)}</b></div>
+        ${metric(text('إجمالي الفواتير','Total Invoices'),p.totalInvoice)}
+        ${metric(text('المحصل من العملاء','Collected from Clients'),p.clientCollected)}
+        ${metric(text('المحول للميديا','Paid to Media'),p.mediaPaidAmount)}
+        ${metric(text('رصيد حساب الشركة','Company Account Balance'),p.companyAccountBalance,'finance-profit')}
+        ${metric(text('تكلفة التنفيذ','Execution Cost'),p.executionCost)}
+        ${metric(text('صافي رصيد الميديا','Media Net Balance'),p.mediaNetBalance,p.mediaNetBalance<0?'finance-loss':'finance-profit')}
+        ${metric(text('ضريبة القيمة المضافة','VAT Liability'),p.vat)}
+        ${metric(text('المتاح للشركة بعد الضريبة','Company Available After VAT'),p.companyAvailableAfterVat,p.companyAvailableAfterVat<0?'finance-loss':'')}
       </div>
       <article class="finance-exposure">
-        <div class="section-heading"><div><span class="eyebrow">${text('متابعة','Attention')}</span><h3>${text('مشروعات تحتاج متابعة مالية','Projects needing financial attention')}</h3></div></div>
-        ${attention.map(row=>{
-          const status=paymentStatus(row.financials);
+        <div class="section-heading"><div><span class="eyebrow">${text('تفاصيل المشروعات','Project breakdown')}</span><h3>${text('توزيع قيمة كل مشروع','How each project is distributed')}</h3></div></div>
+        ${p.rows.map(row=>{
+          const l=row.ledger;
           const index=projects.indexOf(row.project);
-          return `<button class="finance-exposure-row" type="button" onclick="openProjectDetails(${index})"><span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${status.label}</small></span><span><strong>${money(row.financials.paidAmount)}</strong><small>${text('من','of')} ${money(row.financials.totalInvoice)}</small></span>${row.financials.isLoss?`<em>${text('خسارة','Loss')} ${money(Math.abs(row.financials.netProfit))}</em>`:''}<i>→</i></button>`;
-        }).join('')||`<div class="empty-state">${text('لا توجد مخاطر مالية حالياً.','No financial risks at the moment.')}</div>`}
+          return `<button class="finance-exposure-row" type="button" onclick="openProjectDetails(${index})"><span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${l.clientPaymentStatus}</small></span><span><strong>${money(l.companyAccountBalance)}</strong><small>${text('رصيد الشركة','company balance')}</small></span><em>${text('الميديا','Media')} ${money(l.mediaPaidAmount)}</em><i>→</i></button>`;
+        }).join('')||`<div class="empty-state">${text('لا توجد مشروعات بعد.','No projects yet.')}</div>`}
       </article>`;
   }
 
-  function removeOutstandingFromRenderedUi(){
-    document.querySelectorAll('#dashboardExtras .mini-kpi-grid > div, #projectOverviewKpis > article, #completedProjectOverviewKpis > article, #projectDetailsContent [class*="financial"]').forEach(node=>{
-      const label=(node.textContent||'').toLowerCase();
-      if(label.includes('outstanding')||label.includes('uncollected')||label.includes('مستحق')||label.includes('لم تُحصّل')||label.includes('المتبقي'))node.remove();
-    });
+  function renderCompanyDashboardFinance(){
+    const host=document.getElementById('financial');
+    if(!host)return;
+    const p=portfolioLedger();
+    host.innerHTML=`<div class="finance-grid-mini">
+      ${metric(text('إجمالي الفواتير','Total Invoices'),p.totalInvoice)}
+      ${metric(text('المحصل من العملاء','Collected'),p.clientCollected)}
+      ${metric(text('المحول للميديا','Paid to Media'),p.mediaPaidAmount)}
+      ${metric(text('رصيد حساب الشركة','Company Balance'),p.companyAccountBalance)}
+      ${metric(text('تكلفة التنفيذ','Execution Cost'),p.executionCost)}
+      ${metric(text('صافي رصيد الميديا','Media Net'),p.mediaNetBalance)}
+    </div>`;
+
+    const extras=document.getElementById('dashboardExtras');
+    if(extras){
+      extras.querySelectorAll('.mini-kpi-grid > div').forEach(node=>{
+        const value=(node.textContent||'').toLowerCase();
+        if(value.includes('outstanding')||value.includes('uncollected')||value.includes('مستحق')||value.includes('لم تُحصّل'))node.remove();
+      });
+    }
   }
 
-  function replaceWorkspaceMetric(root,oldLabels,newLabel,newValue){
-    const targets=[...root.querySelectorAll('small,span,label,p,div')].filter(node=>{
+  function replaceMetric(root,labels,newLabel,newValue){
+    if(!root)return;
+    [...root.querySelectorAll('small,span,label,p,div')].filter(node=>{
       if(node.children.length)return false;
       const value=(node.textContent||'').trim().toLowerCase();
-      return oldLabels.some(label=>value===label.toLowerCase());
-    });
-    targets.forEach(labelNode=>{
+      return labels.some(label=>value===label.toLowerCase());
+    }).forEach(labelNode=>{
       let row=labelNode.parentElement;
       while(row&&row!==root&&!row.querySelector('b,strong'))row=row.parentElement;
       if(!row||row===root)return;
@@ -89,165 +122,93 @@
     });
   }
 
-  function normalizeProjectWorkspaceFinance(project){
+  function normalizeProjectWorkspace(project){
     const root=document.getElementById('projectWorkspaceContent');
     if(!root||!project)return;
-    const f=calculateProjectFinancials(project);
-    const status=paymentStatus(f);
+    const l=projectLedger(project);
 
-    replaceWorkspaceMetric(root,['Remaining','المتبقي'],text('المبلغ المستلم','Paid Amount'),money(f.paidAmount));
-    replaceWorkspaceMetric(root,['Outstanding','المبالغ المستحقة','المستحق'],text('حالة الدفع','Payment Status'),status.label);
-    replaceWorkspaceMetric(root,['Actual Cost','التكلفة الفعلية'],text('تكلفة التنفيذ','Execution Cost'),money(f.actualCost));
+    replaceMetric(root,['Remaining','Outstanding','المتبقي','المبالغ المستحقة','المستحق'],text('رصيد حساب الشركة','Company Account Balance'),money(l.companyAccountBalance));
+    replaceMetric(root,['Paid Amount','المبلغ المستلم'],text('المحول للميديا','Paid to Media'),money(l.mediaPaidAmount));
+    replaceMetric(root,['Actual Cost','التكلفة الفعلية'],text('تكلفة التنفيذ','Execution Cost'),money(l.executionCost));
+    replaceMetric(root,['Net Profit','صافي الربح'],text('صافي رصيد الميديا','Media Net Balance'),money(l.mediaNetBalance));
 
-    root.querySelectorAll('*').forEach(node=>{
-      if(node.children.length)return;
-      const value=(node.textContent||'').trim().toLowerCase();
-      if(['remaining','outstanding','المتبقي','المبالغ المستحقة','المستحق'].includes(value))node.remove();
-    });
+    root.querySelectorAll('[data-company-ledger]').forEach(node=>node.remove());
+    const head=root.querySelector('.workspace-head')||root.firstElementChild;
+    const panel=document.createElement('div');
+    panel.dataset.companyLedger='true';
+    panel.className='project-financial-health profit payment-paid';
+    panel.innerHTML=`
+      <div><span class="eyebrow">${text('تحصيل العميل','Client Payment')}</span><b>${l.clientPaymentStatus}</b><small>${text('تم تحصيل إجمالي الفاتورة','Full invoice collected')}</small></div>
+      <div><small>${text('إجمالي الفاتورة','Total Invoice')}</small><strong>${money(l.totalInvoice)}</strong></div>
+      <div><small>${text('المحول للميديا','Paid to Media')}</small><strong>${money(l.mediaPaidAmount)}</strong></div>
+      <div><small>${text('رصيد حساب الشركة','Company Account Balance')}</small><strong>${money(l.companyAccountBalance)}</strong></div>
+      <div><small>${text('تكلفة التنفيذ','Execution Cost')}</small><strong>${money(l.executionCost)}</strong></div>
+      <div><small>${text('صافي رصيد الميديا','Media Net Balance')}</small><strong>${money(l.mediaNetBalance)}</strong></div>`;
+    if(head)head.insertAdjacentElement('afterend',panel);
 
     const financePanel=[...root.querySelectorAll('section,article,div')].find(node=>{
       const value=(node.textContent||'').toLowerCase();
-      return value.includes('base revenue')&&value.includes('net profit');
+      return value.includes('base revenue')&&value.includes('vat');
     });
-    if(financePanel&&!financePanel.querySelector('[data-payment-due-date]')){
-      const due=document.createElement('div');
-      due.dataset.paymentDueDate='true';
-      due.className='project-payment-due-row';
-      due.innerHTML=`<small>${text('تاريخ استحقاق الدفع','Payment Due Date')}</small><strong>${project.paymentDueDate?escapeHtml(formatDate(project.paymentDueDate)):text('غير محدد','Not set')}</strong>`;
-      financePanel.appendChild(due);
+    if(financePanel&&!financePanel.querySelector('[data-company-available]')){
+      const extra=document.createElement('div');
+      extra.dataset.companyAvailable='true';
+      extra.className='project-payment-due-row';
+      extra.innerHTML=`<small>${text('المتاح للشركة بعد الضريبة','Company Available After VAT')}</small><strong>${money(l.companyAvailableAfterVat)}</strong>`;
+      financePanel.appendChild(extra);
     }
+  }
+
+  function renameFinancialFormFields(root=document){
+    root.querySelectorAll('label').forEach(label=>{
+      const own=[...label.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+      if(!own)return;
+      const value=own.textContent.trim().toLowerCase();
+      if(value==='paid amount'||value==='المبلغ المدفوع'||value==='المبلغ المستلم')own.textContent=text('المحول للميديا ','Paid to Media ');
+      if(value==='actual cost'||value==='التكلفة الفعلية')own.textContent=text('تكلفة التنفيذ ','Execution Cost ');
+    });
   }
 
   const baseRenderFinance=window.renderFinance;
   window.renderFinance=function(){
     if(typeof baseRenderFinance==='function')baseRenderFinance.apply(this,arguments);
-    renderFinanceOverview();
-    removeOutstandingFromRenderedUi();
+    renderCompanyFinanceOverview();
   };
 
   const baseRenderDashboard=window.renderDashboard;
   window.renderDashboard=function(){
     const result=typeof baseRenderDashboard==='function'?baseRenderDashboard.apply(this,arguments):undefined;
-    removeOutstandingFromRenderedUi();
+    renderCompanyDashboardFinance();
+    return result;
+  };
+
+  const baseWorkspace=window.renderProjectWorkspacePage;
+  window.renderProjectWorkspacePage=function(index,options){
+    const result=baseWorkspace.call(this,index,options);
+    normalizeProjectWorkspace(projects[index]);
     return result;
   };
 
   const baseRenderProjects=window.renderProjects;
   window.renderProjects=function(){
     const result=typeof baseRenderProjects==='function'?baseRenderProjects.apply(this,arguments):undefined;
-    removeOutstandingFromRenderedUi();
-    return result;
-  };
-
-  const baseRenderCompletedProjects=window.renderCompletedProjects;
-  window.renderCompletedProjects=function(){
-    const result=typeof baseRenderCompletedProjects==='function'?baseRenderCompletedProjects.apply(this,arguments):undefined;
-    removeOutstandingFromRenderedUi();
-    return result;
-  };
-
-  const baseRenderWork=window.renderWork;
-  window.renderWork=function(){
-    const result=typeof baseRenderWork==='function'?baseRenderWork.apply(this,arguments):undefined;
-    removeOutstandingFromRenderedUi();
-    return result;
-  };
-
-  function financialSnapshot(project){
-    if(!project)return null;
-    const f=calculateProjectFinancials(project);
-    return {
-      baseRevenue:f.baseRevenue,
-      companyPercent:f.companyPercent,
-      companyFee:f.companyFee,
-      vat:f.vat,
-      totalInvoice:f.totalInvoice,
-      paidAmount:f.paidAmount,
-      paymentDueDate:project.paymentDueDate||'',
-      actualCost:f.actualCost,
-      netProfit:f.netProfit
-    };
-  }
-
-  function changedFinancialFields(before,after){
-    if(!after)return [];
-    return Object.keys(after).filter(key=>String(before?.[key]??'')!==String(after[key]??''));
-  }
-
-  const baseSaveForm=window.saveForm;
-  window.saveForm=async function(event){
-    const form=event?.currentTarget||event?.target;
-    const isProject=form?.dataset?.type==='project';
-    const index=isProject&&form.dataset.editIndex!==''?Number(form.dataset.editIndex):null;
-    const beforeProject=isProject&&index!==null?{...projects[index]}:null;
-    const before=financialSnapshot(beforeProject);
-    const result=await baseSaveForm.apply(this,arguments);
-
-    if(isProject){
-      const submittedName=String(new FormData(form).get('name')||'');
-      const savedProject=index===null?projects[projects.length-1]:(projects[index]||projects.find(project=>project.name===submittedName));
-      const after=financialSnapshot(savedProject);
-      const changed=changedFinancialFields(before,after);
-      if(changed.length){
-        logActivity('finance',index===null?'created':'updated',savedProject?.name||'Project',{
-          project:savedProject?.name||'',
-          changedFields:changed,
-          previous:before,
-          current:after
-        });
-      }
-      if(savedProject&&after)window.generateFinancialNotifications();
-      scheduleCloudSave();
+    const p=portfolioLedger();
+    const overview=document.getElementById('projectOverviewKpis');
+    if(overview&&permission().finance){
+      overview.innerHTML=`
+        <article class="project-overview-card project-kpi-blue"><span>◆</span><div><small>${text('المشروعات النشطة','Active Projects')}</small><b>${projects.filter(project=>!['Completed','Archived'].includes(project.status)).length}</b></div></article>
+        <article class="project-overview-card project-kpi-green"><span>EGP</span><div><small>${text('إجمالي الفواتير','Total Invoices')}</small><b>${money(p.totalInvoice)}</b></div></article>
+        <article class="project-overview-card project-kpi-yellow"><span>↗</span><div><small>${text('المحول للميديا','Paid to Media')}</small><b>${money(p.mediaPaidAmount)}</b></div></article>
+        <article class="project-overview-card project-kpi-green"><span>▣</span><div><small>${text('رصيد حساب الشركة','Company Balance')}</small><b>${money(p.companyAccountBalance)}</b></div></article>`;
     }
     return result;
   };
 
-  window.generateFinancialNotifications=function(){
-    const now=new Date();
-    projects.forEach(project=>{
-      const f=calculateProjectFinancials(project);
-      const status=paymentStatus(f);
-      const fingerprint=[f.netProfit,f.paidAmount,f.totalInvoice,project.paymentDueDate||''].join('-');
-      if(f.isLoss){
-        const key=`financial-loss-${project.id||project.name}-${fingerprint}`;
-        if(!notifications.some(item=>item.key===key)){
-          notifications.unshift({id:key,key,title:text('تحذير مشروع خاسر','Loss project warning'),message:`${project.name}: ${money(f.netProfit)}`,target:permission().finance?'finance':'projects',type:'financial-loss',priority:'urgent',read:false,createdAt:new Date().toISOString()});
-        }
-      }
-      if(status.key!=='paid'&&project.paymentDueDate&&new Date(project.paymentDueDate+'T23:59:59')<now){
-        const key=`payment-overdue-${project.id||project.name}-${fingerprint}`;
-        if(!notifications.some(item=>item.key===key)){
-          notifications.unshift({id:key,key,title:text('موعد التحصيل متأخر','Payment due date passed'),message:`${project.name}: ${status.label}`,target:permission().finance?'finance':'projects',type:'payment-overdue',priority:'urgent',read:false,createdAt:new Date().toISOString()});
-        }
-      }
-    });
-    notifications=notifications.slice(0,300);
-    persistProfessionalState();
-  };
-
-  const baseRenderNotifications=window.renderNotifications;
-  window.renderNotifications=function(){
-    window.generateFinancialNotifications();
-    return baseRenderNotifications.apply(this,arguments);
-  };
-
-  const baseWorkspace=window.renderProjectWorkspacePage;
-  window.renderProjectWorkspacePage=function(index,options){
-    const result=baseWorkspace.call(this,index,options);
-    const project=projects[index];
-    const workspace=document.querySelector('#projectWorkspaceContent .project-workspace');
-    if(!project||!workspace)return result;
-    const f=calculateProjectFinancials(project);
-    const status=paymentStatus(f);
-    workspace.querySelectorAll('.project-financial-health').forEach(node=>node.remove());
-    const banner=document.createElement('div');
-    banner.className=`project-financial-health ${f.isLoss?'loss':'profit'} payment-${status.key}`;
-    banner.innerHTML=`<div><span class="eyebrow">${text('الحالة المالية','Financial health')}</span><b>${f.isLoss?text('المشروع خاسر','Project is at a loss'):text('المشروع رابح','Project is profitable')}</b><small>${status.label}</small></div><div><small>${text('صافي الربح','Net profit')}</small><strong>${money(f.netProfit)}</strong></div><div><small>${text('المبلغ المستلم','Paid Amount')}</small><strong>${money(f.paidAmount)}</strong><small>${text('من','of')} ${money(f.totalInvoice)}</small></div>`;
-    const head=workspace.querySelector('.workspace-head');
-    if(head)head.insertAdjacentElement('afterend',banner);
-    normalizeProjectWorkspaceFinance(project);
-    removeOutstandingFromRenderedUi();
-    requestAnimationFrame(()=>normalizeProjectWorkspaceFinance(project));
-    return result;
-  };
+  const observer=new MutationObserver(mutations=>{
+    mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{
+      if(node.nodeType===1)renameFinancialFormFields(node);
+    }));
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  renameFinancialFormFields();
 })();
