@@ -121,3 +121,55 @@
   #work .task-filters{grid-template-columns:1fr}
   #work .task-search-field{grid-column:auto}
 }
+
+
+/* Work task card overflow fix */
+#work .task-command-card{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:
+    "title title"
+    "project project"
+    "owner deadline"
+    "status status"
+    "actions actions";
+  gap:10px 12px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:14px;
+}
+#work .task-command-card .task-title-row{grid-area:title;min-width:0;margin:0}
+#work .task-command-card .task-card-title{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#work .task-command-card .task-project-line{grid-area:project;min-width:0;margin:0;overflow-wrap:anywhere}
+#work .task-command-card .task-owner-block{grid-area:owner;min-width:0;margin:0}
+#work .task-command-card .task-owner-block>div{min-width:0}
+#work .task-command-card .task-owner-block b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#work .task-command-card .command-deadline,
+#work .task-command-card .task-no-deadline{grid-area:deadline;min-width:0;margin:0;padding:9px;border:1px solid var(--border);border-radius:11px}
+#work .task-command-card .command-deadline{align-items:flex-start;flex-wrap:wrap}
+#work .task-command-card .command-deadline>div{min-width:0}
+#work .task-command-card .command-deadline b{white-space:normal;overflow-wrap:anywhere}
+#work .task-command-card .deadline-chip{max-width:100%;white-space:normal;text-align:center}
+#work .task-command-card .task-status-control{grid-area:status;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-width:0;margin:0;padding-top:10px}
+#work .task-command-card .task-status-control select{width:100%;min-width:0;max-width:100%}
+#work .task-command-card .task-actions{grid-area:actions;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0;margin:0}
+#work .task-command-card .task-actions .task-view-button{grid-column:1/-1}
+#work .task-command-card .task-actions button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#work .task-command-card .task-brief-preview,
+#work .task-command-card .task-info-chips,
+#work .task-command-card .task-reference-link{grid-column:1/-1;min-width:0;max-width:100%}
+@media(max-width:430px){
+  #work .task-command-card{
+    grid-template-columns:1fr;
+    grid-template-areas:
+      "title"
+      "project"
+      "owner"
+      "deadline"
+      "status"
+      "actions";
+  }
+  #work .task-command-card .task-actions{grid-template-columns:1fr}
+  #work .task-command-card .task-actions .task-view-button{grid-column:auto}
+}
