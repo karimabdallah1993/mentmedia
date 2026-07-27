@@ -2,7 +2,7 @@
 const translations={
  en:{
   "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","nav.completedProjects":"Completed Projects","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
-  "nav.tasks":"Tasks","nav.completedTasks":"Completed Tasks","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
+  "nav.tasks":"Tasks","nav.completedTasks":"Completed Tasks","nav.completedWork":"Completed Work","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
   "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
   "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
   "dashboard.financeSnapshot":"Financial Snapshot","actions.newProject":"+ New Project","actions.newTask":"+ New Task",
@@ -16,7 +16,7 @@ const translations={
  },
  ar:{
   "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","nav.completedProjects":"المشروعات المكتملة","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
-  "nav.tasks":"المهام","nav.completedTasks":"المهام المكتملة","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
+  "nav.tasks":"المهام","nav.completedTasks":"المهام المكتملة","nav.completedWork":"الأعمال المكتملة","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
   "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
   "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
   "dashboard.financeSnapshot":"ملخص مالي","actions.newProject":"+ مشروع جديد","actions.newTask":"+ مهمة جديدة",
@@ -135,18 +135,17 @@ const DEFAULT_USERS=[
  {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
 ];
 const ROLE_PERMISSIONS={
- Admin:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
- Staff:{pages:['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Admin:{pages:['dashboard','roadmap','projects','tasks','completedWork','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['dashboard','roadmap','projects','tasks','completedWork','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['dashboard','roadmap','projects','tasks','completedWork','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
  Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
 };
 const ACCESS_PAGES=[
  {id:'dashboard',label:'Dashboard'},
  {id:'roadmap',label:'40-Day Roadmap'},
  {id:'projects',label:'Projects'},
- {id:'completedProjects',label:'Completed Projects'},
  {id:'tasks',label:'Tasks'},
- {id:'completedTasks',label:'Completed Tasks'},
+ {id:'completedWork',label:'Completed Work'},
  {id:'crm',label:'CRM'},
  {id:'vendors',label:'Vendors'},
  {id:'equipment',label:'Equipment'},
@@ -166,7 +165,9 @@ function permission(){
  if(!currentUser)return {pages:[],edit:false,finance:false,manageUsers:false};
  const base=ROLE_PERMISSIONS[currentUser.role]||ROLE_PERMISSIONS.Freelancer;
  const savedPages=Array.isArray(currentUser.permissions)
-   ? currentUser.permissions.filter(page=>ACCESS_PAGES.some(item=>item.id===page))
+   ? [...new Set(currentUser.permissions
+      .map(page=>['completedProjects','completedTasks'].includes(page)?'completedWork':page)
+      .filter(page=>ACCESS_PAGES.some(item=>item.id===page)))]
    : [];
 
  // Admin must never lose the sidebar because of an old or empty permissions value.
@@ -860,9 +861,8 @@ function renderCurrentPage(id){
    dashboard:()=>renderDashboard(),
    roadmap:()=>renderRoadmap(),
    projects:()=>renderProjects(),
-   completedProjects:()=>renderCompletedProjects(),
    tasks:()=>renderTasks(),
-   completedTasks:()=>renderCompletedTasks(),
+   completedWork:()=>renderCompletedWork(),
    crm:()=>renderCRM(),
    vendors:()=>renderVendors(),
    equipment:()=>renderEquipment(),
@@ -881,9 +881,8 @@ const PAGE_SUBTITLES={
  roadmap:['Department development plan','خطة تطوير القسم'],
  crm:['Clients, brand information and project history','العملاء والهوية وسجل المشروعات'],
  projects:['Active project pipeline and delivery status','المشروعات النشطة ومراحل التنفيذ والتسليم'],
- completedProjects:['Delivered projects and completion history','المشروعات المنتهية وسجل التسليم'],
  tasks:['Active team assignments and production deadlines','مهام الفريق النشطة ومواعيد الإنتاج والتسليم'],
- completedTasks:['Delivered tasks grouped by project','المهام المنتهية مرتبة حسب المشروع'],
+ completedWork:['Completed projects and delivered tasks','المشروعات والمهام المكتملة'],
  calendar:['Shoots, meetings and delivery calendar','تقويم التصوير والاجتماعات والتسليم'],
  vendors:['Supplier network and performance','شبكة الموردين وتقييم الأداء'],
  equipment:['Inventory, availability and asset value','الجرد وحالة المعدات وقيمة الأصول'],
@@ -983,6 +982,12 @@ function handleRoute({replace=false}={}){
    if(index>=0)return renderTaskWorkspacePage(index,{skipHistory:true});
    return navigateTo('tasks',{replace:true});
  }
+ if(['completedProjects','completedTasks'].includes(parts[0])){
+   const tab=parts[0]==='completedTasks'?'tasks':'projects';
+   navigateTo('completedWork',{skipHistory:true,replace});
+   switchCompletedWorkTab(tab);
+   return;
+ }
  const requested=parts[0]||'dashboard';
  navigateTo(canAccess(requested)?requested:(canAccess('dashboard')?'dashboard':permission().pages[0]),{skipHistory:true,replace});
 }
@@ -990,7 +995,7 @@ function handleRoute({replace=false}={}){
 window.addEventListener('popstate',()=>handleRoute());
 
 function renderAll(){
- ['dashboard','roadmap','projects','completedProjects','tasks','completedTasks','crm','vendors','equipment','finance','reports','calendar','activity','users']
+ ['dashboard','roadmap','projects','tasks','completedWork','crm','vendors','equipment','finance','reports','calendar','activity','users']
    .forEach(id=>renderCurrentPage(id));
  applyPermissions();
  applyLanguage();
@@ -1313,16 +1318,45 @@ function setProjectCompletion(index,completed=true){
  addNotification(
   completed?(currentLang==='ar'?'تم إغلاق المشروع':'Project completed'):(currentLang==='ar'?'تمت إعادة فتح المشروع':'Project reopened'),
   project.name||'Project',
-  completed?'completedProjects':'projects',
+  completed?'completedWork':'projects',
   {type:'project',priority:completed?'normal':'high'}
  );
  renderAll();
- navigateTo(completed?'completedProjects':'projects');
+ if(completed){navigateTo('completedWork');switchCompletedWorkTab('projects')}
+ else navigateTo('projects');
 }
 function projectStageProgress(status){
  return ({Planning:18,'To Do':18,'In Progress':55,Review:82,Completed:100})[status]??32;
 }
 function projectStatusClass(status){return String(status||'planning').toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+
+
+function switchCompletedWorkTab(tab='projects',button){
+ const page=document.getElementById('completedWork');
+ if(!page)return;
+ const selected=tab==='tasks'?'tasks':'projects';
+ localStorage.setItem('ment_completed_work_tab',selected);
+ page.querySelectorAll('[data-completed-tab]').forEach(item=>item.classList.toggle('active',item.dataset.completedTab===selected));
+ page.querySelectorAll('[data-completed-panel]').forEach(panel=>{
+  const active=panel.dataset.completedPanel===selected;
+  panel.classList.toggle('active',active);
+  panel.hidden=!active;
+ });
+ const selectedButton=button||page.querySelector(`[data-completed-tab="${selected}"]`);
+ selectedButton?.focus({preventScroll:true});
+}
+
+function renderCompletedWork(){
+ renderCompletedProjects();
+ renderCompletedTasks();
+ const projectsCount=projects.filter(project=>project.status==='Completed').length;
+ const tasksCount=userManagedTasks().filter(task=>task.status==='Completed').length;
+ const projectCount=document.getElementById('completedProjectsTabCount');
+ const taskCount=document.getElementById('completedTasksTabCount');
+ if(projectCount)projectCount.textContent=projectsCount;
+ if(taskCount)taskCount.textContent=tasksCount;
+ switchCompletedWorkTab(localStorage.getItem('ment_completed_work_tab')||'projects');
+}
 
 function renderCompletedProjects(){
  const cards=document.getElementById('completedProjectCards');
@@ -1332,6 +1366,7 @@ function renderCompletedProjects(){
  const clientSelect=document.getElementById('completedProjectClientFilter');
  const query=String(searchInput?.value||'').trim().toLowerCase();
  const completed=projects.map((project,index)=>({project,index})).filter(({project})=>project.status==='Completed');
+ const tabCount=document.getElementById('completedProjectsTabCount');if(tabCount)tabCount.textContent=completed.length;
  const clientNames=[...new Set(completed.map(({project})=>String(project.client||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const previousClient=clientSelect?.value||'all';
  if(clientSelect){
@@ -1504,6 +1539,7 @@ function renderCompletedTasks(){
  const projectSelect=document.getElementById('completedTaskProjectFilter');
  const ownerSelect=document.getElementById('completedTaskOwnerFilter');
  const completed=userManagedTasks().filter(task=>task.status==='Completed');
+ const tabCount=document.getElementById('completedTasksTabCount');if(tabCount)tabCount.textContent=completed.length;
  const projectNames=[...new Set(completed.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const ownerNames=[...new Set(completed.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all';
@@ -1718,12 +1754,12 @@ function moveTask(id,status){
    addNotification(
      currentLang==='ar'?'تم تغيير حالة المهمة':'Task status changed',
      `${task.title}: ${previous} → ${task.status}`,
-     task.status==='Completed'?'completedTasks':'tasks',
+     task.status==='Completed'?'completedWork':'tasks',
      {type:'task-status',priority:task.status==='Completed'?'normal':'high',taskId:task.id}
    );
  }
- if(task.status==='Completed')navigateTo('completedTasks');
- else if(document.getElementById('completedTasks')?.classList.contains('active'))navigateTo('tasks');
+ if(task.status==='Completed'){navigateTo('completedWork');switchCompletedWorkTab('tasks')}
+ else if(document.getElementById('completedWork')?.classList.contains('active'))navigateTo('tasks');
  else renderTasks();
  if(document.getElementById('dashboard')?.classList.contains('active'))renderDashboard();
 }
