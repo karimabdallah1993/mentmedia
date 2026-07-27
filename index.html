@@ -45,8 +45,7 @@
     <button class="nav" data-page="roadmap" data-i18n="nav.roadmap">40-Day Roadmap</button>
     <span class="nav-section-title" data-i18n="navSection.operations">Operations</span>
     <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
-    <button class="nav" data-page="projects" data-i18n="nav.projects">Projects</button>
-    <button class="nav" data-page="tasks" data-i18n="nav.tasks">Tasks</button>
+    <button class="nav" data-page="work" data-i18n="nav.work">Work</button>
     <button class="nav" data-page="completedWork" data-i18n="nav.completedWork">Completed Work</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
@@ -133,7 +132,26 @@
   <div id="roadmapList" class="roadmap-list"></div>
 </section>
 
-<section id="projects" class="page">
+<section id="work" class="page work-command-page">
+  <div class="work-command-header">
+    <div><span class="eyebrow">Operations</span><h2>Work Command Center</h2><p>Projects and tasks in one workspace, clearly labeled and connected.</p></div>
+    <div class="work-command-actions"><button class="primary" type="button" onclick="openModal('project')">+ New Project</button><button class="iconbtn" type="button" onclick="openModal('task')">+ New Task</button></div>
+  </div>
+  <div class="work-tabs" role="tablist">
+    <button class="work-tab active" type="button" data-work-tab="all" onclick="switchWorkTab('all',this)">All Work <span id="allWorkTabCount">0</span></button>
+    <button class="work-tab" type="button" data-work-tab="projects" onclick="switchWorkTab('projects',this)">Projects <span id="activeProjectsTabCount">0</span></button>
+    <button class="work-tab" type="button" data-work-tab="tasks" onclick="switchWorkTab('tasks',this)">Tasks <span id="activeTasksTabCount">0</span></button>
+  </div>
+  <div class="work-panel active" data-work-panel="all">
+    <div class="work-unified-controls">
+      <label class="project-search-field"><span>⌕</span><input id="allWorkSearch" type="search" placeholder="Search project, task, client or assignee..." oninput="renderUnifiedWork()"></label>
+      <select id="allWorkTypeFilter" onchange="renderUnifiedWork()"><option value="all">Projects & Tasks</option><option value="project">Projects</option><option value="task">Tasks</option></select>
+    </div>
+    <div class="work-unified-kpis" id="workUnifiedKpis"></div>
+    <div class="work-unified-list" id="workUnifiedList"></div>
+  </div>
+  <div class="work-panel" data-work-panel="projects" hidden>
+    
   <div class="projects-command-head">
     <div><span class="eyebrow">Operations</span><h2>Project Command Center</h2><p>Track delivery, financial health and the next action for every project.</p></div>
     <button class="primary project-new-button" type="button" onclick="openModal('project')"><span data-i18n="actions.newProject">+ New Project</span></button>
@@ -148,6 +166,28 @@
     </div>
   </div>
   <div class="projects-grid" id="projectCards"></div>
+
+  </div>
+  <div class="work-panel" data-work-panel="tasks" hidden>
+    
+  <div id="taskMessage" class="task-message" role="status" aria-live="polite"></div>
+  <div class="tasks-command-head">
+    <div><span class="eyebrow">Production</span><h2>Task Command Center</h2><p>Plan assignments, monitor deadlines and move work through delivery.</p></div>
+    <button class="primary task-new-button" id="newTaskBtn" type="button"><span data-i18n="actions.newTask">+ New Task</span></button>
+  </div>
+  <div class="task-overview-kpis" id="taskOverviewKpis"></div>
+  <div class="task-controlbar">
+    <div class="task-filter-copy"><b>Production Board</b><small id="taskResultsLabel">All tasks</small></div>
+    <div class="task-filters">
+      <label class="task-search-field"><span>⌕</span><input id="taskSearch" type="search" placeholder="Search task, project, assignee or brief..." oninput="renderTasks()"></label>
+      <select id="taskProjectFilter" onchange="renderTasks()" aria-label="Filter tasks by project"><option value="all">All projects</option></select>
+      <select id="taskOwnerFilter" onchange="renderTasks()" aria-label="Filter tasks by assignee"><option value="all">All assignees</option></select>
+      <select id="taskPriorityFilter" onchange="renderTasks()" aria-label="Filter tasks by priority"><option value="all">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
+    </div>
+  </div>
+  <div class="kanban" id="taskBoard"></div>
+
+  </div>
 </section>
 
 <section id="completedWork" class="page completed-work-page">
@@ -195,25 +235,6 @@
 
 <section id="projectWorkspace" class="page page-workspace" aria-labelledby="projectWorkspaceTitle">
   <div id="projectWorkspaceContent"></div>
-</section>
-
-<section id="tasks" class="page">
-  <div id="taskMessage" class="task-message" role="status" aria-live="polite"></div>
-  <div class="tasks-command-head">
-    <div><span class="eyebrow">Production</span><h2>Task Command Center</h2><p>Plan assignments, monitor deadlines and move work through delivery.</p></div>
-    <button class="primary task-new-button" id="newTaskBtn" type="button"><span data-i18n="actions.newTask">+ New Task</span></button>
-  </div>
-  <div class="task-overview-kpis" id="taskOverviewKpis"></div>
-  <div class="task-controlbar">
-    <div class="task-filter-copy"><b>Production Board</b><small id="taskResultsLabel">All tasks</small></div>
-    <div class="task-filters">
-      <label class="task-search-field"><span>⌕</span><input id="taskSearch" type="search" placeholder="Search task, project, assignee or brief..." oninput="renderTasks()"></label>
-      <select id="taskProjectFilter" onchange="renderTasks()" aria-label="Filter tasks by project"><option value="all">All projects</option></select>
-      <select id="taskOwnerFilter" onchange="renderTasks()" aria-label="Filter tasks by assignee"><option value="all">All assignees</option></select>
-      <select id="taskPriorityFilter" onchange="renderTasks()" aria-label="Filter tasks by priority"><option value="all">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
-    </div>
-  </div>
-  <div class="kanban" id="taskBoard"></div>
 </section>
 
 <section id="taskWorkspace" class="page page-workspace" aria-labelledby="taskWorkspaceTitle">
