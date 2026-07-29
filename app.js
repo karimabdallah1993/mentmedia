@@ -2489,6 +2489,8 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
 
    return `<label>${f[1]}<input name="${f[0]}" type="${f[2]||'text'}" value="${value}" ${required}></label>`;
  }).join('')+(type==='project'?`<div id="projectFinancePreview" class="project-form-finance-preview detail-kpis" aria-live="polite"></div>`:'')+`<div class="modal-form-actions"><button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button><button class="iconbtn" type="button" onclick="closeModal()">${currentLang==='ar'?'إلغاء':'Cancel'}</button></div>`;
+ form.oninput=null;
+ form.onchange=null;
  if(type==='project'){
    const updateProjectFinancePreview=()=>{
      const values=Object.fromEntries(new FormData(form).entries());
@@ -2507,8 +2509,8 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
        <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
        ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من السعر المرسل للعميل.':'Department cost exceeds the client price.'}</span></div>`:''}`;
    };
-   form.addEventListener('input',updateProjectFinancePreview);
-   form.addEventListener('change',updateProjectFinancePreview);
+   form.oninput=updateProjectFinancePreview;
+   form.onchange=updateProjectFinancePreview;
    updateProjectFinancePreview();
  }
  form.onsubmit=saveForm;
