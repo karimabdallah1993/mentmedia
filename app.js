@@ -12,7 +12,7 @@ const translations={
   "status.Planning":"Planning","status.In Progress":"In Progress","status.Review":"Review","status.Completed":"Completed","status.To Do":"To Do",
   "common.week":"Week","common.day":"Day","common.deliverable":"Deliverable","common.revenue":"revenue","common.cost":"cost","common.profit":"profit",
   "message.allCompleted":"All roadmap tasks completed.","language":"العربية",
-  "finance.totalCost":"Internal Department Cost","finance.suggestedPrice":"Client Price","finance.expectedProfit":"Company Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Client Price","table.companyPercent":"Legacy Company %","table.vat":"VAT 14%","table.totalRevenue":"Total","table.cost":"Department Cost","table.profit":"Company Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.workLink":"Work Link","table.costFrom":"Cost From","table.costTo":"Cost To","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Price","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Client Price","form.companyPercent":"Legacy Company Percentage %","form.addVat":"Add VAT 14%?","form.actualCost":"Department Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.dueTime":"Due Time","form.mentionEmail":"Mention by Email","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.workLink":"Work Link","form.costFrom":"Cost From","form.costTo":"Cost To","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Price","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
+  "finance.totalCost":"Internal Department Cost","finance.suggestedPrice":"Client Price","finance.expectedProfit":"Company Profit","table.project":"Project","table.client":"Client","table.type":"Type","table.projectDate":"Project Date","table.brief":"Brief","table.status":"Status","table.revenue":"Client Price","table.companyPercent":"Company Markup %","table.vat":"VAT 14%","table.totalRevenue":"Total","table.cost":"Department Cost","table.profit":"Company Profit","table.name":"Name","table.category":"Category","table.phone":"Phone","table.workLink":"Work Link","table.costFrom":"Cost From","table.costTo":"Cost To","table.rating":"Rating","table.assetId":"Asset ID","table.equipment":"Equipment","table.condition":"Condition","table.assignedTo":"Assigned To","table.location":"Location","table.acquisitionDate":"Acquisition Date","table.assetValue":"Asset Value","table.additions":"Price","finance.crewCost":"Crew Cost","finance.equipmentCost":"Equipment Cost","finance.transportation":"Transportation","finance.postProduction":"Post-production","finance.margin":"Profit Margin %","actions.calculate":"Calculate","actions.exportJson":"Export JSON","actions.importJson":"Import JSON","actions.resetData":"Reset Demo Data","data.recovery":"Data Recovery","data.recoveryHelp":"Use these options only if your data does not appear after updating the website.","data.restoreBrowser":"Restore Browser Data to Cloud","data.restoreSnapshot":"Restore Saved Snapshot","form.projectName":"Project Name","form.client":"Client","form.projectType":"Project Type","form.projectDate":"Project Date","form.projectBrief":"Project Brief","form.status":"Status","form.revenue":"Client Price","form.companyPercent":"Company Markup %","form.addVat":"Add VAT 14%?","form.actualCost":"Department Cost","form.taskTitle":"Task Title","form.project":"Project","form.owner":"Owner","form.dueDate":"Due Date","form.dueTime":"Due Time","form.mentionEmail":"Mention by Email","form.description":"Description","form.vendorName":"Vendor Name","form.category":"Category","form.phone":"Phone","form.workLink":"Work Link","form.costFrom":"Cost From","form.costTo":"Cost To","form.rating":"Rating 1-5","form.equipmentName":"Equipment Name","form.assetId":"Asset ID","form.condition":"Condition","form.assignedTo":"Assigned To","form.location":"Location","form.acquisitionDate":"Acquisition Date","form.assetValue":"Asset Value","form.additions":"Price","form.save":"Save","form.saveChanges":"Save Changes","form.saveTask":"Save Task","form.newProject":"New Project","form.newTask":"New Task","form.newVendor":"New Vendor","form.newEquipment":"New Equipment","reports.monthlyPerformance":"Monthly Performance","reports.projectPerformance":"Project Performance","reports.vendorPerformance":"Vendor Performance","reports.roadmapPerformance":"Roadmap Performance","reports.completedProjects":"Completed Projects","reports.avgMargin":"Average Margin","reports.topVendor":"Top Vendor","reports.roadmapDone":"Roadmap Completed"
  },
  ar:{
   "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","nav.completedProjects":"المشروعات المكتملة","nav.work":"التشغيل","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
@@ -26,7 +26,7 @@ const translations={
   "status.Planning":"تخطيط","status.In Progress":"قيد التنفيذ","status.Review":"مراجعة","status.Completed":"مكتمل","status.To Do":"لم يبدأ",
   "common.week":"الأسبوع","common.day":"اليوم","common.deliverable":"المخرج المطلوب","common.revenue":"إيرادات","common.cost":"تكلفة","common.profit":"ربح",
   "message.allCompleted":"تم الانتهاء من جميع مهام الخطة.","language":"English",
-  "finance.totalCost":"تكلفة القسم الداخلية","finance.suggestedPrice":"السعر المرسل للعميل","finance.expectedProfit":"مكسب الشركة","table.project":"المشروع","table.client":"العميل","table.type":"النوع","table.projectDate":"تاريخ المشروع","table.brief":"البريف","table.status":"الحالة","table.revenue":"السعر المرسل للعميل","table.companyPercent":"نسبة الشركة القديمة %","table.vat":"ضريبة 14%","table.totalRevenue":"الإجمالي","table.cost":"تكلفة القسم للشركة","table.profit":"مكسب الشركة","table.name":"الاسم","table.category":"التصنيف","table.phone":"الهاتف","table.workLink":"رابط الأعمال","table.costFrom":"التكلفة من","table.costTo":"التكلفة إلى","table.rating":"التقييم","table.assetId":"كود المعدة","table.equipment":"المعدة","table.condition":"الحالة الفنية","table.assignedTo":"مُسند إلى","table.location":"الموقع","table.acquisitionDate":"تاريخ الاستحواذ","table.assetValue":"قيمة الأصل","table.additions":"السعر","finance.crewCost":"تكلفة الفريق","finance.equipmentCost":"تكلفة المعدات","finance.transportation":"الانتقالات","finance.postProduction":"ما بعد الإنتاج","finance.margin":"هامش الربح %","actions.calculate":"احسب","actions.exportJson":"تصدير JSON","actions.importJson":"استيراد JSON","actions.resetData":"إعادة ضبط البيانات","data.recovery":"استعادة البيانات","data.recoveryHelp":"استخدم هذه الخيارات فقط إذا لم تظهر بياناتك بعد تحديث الموقع.","data.restoreBrowser":"استعادة بيانات المتصفح إلى السحابة","data.restoreSnapshot":"استعادة النسخة المحفوظة","form.projectName":"اسم المشروع","form.client":"العميل","form.projectType":"نوع المشروع","form.projectDate":"تاريخ المشروع","form.projectBrief":"بريف المشروع","form.status":"الحالة","form.revenue":"السعر المرسل للعميل","form.companyPercent":"نسبة الشركة القديمة %","form.addVat":"إضافة ضريبة 14%؟","form.actualCost":"تكلفة القسم للشركة","form.taskTitle":"اسم المهمة","form.project":"المشروع","form.owner":"المسؤول","form.dueDate":"تاريخ التسليم","form.dueTime":"وقت التسليم","form.mentionEmail":"إرسال تنبيه إلى البريد","form.description":"الوصف","form.vendorName":"اسم المورد","form.category":"التصنيف","form.phone":"الهاتف","form.workLink":"رابط الأعمال","form.costFrom":"التكلفة من","form.costTo":"التكلفة إلى","form.rating":"التقييم من 1 إلى 5","form.equipmentName":"اسم المعدة","form.assetId":"كود المعدة","form.condition":"الحالة الفنية","form.assignedTo":"مُسند إلى","form.location":"الموقع","form.acquisitionDate":"تاريخ الاستحواذ","form.assetValue":"قيمة الأصل","form.additions":"السعر","form.save":"حفظ","form.saveChanges":"حفظ التعديلات","form.saveTask":"حفظ المهمة","form.newProject":"مشروع جديد","form.newTask":"مهمة جديدة","form.newVendor":"مورد جديد","form.newEquipment":"معدة جديدة","reports.monthlyPerformance":"الأداء الشهري","reports.projectPerformance":"أداء المشروعات","reports.vendorPerformance":"أداء الموردين","reports.roadmapPerformance":"أداء خطة الـ40 يوم","reports.completedProjects":"المشروعات المكتملة","reports.avgMargin":"متوسط هامش الربح","reports.topVendor":"أفضل مورد","reports.roadmapDone":"المهام المكتملة من الخطة"
+  "finance.totalCost":"تكلفة القسم الداخلية","finance.suggestedPrice":"السعر المرسل للعميل","finance.expectedProfit":"مكسب الشركة","table.project":"المشروع","table.client":"العميل","table.type":"النوع","table.projectDate":"تاريخ المشروع","table.brief":"البريف","table.status":"الحالة","table.revenue":"السعر المرسل للعميل","table.companyPercent":"نسبة الشركة %","table.vat":"ضريبة 14%","table.totalRevenue":"الإجمالي","table.cost":"تكلفة القسم للشركة","table.profit":"مكسب الشركة","table.name":"الاسم","table.category":"التصنيف","table.phone":"الهاتف","table.workLink":"رابط الأعمال","table.costFrom":"التكلفة من","table.costTo":"التكلفة إلى","table.rating":"التقييم","table.assetId":"كود المعدة","table.equipment":"المعدة","table.condition":"الحالة الفنية","table.assignedTo":"مُسند إلى","table.location":"الموقع","table.acquisitionDate":"تاريخ الاستحواذ","table.assetValue":"قيمة الأصل","table.additions":"السعر","finance.crewCost":"تكلفة الفريق","finance.equipmentCost":"تكلفة المعدات","finance.transportation":"الانتقالات","finance.postProduction":"ما بعد الإنتاج","finance.margin":"هامش الربح %","actions.calculate":"احسب","actions.exportJson":"تصدير JSON","actions.importJson":"استيراد JSON","actions.resetData":"إعادة ضبط البيانات","data.recovery":"استعادة البيانات","data.recoveryHelp":"استخدم هذه الخيارات فقط إذا لم تظهر بياناتك بعد تحديث الموقع.","data.restoreBrowser":"استعادة بيانات المتصفح إلى السحابة","data.restoreSnapshot":"استعادة النسخة المحفوظة","form.projectName":"اسم المشروع","form.client":"العميل","form.projectType":"نوع المشروع","form.projectDate":"تاريخ المشروع","form.projectBrief":"بريف المشروع","form.status":"الحالة","form.revenue":"السعر المرسل للعميل","form.companyPercent":"نسبة الشركة %","form.addVat":"إضافة ضريبة 14%؟","form.actualCost":"تكلفة القسم للشركة","form.taskTitle":"اسم المهمة","form.project":"المشروع","form.owner":"المسؤول","form.dueDate":"تاريخ التسليم","form.dueTime":"وقت التسليم","form.mentionEmail":"إرسال تنبيه إلى البريد","form.description":"الوصف","form.vendorName":"اسم المورد","form.category":"التصنيف","form.phone":"الهاتف","form.workLink":"رابط الأعمال","form.costFrom":"التكلفة من","form.costTo":"التكلفة إلى","form.rating":"التقييم من 1 إلى 5","form.equipmentName":"اسم المعدة","form.assetId":"كود المعدة","form.condition":"الحالة الفنية","form.assignedTo":"مُسند إلى","form.location":"الموقع","form.acquisitionDate":"تاريخ الاستحواذ","form.assetValue":"قيمة الأصل","form.additions":"السعر","form.save":"حفظ","form.saveChanges":"حفظ التعديلات","form.saveTask":"حفظ المهمة","form.newProject":"مشروع جديد","form.newTask":"مهمة جديدة","form.newVendor":"مورد جديد","form.newEquipment":"معدة جديدة","reports.monthlyPerformance":"الأداء الشهري","reports.projectPerformance":"أداء المشروعات","reports.vendorPerformance":"أداء الموردين","reports.roadmapPerformance":"أداء خطة الـ40 يوم","reports.completedProjects":"المشروعات المكتملة","reports.avgMargin":"متوسط هامش الربح","reports.topVendor":"أفضل مورد","reports.roadmapDone":"المهام المكتملة من الخطة"
  }
 };
 const roadmapArabic={
@@ -727,10 +727,16 @@ function legacyDepartmentCost(project={}){
  if(hasProjectMoneyValue(project,'paidAmount'))return Number(project.paidAmount||0);
  return Number(project.cost||0);
 }
+function deriveCompanyMarkupPercent(clientPrice,departmentCost){
+ const cost=Number(departmentCost||0);
+ if(cost<=0)return 0;
+ return roundProjectMoney((Number(clientPrice||0)-cost)/cost*100);
+}
 function migrateProjectFinancialModel(project={}){
  const clientPrice=legacyClientPrice(project);
  const departmentCost=legacyDepartmentCost(project);
- return {projectDate:'',brief:'',addVat:false,...project,clientPrice,departmentCost};
+ const companyMarkupPercent=deriveCompanyMarkupPercent(clientPrice,departmentCost);
+ return {projectDate:'',brief:'',addVat:false,...project,clientPrice,departmentCost,companyMarkupPercent,companyPercent:companyMarkupPercent};
 }
 function calculateProjectFinancials(project={}){
  const clientPrice=roundProjectMoney(Math.max(0,legacyClientPrice(project)));
@@ -739,20 +745,21 @@ function calculateProjectFinancials(project={}){
  const vat=roundProjectMoney(vatEnabled?clientPrice*PROJECT_VAT_RATE:0);
  const totalInvoice=roundProjectMoney(clientPrice+vat);
  const companyProfit=roundProjectMoney(clientPrice-departmentCost);
+ const companyMarkupPercent=deriveCompanyMarkupPercent(clientPrice,departmentCost);
  const profitMargin=clientPrice?companyProfit/clientPrice*100:0;
  return {
-  clientPrice,departmentCost,departmentAllocation:departmentCost,companyProfit,
+  clientPrice,departmentCost,departmentAllocation:departmentCost,companyProfit,companyMarkupPercent,
   vatEnabled,vat,totalInvoice,profitMargin,isLoss:companyProfit<0,
   baseRevenue:clientPrice,revenueBeforeVat:clientPrice,actualCost:departmentCost,
-  netProfit:companyProfit,companyPercent:0,companyFee:0,paidAmount:departmentCost,outstanding:0
+  netProfit:companyProfit,companyPercent:companyMarkupPercent,companyFee:companyProfit,paidAmount:departmentCost,outstanding:0
  };
 }
 const projectClientPrice=p=>calculateProjectFinancials(p).clientPrice;
 const projectDepartmentCost=p=>calculateProjectFinancials(p).departmentCost;
 const projectCompanyProfit=p=>calculateProjectFinancials(p).companyProfit;
 const projectBaseRevenue=projectClientPrice;
-const projectCompanyPercent=()=>0;
-const projectCompanyFee=()=>0;
+const projectCompanyPercent=p=>calculateProjectFinancials(p).companyMarkupPercent;
+const projectCompanyFee=projectCompanyProfit;
 const projectSubtotal=projectClientPrice;
 const projectVat=p=>calculateProjectFinancials(p).vat;
 const projectTotal=p=>calculateProjectFinancials(p).totalInvoice;
@@ -2247,14 +2254,15 @@ function renderFinance(){
 
 function exportReportsXLSX(){
  if(typeof XLSX==='undefined'){alert(currentLang==='ar'?'تعذر تحميل مكتبة Excel. تأكد من اتصال الإنترنت ثم أعد المحاولة.':'Excel library could not be loaded. Check your internet connection and try again.');return;}
- const headers=['Project','Client','Type','Project Date','Status','Internal Department Cost','Client Price','VAT 14%','Total Client Invoice','Company Profit','Company Margin %','Financial Status'];
- const rows=projects.map(p=>{const f=calculateProjectFinancials(p);return [p.name||'',p.client||'',p.type||'',p.projectDate||'',p.status||'',f.departmentCost,f.clientPrice,f.vat,f.totalInvoice,f.companyProfit,f.profitMargin/100,f.isLoss?'LOSS':'PROFIT'];});
+ const headers=['Project','Client','Type','Project Date','Status','Internal Department Cost','Client Price','VAT 14%','Total Client Invoice','Company Profit','Company Markup %','Company Margin %','Financial Status'];
+ const rows=projects.map(p=>{const f=calculateProjectFinancials(p);return [p.name||'',p.client||'',p.type||'',p.projectDate||'',p.status||'',f.departmentCost,f.clientPrice,f.vat,f.totalInvoice,f.companyProfit,f.companyMarkupPercent/100,f.profitMargin/100,f.isLoss?'LOSS':'PROFIT'];});
  const totals=projects.reduce((sum,p)=>{const f=calculateProjectFinancials(p);sum.departmentCost+=f.departmentCost;sum.clientPrice+=f.clientPrice;sum.vat+=f.vat;sum.totalInvoice+=f.totalInvoice;sum.companyProfit+=f.companyProfit;return sum;},{departmentCost:0,clientPrice:0,vat:0,totalInvoice:0,companyProfit:0});
+ const totalMarkup=totals.departmentCost?totals.companyProfit/totals.departmentCost:0;
  const totalMargin=totals.clientPrice?totals.companyProfit/totals.clientPrice:0;
- const data=[headers,...rows,[],['TOTAL','','','','',totals.departmentCost,totals.clientPrice,totals.vat,totals.totalInvoice,totals.companyProfit,totalMargin,totals.companyProfit<0?'LOSS':'PROFIT']];
+ const data=[headers,...rows,[],['TOTAL','','','','',totals.departmentCost,totals.clientPrice,totals.vat,totals.totalInvoice,totals.companyProfit,totalMarkup,totalMargin,totals.companyProfit<0?'LOSS':'PROFIT']];
  const sheet=XLSX.utils.aoa_to_sheet(data);
- sheet['!cols']=[{wch:30},{wch:20},{wch:20},{wch:14},{wch:14},{wch:22},{wch:18},{wch:14},{wch:20},{wch:18},{wch:18},{wch:18}];
- sheet['!autofilter']={ref:`A1:L${Math.max(1,rows.length+1)}`};sheet['!freeze']={xSplit:0,ySplit:1};
+ sheet['!cols']=[{wch:30},{wch:20},{wch:20},{wch:14},{wch:14},{wch:22},{wch:18},{wch:14},{wch:20},{wch:18},{wch:18},{wch:18},{wch:18}];
+ sheet['!autofilter']={ref:`A1:M${Math.max(1,rows.length+1)}`};sheet['!freeze']={xSplit:0,ySplit:1};
  ['F','G','H','I','J'].forEach(col=>{for(let row=2;row<=data.length;row++){const cell=sheet[`${col}${row}`];if(cell&&typeof cell.v==='number')cell.z='#,##0.00 "EGP"';}});
  for(let row=2;row<=data.length;row++){const cell=sheet[`K${row}`];if(cell&&typeof cell.v==='number')cell.z='0.00%';}
  const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,sheet,'Projects Report');XLSX.writeFile(workbook,`Ment_Projects_Report_${new Date().toISOString().slice(0,10)}.xlsx`,{compression:true});
@@ -2335,6 +2343,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['brief','Project Brief','textarea'],
  ['status','Status','project-status'],
  ['departmentCost',currentLang==='ar'?'تكلفة القسم للشركة':'Internal Department Cost','number'],
+ ['companyMarkupPercent',currentLang==='ar'?'نسبة الشركة %':'Company Markup %','number'],
  ['clientPrice',currentLang==='ar'?'السعر المرسل للعميل':'Client Price','number'],
  ['addVat',tr('form.addVat'),'vat-select'],
  ['paymentDueDate',currentLang==='ar'?'موعد الدفع':'Payment Due Date','date']
@@ -2385,7 +2394,10 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
   ? (type==='task'?(currentLang==='ar'?'تعديل التاسك':'Edit Task'):(currentLang==='ar'?'تعديل ':'Edit ')+defs[type][0])
   : defs[type][0];
  let source=null;
- if(type==='project')source=projects[editIndex];
+ if(type==='project'){
+   source=projects[editIndex];
+   if(source){const financials=calculateProjectFinancials(source);source={...source,companyMarkupPercent:financials.companyMarkupPercent};}
+ }
  if(type==='client')source=clients[editIndex];
  if(type==='vendor'){
    source=vendors[editIndex];
@@ -2492,21 +2504,48 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  form.oninput=null;
  form.onchange=null;
  if(type==='project'){
-   const updateProjectFinancePreview=()=>{
+   const updateProjectFinancePreview=(event)=>{
+     const costInput=form.elements.namedItem('departmentCost');
+     const markupInput=form.elements.namedItem('companyMarkupPercent');
+     const clientInput=form.elements.namedItem('clientPrice');
+     const departmentCost=Math.max(0,Number(costInput?.value||0));
+     if(event?.target===markupInput){
+       const markup=Number(markupInput?.value||0);
+       if(clientInput)clientInput.value=String(roundProjectMoney(departmentCost*(1+markup/100)));
+     }else if(event?.target===clientInput){
+       if(markupInput)markupInput.value=String(deriveCompanyMarkupPercent(Number(clientInput?.value||0),departmentCost));
+     }else if(event?.target===costInput&&markupInput?.value!==''){
+       const markup=Number(markupInput.value||0);
+       if(clientInput)clientInput.value=String(roundProjectMoney(departmentCost*(1+markup/100)));
+     }
      const values=Object.fromEntries(new FormData(form).entries());
      const financials=calculateProjectFinancials({
        clientPrice:Number(values.clientPrice||0),
        departmentCost:Number(values.departmentCost||0),
+       companyMarkupPercent:Number(values.companyMarkupPercent||0),
        addVat:values.addVat==='true'
      });
      const preview=document.getElementById('projectFinancePreview');
      if(!preview)return;
+     const profitState=financials.isLoss?'is-loss':financials.companyProfit>0?'is-profit':'is-neutral';
+     const profitExplanation=financials.isLoss
+       ?(currentLang==='ar'?'خسارة: تكلفة القسم أعلى من سعر العميل.':'Loss: department cost exceeds the client price.')
+       :financials.companyProfit>0
+         ?(currentLang==='ar'?'ربح الشركة قبل VAT.':'Company profit before VAT.')
+         :(currentLang==='ar'?'لا يوجد مكسب: سعر العميل يساوي تكلفة القسم.':'No profit: client price equals department cost.');
      preview.innerHTML=`
        <div><small>${currentLang==='ar'?'تكلفة القسم':'Department Cost'}</small><b>${money(financials.departmentCost)}</b></div>
        <div><small>${currentLang==='ar'?'سعر العميل':'Client Price'}</small><b>${money(financials.clientPrice)}</b></div>
-       <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(financials.companyProfit)}</b></div>
+       <div><small>${currentLang==='ar'?'نسبة الشركة':'Company Markup'}</small><b>${financials.companyMarkupPercent}%</b></div>
+       <div class="finance-preview-profit ${profitState}"><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b>${money(financials.companyProfit)}</b></div>
        <div><small>VAT</small><b>${money(financials.vat)}</b></div>
        <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
+       <div class="finance-preview-formula ${profitState}">
+         <small>${currentLang==='ar'?'معادلة مكسب الشركة':'Company Profit Formula'}</small>
+         <b>${money(financials.clientPrice)} − ${money(financials.departmentCost)} = ${money(financials.companyProfit)}</b>
+         <span>${currentLang==='ar'?'سعر العميل − تكلفة القسم. ضريبة VAT لا تدخل في المكسب.':'Client Price − Department Cost. VAT is excluded from profit.'}</span>
+         <em>${profitExplanation}</em>
+       </div>
        ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من السعر المرسل للعميل.':'Department cost exceeds the client price.'}</span></div>`:''}`;
    };
    form.oninput=updateProjectFinancePreview;
@@ -2599,10 +2638,11 @@ async function saveForm(e){
  if(type==='project'){
    obj.departmentCost=Math.max(0,Number(obj.departmentCost||0));
    obj.clientPrice=Math.max(0,Number(obj.clientPrice||0));
+   obj.companyMarkupPercent=deriveCompanyMarkupPercent(obj.clientPrice,obj.departmentCost);
    obj.addVat=obj.addVat==='true';
    const previousProject=idx===null?null:projects[idx];
    obj.revenue=obj.clientPrice;
-   obj.companyPercent=0;
+   obj.companyPercent=obj.companyMarkupPercent;
    obj.cost=obj.departmentCost;
    obj.paidAmount=obj.departmentCost;
    obj.id=previousProject?.id||obj.id||createMentRecordId('project');
@@ -3052,6 +3092,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
        <div><small>VAT</small><b>${money(financials.vat)}</b></div>
        <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
        <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(financials.companyProfit)}</b></div>
+       <div><small>${currentLang==='ar'?'نسبة الشركة':'Company Markup'}</small><b>${financials.companyMarkupPercent}%</b></div>
        <div><small>${currentLang==='ar'?'هامش مكسب الشركة':'Company Margin'}</small><b>${Math.round(financials.profitMargin)}%</b></div>
      </div>
      ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من السعر المرسل للعميل.':'Department cost exceeds the client price.'}</span></div>`:''}
@@ -3080,7 +3121,7 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  });
 }
 function closeProjectDetails(){navigateTo('projects')}
-function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const f=calculateProjectFinancials(p);const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Internal Department Cost':f.departmentCost,'Client Price':f.clientPrice,'VAT 14%':f.vat,'Total Client Invoice':f.totalInvoice,'Company Profit':f.companyProfit,'Company Margin %':f.profitMargin/100,'Financial Status':f.isLoss?'LOSS':'PROFIT'};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
+function exportSingleProjectXlsx(index){const p=projects[index];if(!p||typeof XLSX==='undefined')return alert('Excel library unavailable');const f=calculateProjectFinancials(p);const row={Project:p.name,Client:p.client,Type:p.type,Date:p.projectDate,Status:p.status,'Internal Department Cost':f.departmentCost,'Client Price':f.clientPrice,'VAT 14%':f.vat,'Total Client Invoice':f.totalInvoice,'Company Profit':f.companyProfit,'Company Markup %':f.companyMarkupPercent/100,'Company Margin %':f.profitMargin/100,'Financial Status':f.isLoss?'LOSS':'PROFIT'};const ws=XLSX.utils.json_to_sheet([row]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Project');XLSX.writeFile(wb,`${String(p.name||'project').replace(/[^a-z0-9]+/gi,'_')}.xlsx`)}
 function archiveRecord(type,index){if(!permission().edit)return;if(!confirm('Archive this record?'))return;const map={projects,vendors,equipment};const list=map[type];if(!list||!list[index])return;const item=list.splice(index,1)[0];const linkedTaskChanged=type==='projects'?syncProjectTask(item,{forceComplete:true}):false;archivedItems.unshift({id:Date.now().toString(),type,item,archivedAt:new Date().toISOString(),archivedBy:currentUser?.name||''});db.set(type,list);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();logActivity(type.slice(0,-1),'archived',item.name||item.title||item.asset||'Record');renderAll();}
 function restoreArchived(id){const i=archivedItems.findIndex(x=>x.id===id);if(i<0)return;const rec=archivedItems.splice(i,1)[0];const map={projects,vendors,equipment};map[rec.type]?.push(rec.item);const linkedTaskChanged=rec.type==='projects'?syncProjectTask(rec.item,{syncStatus:true}):false;db.set(rec.type,map[rec.type]);if(linkedTaskChanged)db.set('tasks',tasks);persistProfessionalState();renderArchiveList();renderAll();}
 function renderArchiveList(){let host=document.getElementById('archiveList');if(!host){const data=document.getElementById('data');if(!data)return;const article=document.createElement('article');article.innerHTML='<h3>Archive & Trash</h3><div id="archiveList"></div>';data.appendChild(article);host=article.querySelector('#archiveList');}host.innerHTML=archivedItems.map(x=>`<div class="archive-row"><span><b>${escapeHtml(x.item.name||x.item.title||x.item.asset||'Record')}</b><small>${escapeHtml(x.type)} · ${new Date(x.archivedAt).toLocaleString()}</small></span><button class="iconbtn" onclick="restoreArchived('${x.id}')">Restore</button></div>`).join('')||'<div class="empty-state">Archive is empty</div>';}
