@@ -64,7 +64,7 @@
         ${metric(text('مكسب الشركة','Company Profit'),portfolio.companyProfit,portfolio.companyProfit<0?'finance-loss':'finance-profit')}
         ${metric(text('ضريبة القيمة المضافة','VAT Liability'),portfolio.vat)}
         ${metric(text('إجمالي فواتير العملاء','Total Client Invoices'),portfolio.totalInvoice)}
-        ${metric(text('هامش مكسب الشركة','Company Margin'),portfolio.companyMargin)}
+        <div><small>${text('هامش مكسب الشركة','Company Margin')}</small><b>${Math.round(portfolio.companyMargin)}%</b></div>
       </div>
       <article class="finance-exposure">
         <div class="section-heading"><div><span class="eyebrow">${text('تفاصيل المشروعات','Project breakdown')}</span><h3>${text('الحساب الموحد لكل مشروع','Unified calculation for every project')}</h3></div></div>
