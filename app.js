@@ -2488,7 +2488,29 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
    }
 
    return `<label>${f[1]}<input name="${f[0]}" type="${f[2]||'text'}" value="${value}" ${required}></label>`;
- }).join('')+`<div class="modal-form-actions"><button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button><button class="iconbtn" type="button" onclick="closeModal()">${currentLang==='ar'?'إلغاء':'Cancel'}</button></div>`;
+ }).join('')+(type==='project'?`<div id="projectFinancePreview" class="project-form-finance-preview detail-kpis" aria-live="polite"></div>`:'')+`<div class="modal-form-actions"><button class="primary" type="submit">${isEdit?tr('form.saveChanges'):(type==='task'?tr('form.saveTask'):tr('form.save'))}</button><button class="iconbtn" type="button" onclick="closeModal()">${currentLang==='ar'?'إلغاء':'Cancel'}</button></div>`;
+ if(type==='project'){
+   const updateProjectFinancePreview=()=>{
+     const values=Object.fromEntries(new FormData(form).entries());
+     const financials=calculateProjectFinancials({
+       clientPrice:Number(values.clientPrice||0),
+       departmentCost:Number(values.departmentCost||0),
+       addVat:values.addVat==='true'
+     });
+     const preview=document.getElementById('projectFinancePreview');
+     if(!preview)return;
+     preview.innerHTML=`
+       <div><small>${currentLang==='ar'?'تكلفة القسم':'Department Cost'}</small><b>${money(financials.departmentCost)}</b></div>
+       <div><small>${currentLang==='ar'?'سعر العميل':'Client Price'}</small><b>${money(financials.clientPrice)}</b></div>
+       <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(financials.companyProfit)}</b></div>
+       <div><small>VAT</small><b>${money(financials.vat)}</b></div>
+       <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
+       ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من السعر المرسل للعميل.':'Department cost exceeds the client price.'}</span></div>`:''}`;
+   };
+   form.addEventListener('input',updateProjectFinancePreview);
+   form.addEventListener('change',updateProjectFinancePreview);
+   updateProjectFinancePreview();
+ }
  form.onsubmit=saveForm;
  const modal=document.getElementById('modal');
  modal.classList.add('show');
