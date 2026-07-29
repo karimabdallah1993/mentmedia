@@ -712,7 +712,7 @@ let calendarDragCompletedAt=0;
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
 const PROJECT_VAT_RATE=0.14;
-const roundProjectMoney=value=>Math.round((Number(value||0)+Number.EPSILON)*100)/100;
+function roundProjectMoney(value){return Math.round((Number(value||0)+Number.EPSILON)*100)/100;}
 function hasProjectMoneyValue(project,key){
  return Object.prototype.hasOwnProperty.call(project,key)&&project[key]!==''&&project[key]!==null&&project[key]!==undefined;
 }
