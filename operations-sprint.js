@@ -56,7 +56,7 @@
           <h2>${text('تكلفة القسم وسعر العميل','Department cost & client price')}</h2>
           <p>${text('القسم يأخذ التكلفة الداخلية المعتمدة، ومكسب الشركة هو الفرق بينها وبين السعر المرسل للعميل. الضريبة تضاف للفاتورة ولا تدخل في المكسب.','The department receives its approved internal cost. Company profit is the client price minus department cost. VAT is added to the invoice and excluded from profit.')}</p>
         </div>
-        <span class="finance-health ${portfolio.lossProjects?'warning':'healthy'}">${portfolio.lossProjects?`⚠ ${portfolio.lossProjects} ${text('مشروع خاسر','loss projects')}`:text('الحسابات متوازنة','Financial model balanced')}</span>
+        <span class="finance-health ${portfolio.lossProjects?'has-loss':'healthy'}">${portfolio.lossProjects?`⚠ ${portfolio.lossProjects} ${text('مشروع خاسر','loss projects')}`:text('الحسابات متوازنة','Financial model balanced')}</span>
       </div>
       <div class="finance-kpi-grid">
         ${metric(text('إجمالي أسعار العملاء','Total Client Prices'),portfolio.clientPrice)}
