@@ -246,7 +246,7 @@
   <div class="toolbar"><div class="toolbar-actions"><button class="iconbtn" onclick="syncClientsFromCloud({seedIfEmpty:true}).then(()=>renderCRM())">↻ Sync CRM</button><button class="primary" onclick="openModal('client')">+ New Client</button></div></div>
   <div class="tablewrap"><table><thead><tr>
     <th>Client</th><th>Industry</th><th>Contact</th><th>Email</th><th>Phone</th>
-    <th>Projects</th><th>Active</th><th>Revenue</th><th>Outstanding</th><th></th>
+    <th>Projects</th><th>Active</th><th>Client Price</th><th>Company Profit</th><th></th>
   </tr></thead><tbody id="clientRows"></tbody></table></div>
 </section>
 
@@ -382,7 +382,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js?v=20260724v48"></script>
-<script src="app.js?v=20260727-vendor-cost-range-v4"></script>
-<script src="operations-sprint.js?v=20260727-2"></script>
+<script src="app.js?v=20260729-finance-model-v1"></script>
+<script src="operations-sprint.js?v=20260729-finance-model-v1"></script>
 </body>
 </html>
