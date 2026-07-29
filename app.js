@@ -755,7 +755,6 @@ const projectCompanyFee=()=>0;
 const projectSubtotal=projectClientPrice;
 const projectVat=p=>calculateProjectFinancials(p).vat;
 const projectTotal=p=>calculateProjectFinancials(p).totalInvoice;
-const projectOutstanding=projectCompanyProfit;
 const profit=projectCompanyProfit;
 function formatDate(value){
  if(!value)return '-';
@@ -1895,7 +1894,7 @@ function clientRevenue(client){
  return clientProjects(client).reduce((sum,p)=>sum+projectSubtotal(p),0);
 }
 function clientCompanyProfit(client){
- return clientProjects(client).reduce((sum,p)=>sum+projectOutstanding(p),0);
+ return clientProjects(client).reduce((sum,p)=>sum+projectCompanyProfit(p),0);
 }
 
 function enrichKnownCRMClients(){
