@@ -2501,12 +2501,24 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
      });
      const preview=document.getElementById('projectFinancePreview');
      if(!preview)return;
+     const profitState=financials.isLoss?'is-loss':financials.companyProfit>0?'is-profit':'is-neutral';
+     const profitExplanation=financials.isLoss
+       ?(currentLang==='ar'?'خسارة: تكلفة القسم أعلى من سعر العميل.':'Loss: department cost exceeds the client price.')
+       :financials.companyProfit>0
+         ?(currentLang==='ar'?'ربح الشركة قبل VAT.':'Company profit before VAT.')
+         :(currentLang==='ar'?'لا يوجد مكسب: سعر العميل يساوي تكلفة القسم.':'No profit: client price equals department cost.');
      preview.innerHTML=`
        <div><small>${currentLang==='ar'?'تكلفة القسم':'Department Cost'}</small><b>${money(financials.departmentCost)}</b></div>
        <div><small>${currentLang==='ar'?'سعر العميل':'Client Price'}</small><b>${money(financials.clientPrice)}</b></div>
-       <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(financials.companyProfit)}</b></div>
+       <div class="finance-preview-profit ${profitState}"><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b>${money(financials.companyProfit)}</b></div>
        <div><small>VAT</small><b>${money(financials.vat)}</b></div>
        <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
+       <div class="finance-preview-formula ${profitState}">
+         <small>${currentLang==='ar'?'معادلة مكسب الشركة':'Company Profit Formula'}</small>
+         <b>${money(financials.clientPrice)} − ${money(financials.departmentCost)} = ${money(financials.companyProfit)}</b>
+         <span>${currentLang==='ar'?'سعر العميل − تكلفة القسم. ضريبة VAT لا تدخل في المكسب.':'Client Price − Department Cost. VAT is excluded from profit.'}</span>
+         <em>${profitExplanation}</em>
+       </div>
        ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من السعر المرسل للعميل.':'Department cost exceeds the client price.'}</span></div>`:''}`;
    };
    form.oninput=updateProjectFinancePreview;
