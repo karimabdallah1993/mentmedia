@@ -712,6 +712,7 @@ let calendarDragCompletedAt=0;
 
 const money=n=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(Number(n||0));
 const PROJECT_VAT_RATE=0.14;
+const roundProjectMoney=value=>Math.round((Number(value||0)+Number.EPSILON)*100)/100;
 function hasProjectMoneyValue(project,key){
  return Object.prototype.hasOwnProperty.call(project,key)&&project[key]!==''&&project[key]!==null&&project[key]!==undefined;
 }
@@ -732,12 +733,12 @@ function migrateProjectFinancialModel(project={}){
  return {projectDate:'',brief:'',addVat:false,...project,clientPrice,departmentCost};
 }
 function calculateProjectFinancials(project={}){
- const clientPrice=Math.max(0,legacyClientPrice(project));
- const departmentCost=Math.max(0,legacyDepartmentCost(project));
+ const clientPrice=roundProjectMoney(Math.max(0,legacyClientPrice(project)));
+ const departmentCost=roundProjectMoney(Math.max(0,legacyDepartmentCost(project)));
  const vatEnabled=project.addVat===true||project.addVat==='true';
- const vat=vatEnabled?clientPrice*PROJECT_VAT_RATE:0;
- const totalInvoice=clientPrice+vat;
- const companyProfit=clientPrice-departmentCost;
+ const vat=roundProjectMoney(vatEnabled?clientPrice*PROJECT_VAT_RATE:0);
+ const totalInvoice=roundProjectMoney(clientPrice+vat);
+ const companyProfit=roundProjectMoney(clientPrice-departmentCost);
  const profitMargin=clientPrice?companyProfit/clientPrice*100:0;
  return {
   clientPrice,departmentCost,departmentAllocation:departmentCost,companyProfit,
