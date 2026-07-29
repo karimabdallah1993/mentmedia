@@ -2342,10 +2342,10 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  ['projectDate','Project Date','date'],
  ['brief','Project Brief','textarea'],
  ['status','Status','project-status'],
- ['departmentCost',currentLang==='ar'?'تكلفة القسم للشركة':'Internal Department Cost','number'],
- ['companyMarkupPercent',currentLang==='ar'?'نسبة الشركة %':'Company Markup %','number'],
  ['clientPrice',currentLang==='ar'?'السعر المرسل للعميل':'Client Price','number'],
+ ['companyMarkupPercent',currentLang==='ar'?'نسبة الشركة %':'Company Markup %','decimal-number'],
  ['addVat',tr('form.addVat'),'vat-select'],
+ ['departmentCost',currentLang==='ar'?'تكلفة القسم للشركة':'Internal Department Cost','number'],
  ['paymentDueDate',currentLang==='ar'?'موعد الدفع':'Payment Due Date','date']
 ]],
  task:[tr('form.newTask'),[
@@ -2408,6 +2408,10 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  form.innerHTML=defs[type][1].map(f=>{
    const value=source?escapeHtml(source[f[0]]??''):'';
    const required=f[3]?'required':'';
+
+   if(f[2]==='decimal-number'){
+     return `<label>${f[1]}<input name="${f[0]}" type="number" step="0.01" inputmode="decimal" value="${value}" ${required}></label>`;
+   }
 
    if(f[2]==='textarea'){
      return `<label>${f[1]}<textarea name="${f[0]}" rows="4" ${required}>${value}</textarea></label>`;
