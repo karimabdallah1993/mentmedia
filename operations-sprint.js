@@ -9,6 +9,9 @@
       ...financials,
       departmentCost:Number(financials.departmentCost||0),
       clientPrice:Number(financials.clientPrice||0),
+      companyPercent:Number(financials.companyPercent||financials.companyMarkupPercent||0),
+      companyFee:Number(financials.companyFee||0),
+      subtotalBeforeVat:Number(financials.subtotalBeforeVat||0),
       companyProfit:Number(financials.companyProfit||0),
       vat:Number(financials.vat||0),
       totalInvoice:Number(financials.totalInvoice||0)
@@ -21,15 +24,19 @@
     const rows=projects.map(project=>({project,ledger:projectLedger(project)}));
     const sum=key=>rows.reduce((total,row)=>total+Number(row.ledger[key]||0),0);
     const clientPrice=sum('clientPrice');
+    const companyFee=sum('companyFee');
+    const subtotalBeforeVat=sum('subtotalBeforeVat');
     const companyProfit=sum('companyProfit');
     return {
       rows,
       clientPrice,
+      companyFee,
+      subtotalBeforeVat,
       departmentCost:sum('departmentCost'),
       companyProfit,
       vat:sum('vat'),
       totalInvoice:sum('totalInvoice'),
-      companyMargin:clientPrice?companyProfit/clientPrice*100:0,
+      companyMargin:subtotalBeforeVat?companyProfit/subtotalBeforeVat*100:0,
       lossProjects:rows.filter(row=>row.ledger.isLoss).length
     };
   }
@@ -53,13 +60,15 @@
       <div class="finance-overview-head">
         <div>
           <span class="eyebrow">${text('النظام المالي','Financial system')}</span>
-          <h2>${text('تكلفة القسم وسعر العميل','Department cost & client price')}</h2>
-          <p>${text('القسم يأخذ التكلفة الداخلية المعتمدة، ومكسب الشركة هو الفرق بينها وبين السعر المرسل للعميل. الضريبة تضاف للفاتورة ولا تدخل في المكسب.','The department receives its approved internal cost. Company profit is the client price minus department cost. VAT is added to the invoice and excluded from profit.')}</p>
+          <h2>${text('سعر العميل ونسبة الشركة وتكلفة القسم','Client price, company percentage & department cost')}</h2>
+          <p>${text('نسبة الشركة قيمة مستقلة تُضاف فوق سعر العميل، ثم تُحسب الضريبة. مكسب الشركة = سعر العميل + قيمة نسبة الشركة - تكلفة القسم، والضريبة لا تدخل في المكسب.','The company percentage is a separate fee added on top of the client price, then VAT is calculated. Company profit equals client price plus company fee minus department cost; VAT is excluded from profit.')}</p>
         </div>
         <span class="finance-health ${portfolio.lossProjects?'has-loss':'healthy'}">${portfolio.lossProjects?`⚠ ${portfolio.lossProjects} ${text('مشروع خاسر','loss projects')}`:text('الحسابات متوازنة','Financial model balanced')}</span>
       </div>
       <div class="finance-kpi-grid">
         ${metric(text('إجمالي أسعار العملاء','Total Client Prices'),portfolio.clientPrice)}
+        ${metric(text('إجمالي قيمة نسبة الشركة','Total Company Fees'),portfolio.companyFee)}
+        ${metric(text('الإجمالي قبل الضريبة','Subtotal Before VAT'),portfolio.subtotalBeforeVat)}
         ${metric(text('إجمالي تكلفة القسم','Total Department Cost'),portfolio.departmentCost)}
         ${metric(text('مكسب الشركة','Company Profit'),portfolio.companyProfit,portfolio.companyProfit<0?'finance-loss':'finance-profit')}
         ${metric(text('ضريبة القيمة المضافة','VAT Liability'),portfolio.vat)}
@@ -74,7 +83,7 @@
           return `<button class="finance-exposure-row ${ledger.isLoss?'loss-project':''}" type="button" onclick="openProjectDetails(${index})">
             <span><b>${escapeHtml(row.project.name||'Project')}</b><small>${escapeHtml(row.project.client||'Client')} · ${text('فاتورة العميل','Client invoice')} ${money(ledger.totalInvoice)}</small></span>
             <span><strong>${money(ledger.companyProfit)}</strong><small>${text('مكسب الشركة','company profit')}</small></span>
-            <em>${text('تكلفة القسم','Department')} ${money(ledger.departmentCost)}</em><i>→</i>
+            <em>${text('نسبة الشركة','Company fee')} ${money(ledger.companyFee)} · ${text('تكلفة القسم','Department')} ${money(ledger.departmentCost)}</em><i>→</i>
           </button>`;
         }).join('')||`<div class="empty-state">${text('لا توجد مشروعات بعد.','No projects yet.')}</div>`}
       </article>`;
@@ -86,6 +95,7 @@
     const portfolio=portfolioLedger();
     host.innerHTML=`<div class="finance-grid-mini">
       ${metric(text('أسعار العملاء','Client Prices'),portfolio.clientPrice)}
+      ${metric(text('قيمة نسب الشركة','Company Fees'),portfolio.companyFee)}
       ${metric(text('تكلفة القسم','Department Cost'),portfolio.departmentCost)}
       ${metric(text('مكسب الشركة','Company Profit'),portfolio.companyProfit,portfolio.companyProfit<0?'finance-loss':'finance-profit')}
       ${metric('VAT',portfolio.vat)}
