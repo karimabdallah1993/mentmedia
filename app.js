@@ -232,6 +232,7 @@ async function login(email,password){
    const cloudState=await loadCloudStateIntoLocal();
    roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
    projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(migrateProjectFinancialModel);
+   workNameMigrationPending=false;
    tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
    localStorage.setItem('ment_tasks',JSON.stringify(tasks));
    clients=Array.isArray(cloudState?.clients)?cloudState.clients:db.get('clients',[]);
@@ -245,6 +246,11 @@ async function login(email,password){
    notifications=Array.isArray(cloudState?.notifications)?cloudState.notifications:db.get('notifications',[]);
    archivedItems=Array.isArray(cloudState?.archivedItems)?cloudState.archivedItems:db.get('archivedItems',[]);
    cloudReady=true;
+   if(workNameMigrationPending){
+     workNameMigrationPending=false;
+     db.set('tasks',tasks);
+     scheduleCloudSave();
+   }
  }else if(localDemoAllowed){
    const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===password&&u.active);
    if(!user) throw new Error("Invalid email or password");
@@ -492,6 +498,21 @@ function scheduleCloudSave(){
 }
 
 
+let workNameMigrationPending=false;
+function canonicalWorkName(value){
+ const name=String(value||'').trim();
+ const compact=name.toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(compact==='90apex'||compact==='apex90')return '90 APEX';
+ return name;
+}
+
+function canonicalTaskProject(value){
+ const raw=String(value||'General / Internal').trim();
+ const canonical=canonicalWorkName(raw);
+ if(raw!==canonical)workNameMigrationPending=true;
+ return canonical;
+}
+
 function normalizeTaskStatus(value){
  const raw=String(value||'').trim().toLowerCase();
  const compact=raw.replace(/[^a-z\u0600-\u06ff]/g,'');
@@ -570,7 +591,7 @@ function normalizeTasksCollection(collection){
    trelloUrl:safeExternalLink(task.trelloUrl||''),
    trelloLabels:Array.isArray(task.trelloLabels)?task.trelloLabels.slice(0,20).map(label=>({name:String(label?.name||'').slice(0,80),color:String(label?.color||'').replace(/[^a-z0-9_-]/gi,'').slice(0,30)})):[],
    trelloAttachments:Array.isArray(task.trelloAttachments)?task.trelloAttachments.slice(0,25).map(item=>({name:String(item?.name||'').slice(0,180),url:safeExternalLink(item?.url||'')})).filter(item=>item.url):[],
-   project:String(task.project||'General / Internal').trim(),
+   project:canonicalTaskProject(task.project||'General / Internal'),
    dueDate:task.dueDate||'',
    dueTime:task.dueTime||'',
    mentionEmail:task.mentionEmail||'',
@@ -646,7 +667,7 @@ function syncProjectTask(project,{forceComplete=false,syncStatus=false,ensureCom
  if(!linked)return changed;
  const derived={
   title:String(project.name||linked.title||'Active Project').trim(),
-  project:String(project.name||linked.project||'Active Project').trim(),
+  project:canonicalWorkName(project.name||linked.project||'Active Project'),
   linkedProjectId:project.id,
   autoProjectTask:true
  };
@@ -2721,7 +2742,7 @@ async function saveForm(e){
  if(type==='task'){
    const allowedStatuses=['To Do','In Progress','Review','Completed'];
    obj.title=(obj.title||'').trim();
-   obj.project=(obj.project||'').trim();
+   obj.project=canonicalWorkName(obj.project);
    obj.owner=(obj.owner||'').trim();
    obj.collaborators=(obj.collaborators||'').trim();
    obj.mentionEmail=(obj.mentionEmail||'').trim();
@@ -2974,7 +2995,7 @@ function trelloImportPriority(labels=[]){
 function trelloImportProject(title,boardName){
  const value=String(title||'').trim();
  const match=value.match(/^(.{2,60}?)\s+(?:-|–|—|\|)\s+/);
- return String(match?.[1]||boardName||'General / Internal').trim();
+ return canonicalWorkName(match?.[1]||boardName||'General / Internal');
 }
 function trelloImportDateParts(value){
  if(!value)return {date:'',time:''};
@@ -3845,7 +3866,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
        const cloudState=await loadCloudStateIntoLocal();
        roadmap=Array.isArray(cloudState?.roadmap)?cloudState.roadmap:db.get('roadmap',SEED_ROADMAP);
        projects=(Array.isArray(cloudState?.projects)?cloudState.projects:db.get('projects',SEED_PROJECTS)).map(migrateProjectFinancialModel);
-       tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
+       workNameMigrationPending=false;
+   tasks=normalizeTasksCollection(Array.isArray(cloudState?.tasks)?cloudState.tasks:db.get('tasks',[]));
        localStorage.setItem('ment_tasks',JSON.stringify(tasks));
        clients=Array.isArray(cloudState?.clients)?cloudState.clients:db.get('clients',[]);
    clients=Array.isArray(cloudState?.clients)?cloudState.clients:db.get('clients',[]);
@@ -3858,6 +3880,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
        notifications=Array.isArray(cloudState?.notifications)?cloudState.notifications:db.get('notifications',[]);
        archivedItems=Array.isArray(cloudState?.archivedItems)?cloudState.archivedItems:db.get('archivedItems',[]);
        cloudReady=true;
+       if(workNameMigrationPending){
+         workNameMigrationPending=false;
+         db.set('tasks',tasks);
+         scheduleCloudSave();
+       }
      }else{
        currentUser=null;
        localStorage.removeItem('ment_session');
