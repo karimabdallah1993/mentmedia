@@ -352,3 +352,13 @@
 .completed-work-page .completed-task-teams{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
 .dark-mode #work .task-team-badge.team-art,
 .dark-mode .completed-work-page .task-team-badge.team-art{color:#0f172a}
+
+#work button.task-team-badge,
+.completed-work-page button.task-team-badge{
+ border:0;appearance:none;font-family:inherit;cursor:pointer;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+#work button.task-team-badge:hover,
+.completed-work-page button.task-team-badge:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 4px 10px rgba(15,23,42,.18)}
+#work button.task-team-badge:focus-visible,
+.completed-work-page button.task-team-badge:focus-visible{outline:2px solid var(--primary,#6072ff);outline-offset:2px}
