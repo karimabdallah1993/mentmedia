@@ -2,7 +2,7 @@
 const translations={
  en:{
   "brand.subtitle":"","nav.dashboard":"Dashboard","nav.roadmap":"40-Day Roadmap","nav.projects":"Projects","nav.completedProjects":"Completed Projects","nav.work":"Work","navSection.overview":"Overview","navSection.operations":"Operations","navSection.resources":"Resources","navSection.finance":"Finance & Insights","navSection.management":"Management",
-  "nav.tasks":"Tasks","nav.completedTasks":"Completed Tasks","nav.completedWork":"Completed Work","nav.crm":"CRM","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
+  "nav.tasks":"Tasks","nav.completedTasks":"Completed Tasks","nav.completedWork":"Completed Work","nav.crm":"CRM","nav.chat":"Team Chat","nav.vendors":"Vendors","nav.equipment":"Equipment","nav.finance":"Finance","nav.reports":"Reports","nav.data":"Data & Backup","nav.users":"Users & Access","auth.loginTitle":"Sign in","auth.loginSubtitle":"Use a demo account to enter the system.","auth.signIn":"Sign in","auth.demoAccounts":"Demo accounts",
   "page.dashboard.subtitle":"Ment Media Department control center","actions.quickAdd":"+ Quick Add",
   "dashboard.pipeline":"Project Pipeline","dashboard.roadmapProgress":"40-Day Progress","dashboard.upcoming":"Upcoming Roadmap Tasks",
   "dashboard.financeSnapshot":"Financial Snapshot","actions.newProject":"+ New Project","actions.newTask":"+ New Task",
@@ -16,7 +16,7 @@ const translations={
  },
  ar:{
   "brand.subtitle":"إدارة عمليات الميديا","nav.dashboard":"لوحة التحكم","nav.roadmap":"خطة الـ40 يوم","nav.projects":"المشروعات","nav.completedProjects":"المشروعات المكتملة","nav.work":"التشغيل","navSection.overview":"نظرة عامة","navSection.operations":"التشغيل","navSection.resources":"الموارد","navSection.finance":"المالية والتحليلات","navSection.management":"الإدارة",
-  "nav.tasks":"المهام","nav.completedTasks":"المهام المكتملة","nav.completedWork":"الأعمال المكتملة","nav.crm":"إدارة العملاء","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
+  "nav.tasks":"المهام","nav.completedTasks":"المهام المكتملة","nav.completedWork":"الأعمال المكتملة","nav.crm":"إدارة العملاء","nav.chat":"شات الفريق","nav.vendors":"الموردون","nav.equipment":"المعدات","nav.finance":"المالية","nav.reports":"التقارير","nav.data":"البيانات والنسخ الاحتياطي","nav.users":"المستخدمون والصلاحيات","auth.loginTitle":"تسجيل الدخول","auth.loginSubtitle":"استخدم أحد الحسابات التجريبية للدخول للنظام.","auth.signIn":"دخول","auth.demoAccounts":"حسابات تجريبية",
   "page.dashboard.subtitle":"مركز التحكم في قسم الميديا بشركة Ment","actions.quickAdd":"+ إضافة سريعة",
   "dashboard.pipeline":"مراحل المشروعات","dashboard.roadmapProgress":"تقدم خطة الـ40 يوم","dashboard.upcoming":"المهام القادمة في الخطة",
   "dashboard.financeSnapshot":"ملخص مالي","actions.newProject":"+ مشروع جديد","actions.newTask":"+ مهمة جديدة",
@@ -135,10 +135,10 @@ const DEFAULT_USERS=[
  {id:'u4',name:'External Freelancer',email:'freelancer@ment.local',password:'123456',role:'Freelancer',active:true}
 ];
 const ROLE_PERMISSIONS={
- Admin:{pages:['dashboard','roadmap','work','completedWork','crm','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
- Manager:{pages:['dashboard','roadmap','work','completedWork','crm','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
- Staff:{pages:['dashboard','roadmap','work','completedWork','crm','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
- Freelancer:{pages:['tasks'],edit:true,finance:false,manageUsers:false}
+ Admin:{pages:['dashboard','roadmap','work','completedWork','crm','chat','vendors','equipment','finance','reports','calendar','activity','users','data'],edit:true,finance:true,manageUsers:true},
+ Manager:{pages:['dashboard','roadmap','work','completedWork','crm','chat','vendors','equipment','reports','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Staff:{pages:['dashboard','roadmap','work','completedWork','crm','chat','equipment','calendar','activity'],edit:true,finance:false,manageUsers:false},
+ Freelancer:{pages:['chat'],edit:true,finance:false,manageUsers:false}
 };
 const ACCESS_PAGES=[
  {id:'dashboard',label:'Dashboard'},
@@ -146,6 +146,7 @@ const ACCESS_PAGES=[
  {id:'work',label:'Work'},
  {id:'completedWork',label:'Completed Work'},
  {id:'crm',label:'CRM'},
+ {id:'chat',label:'Team Chat'},
  {id:'vendors',label:'Vendors'},
  {id:'equipment',label:'Equipment'},
  {id:'finance',label:'Finance'},
@@ -171,9 +172,10 @@ function permission(){
 
  // Admin must never lose the sidebar because of an old or empty permissions value.
  // Other roles fall back to their role defaults when no permissions have been saved yet.
- const pages=currentUser.role==='Admin'
+ const rolePages=currentUser.role==='Admin'
    ? [...ROLE_PERMISSIONS.Admin.pages]
    : (savedPages.length?savedPages:[...base.pages]);
+ const pages=[...new Set([...rolePages,'chat'])];
 
  return {
    ...base,
@@ -272,6 +274,7 @@ async function logout(){
      await new Promise(resolve=>setTimeout(resolve,750));
    }
  }
+ if(window.MentChat?.destroy) window.MentChat.destroy();
  if(cloudEnabled) await window.MentCloud.signOut();
  localStorage.removeItem('ment_session');
  currentUser=null;
@@ -936,6 +939,7 @@ function renderCurrentPage(id){
    work:()=>renderWork(),
    completedWork:()=>renderCompletedWork(),
    crm:()=>renderCRM(),
+   chat:()=>window.MentChat?.render(),
    vendors:()=>renderVendors(),
    equipment:()=>renderEquipment(),
    finance:()=>renderFinance(),
@@ -952,6 +956,7 @@ const PAGE_SUBTITLES={
  dashboard:['Ment Media Department control center','مركز التحكم في قسم الميديا'],
  roadmap:['Department development plan','خطة تطوير القسم'],
  crm:['Clients, brand information and project history','العملاء والهوية وسجل المشروعات'],
+ chat:['Live conversation for the Ment team','محادثة مباشرة لفريق Ment'],
  work:['Projects and tasks in one operating workspace','المشروعات والمهام في مساحة تشغيل واحدة'],
  completedWork:['Completed projects and delivered tasks','المشروعات والمهام المكتملة'],
  calendar:['Shoots, meetings and delivery calendar','تقويم التصوير والاجتماعات والتسليم'],
