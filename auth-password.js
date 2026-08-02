@@ -95,9 +95,10 @@
         status.textContent = "If this email belongs to a Ment account, a secure reset link has been sent.";
       }
     } catch (error) {
-      console.error("Password recovery request failed:", error);
+      const isRateLimit = /rate limit/i.test(error?.message || "");
+      if (!isRateLimit) console.error("Password recovery request failed:", error);
       if (status) {
-        status.textContent = /rate limit/i.test(error?.message || "")
+        status.textContent = isRateLimit
           ? "Too many recovery emails were requested. Please wait a few minutes and try again."
           : (error?.message || "Unable to send the reset email. Please try again.");
       }
@@ -187,12 +188,30 @@
     addAccountAction();
 
     const recoveryRequested = new URLSearchParams(location.search).get("password-recovery") === "1";
-    if (recoveryRequested) openPasswordModal("recovery");
 
     if (window.MentCloud?.onAuthStateChange) {
       authSubscription = window.MentCloud.onAuthStateChange((event) => {
         if (event === "PASSWORD_RECOVERY") openPasswordModal("recovery");
       });
+    }
+
+    if (recoveryRequested) {
+      setTimeout(async () => {
+        if (recoveryMode) return;
+        try {
+          if (await window.MentCloud?.hasAuthSession?.()) {
+            openPasswordModal("recovery");
+            return;
+          }
+        } catch (error) {
+          console.error("Unable to validate the recovery session:", error);
+        }
+
+        const cleanUrl = location.origin + location.pathname;
+        history.replaceState({}, document.title, cleanUrl);
+        const status = $("loginError");
+        if (status) status.textContent = "This recovery link is invalid or expired. Request a new one.";
+      }, 600);
     }
   }
 
