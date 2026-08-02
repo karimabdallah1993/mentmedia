@@ -1588,7 +1588,7 @@ function taskDragStart(event,id){if(!permission().edit){event.preventDefault();r
 function taskDragEnd(event){draggedTaskId=null;event.currentTarget.classList.remove('task-dragging');document.querySelectorAll('.column').forEach(c=>c.classList.remove('task-drop-active'))}
 function taskDragOver(event){if(!draggedTaskId)return;event.preventDefault();event.currentTarget.classList.add('task-drop-active')}
 function taskDragLeave(event){event.currentTarget.classList.remove('task-drop-active')}
-function taskDrop(event,status){event.preventDefault();event.currentTarget.classList.remove('task-drop-active');if(draggedTaskId)moveTask(draggedTaskId,status);draggedTaskId=null}
+function taskDrop(event,status){event.preventDefault();event.currentTarget.classList.remove('task-drop-active');if(draggedTaskId)moveTask(draggedTaskId,status,{stayOnBoard:true});draggedTaskId=null}
 function ensureTaskWorkspaceHost(){
  let page=document.getElementById('taskWorkspace');
  if(page)return page.querySelector('#taskWorkspaceContent');
@@ -1682,7 +1682,7 @@ function renderCompletedTasks(){
 
 function renderTasks(){
  syncActiveProjectsToTasks({persist:true});
- const cols=['To Do','In Progress','Review'];
+ const cols=['To Do','In Progress','Review','Completed'];
  const board=document.getElementById('taskBoard');
  if(!board)return;
  const searchInput=document.getElementById('taskSearch');
@@ -1692,69 +1692,84 @@ function renderTasks(){
  const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all';
  const managedTasks=userManagedTasks();
  const activeTasks=managedTasks.filter(task=>task.status!=='Completed');
- const projectNames=[...new Set(activeTasks.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const ownerNames=[...new Set(activeTasks.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const projectNames=[...new Set(managedTasks.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const ownerNames=[...new Set(managedTasks.map(task=>String(task.owner||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  if(projectSelect){projectSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المشروعات':'All projects'}</option>`+projectNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');projectSelect.value=projectNames.includes(previousProject)?previousProject:'all'}
  if(ownerSelect){ownerSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المسؤولين':'All assignees'}</option>`+ownerNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');ownerSelect.value=ownerNames.includes(previousOwner)?previousOwner:'all'}
  if(prioritySelect?.options?.[0])prioritySelect.options[0].textContent=currentLang==='ar'?'كل الأولويات':'All priorities';
  const query=String(searchInput?.value||'').trim().toLowerCase();
  const projectFilter=projectSelect?.value||'all',ownerFilter=ownerSelect?.value||'all',priorityFilter=prioritySelect?.value||'all';
- const visibleTasks=activeTasks.filter(task=>{
+ const visibleTasks=managedTasks.filter(task=>{
   const haystack=`${task.title||''} ${task.project||''} ${task.owner||''} ${task.collaborators||''} ${task.creativeBrief||''} ${task.requirements||''} ${task.deliverables||''}`.toLowerCase();
   return (!query||haystack.includes(query))&&(projectFilter==='all'||task.project===projectFilter)&&(ownerFilter==='all'||task.owner===ownerFilter)&&(priorityFilter==='all'||task.priority===priorityFilter);
  });
  const now=new Date();
- const openTasks=activeTasks.length;
  const overdue=activeTasks.filter(task=>taskDeadlineDate(task)&&taskDeadlineDate(task)<now).length;
  const dueSoon=activeTasks.filter(task=>{const due=taskDeadlineDate(task);if(!due)return false;const hours=(due-now)/3600000;return hours>=0&&hours<=168}).length;
  const completed=managedTasks.filter(task=>task.status==='Completed').length;
  const completionRate=managedTasks.length?Math.round(completed/managedTasks.length*100):0;
  const overview=document.getElementById('taskOverviewKpis');
  if(overview)overview.innerHTML=[
-  [currentLang==='ar'?'المهام المفتوحة':'Open Tasks',openTasks,'✓','task-kpi-blue'],
+  [currentLang==='ar'?'المهام المفتوحة':'Open Tasks',activeTasks.length,'✓','task-kpi-blue'],
   [currentLang==='ar'?'المهام المتأخرة':'Overdue',overdue,'!','task-kpi-red'],
   [currentLang==='ar'?'تسليم خلال 7 أيام':'Due in 7 Days',dueSoon,'◷','task-kpi-yellow'],
   [currentLang==='ar'?'نسبة الإنجاز':'Completion Rate',completionRate+'%','↗','task-kpi-green']
  ].map(item=>`<article class="task-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('taskResultsLabel');
- if(label)label.textContent=currentLang==='ar'?`${visibleTasks.length} من ${activeTasks.length} مهمة نشطة`:`Showing ${visibleTasks.length} of ${activeTasks.length} active tasks`;
- const filterCopy=document.querySelector('.task-filter-copy b');if(filterCopy)filterCopy.textContent=currentLang==='ar'?'لوحة الإنتاج':'Production Board';
- if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث بالتاسك أو المشروع أو المسؤول أو البريف...':'Search task, project, assignee or brief...';
+ if(label)label.textContent=currentLang==='ar'?`${visibleTasks.length} من ${managedTasks.length} مهمة`:`Showing ${visibleTasks.length} of ${managedTasks.length} tasks`;
+ const filterCopy=document.querySelector('.task-filter-copy b');if(filterCopy)filterCopy.textContent=currentLang==='ar'?'لوحة المهام':'Task Board';
+ if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث بالمهمة أو المشروع أو المسؤول...':'Search task, project or assignee...';
  const command=document.querySelector('.tasks-command-head');
- if(command){const heading=command.querySelector('h2'),copy=command.querySelector('p');if(heading)heading.textContent=currentLang==='ar'?'مركز إدارة المهام':'Task Command Center';if(copy)copy.textContent=currentLang==='ar'?'نظّم المسؤوليات وتابع المواعيد وانقل العمل حتى التسليم.':'Plan assignments, monitor deadlines and move work through delivery.'}
+ if(command){const heading=command.querySelector('h2'),copy=command.querySelector('p');if(heading)heading.textContent=currentLang==='ar'?'لوحة مهام Ment':'Ment Task Board';if(copy)copy.textContent=currentLang==='ar'?'اسحب المهمة بين القوائم أو غيّر حالتها من الكارت.':'Drag cards between lists or change status from the card.'}
  const columnMeta={
-  'To Do':{icon:'○',copy:currentLang==='ar'?'جاهزة للبدء':'Ready to start'},
-  'In Progress':{icon:'◐',copy:currentLang==='ar'?'قيد التنفيذ':'Work in motion'},
-  'Review':{icon:'◎',copy:currentLang==='ar'?'بانتظار المراجعة':'Awaiting review'},
-  'Completed':{icon:'✓',copy:currentLang==='ar'?'تم التسليم':'Delivered'}
+  'To Do':{icon:'○',title:currentLang==='ar'?'مهام جديدة':'New Tasks',copy:currentLang==='ar'?'جاهزة للبدء':'Ready to start'},
+  'In Progress':{icon:'◐',title:currentLang==='ar'?'قيد التنفيذ':'In Progress',copy:currentLang==='ar'?'العمل مستمر':'Work in motion'},
+  'Review':{icon:'◎',title:currentLang==='ar'?'بانتظار المراجعة':'Pending Feedback',copy:currentLang==='ar'?'بانتظار المراجعة':'Awaiting review'},
+  'Completed':{icon:'✓',title:currentLang==='ar'?'تم':'Done',copy:currentLang==='ar'?'تم التسليم':'Delivered'}
  };
- board.innerHTML=cols.map(c=>{const columnTasks=visibleTasks.filter(task=>task.status===c);return `<section class="column task-column status-${projectStatusClass(c)}" ondragover="taskDragOver(event)" ondragleave="taskDragLeave(event)" ondrop="taskDrop(event,'${c}')">
-   <header class="task-column-head"><span>${columnMeta[c].icon}</span><div><h3>${tr('status.'+c)} <b>${columnTasks.length}</b></h3><small>${columnMeta[c].copy}</small></div></header>
-   <div class="task-column-list">${columnTasks.map((t,position)=>{
+ board.classList.add('trello-board');
+ board.innerHTML=cols.map(c=>{
+  const columnTasks=visibleTasks.filter(task=>task.status===c);
+  return `<section class="column task-column trello-list status-${projectStatusClass(c)}" data-task-status="${c}" ondragover="taskDragOver(event)" ondragleave="taskDragLeave(event)" ondrop="taskDrop(event,'${c}')">
+   <header class="task-column-head trello-list-head"><div><span>${columnMeta[c].icon}</span><h3>${columnMeta[c].title}</h3><b>${columnTasks.length}</b></div><button type="button" aria-label="${currentLang==='ar'?'إضافة مهمة':'Add task'}" onclick="openTaskComposer('${c}')">＋</button></header>
+   <small class="trello-list-copy">${columnMeta[c].copy}</small>
+   <div class="task-column-list trello-card-list">${columnTasks.map((t,position)=>{
      const realIndex=tasks.findIndex(item=>item.id===t.id);
      const encodedId=encodeURIComponent(String(t.id||''));
      const reference=safeExternalLink(t.referenceUrl);
-     const linkedProjectIndex=t.linkedProjectId?projects.findIndex(project=>project.id===t.linkedProjectId):-1;
-     const linkedOpenButton=linkedProjectIndex>=0
-      ?`<button class="primary task-view-button" type="button" onclick="openProjectDetails(${linkedProjectIndex})">${currentLang==='ar'?'فتح المشروع':'Open Project'} <span>→</span></button>`
-      :`<button class="primary task-view-button" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح التفاصيل':'View Details'} <span>→</span></button>`;
-     const assigned=[t.owner,t.collaborators].filter(Boolean).join(' + ');
      const ownerInitials=String(t.owner||'?').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
-     return `<article class="taskcard task-command-card" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
-       <div class="task-card-accent priority-${String(t.priority||'Medium').toLowerCase()}"></div>
-       <div class="task-title-row"><button class="task-card-title" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${escapeHtml(t.title||'')}</button><span class="priority-badge priority-${String(t.priority||'Medium').toLowerCase()}">${escapeHtml(t.priority||'Medium')}</span></div>
-       <div class="task-project-line"><span>◆</span><b>${escapeHtml(t.project|| (currentLang==='ar'?'عام / داخلي':'General / Internal'))}</b></div>
-       <div class="task-owner-block"><span class="task-owner-avatar">${escapeHtml(ownerInitials)}</span><div><small>${currentLang==='ar'?'المسؤول':'Assigned to'}</small><b>${escapeHtml(assigned|| (currentLang==='ar'?'غير محدد':'Unassigned'))}</b></div></div>
-       ${t.dueDate?`<div class="task-deadline command-deadline"><div><small>${currentLang==='ar'?'موعد التسليم':'Due date'}</small><b>${formatDate(t.dueDate)}${t.dueTime?' · '+escapeHtml(t.dueTime):''}</b></div><span class="deadline-chip ${deadlineClass(t)}">${deadlineText(t)}</span></div>`:`<div class="task-no-deadline">◷ ${currentLang==='ar'?'لم يحدد موعد تسليم':'No due date'}</div>`}
-       ${t.creativeBrief?`<p class="task-brief-preview"><b>${currentLang==='ar'?'البريف':'Brief'}:</b> ${escapeHtml(String(t.creativeBrief).slice(0,150))}${String(t.creativeBrief).length>150?'…':''}</p>`:''}
-       <div class="task-info-chips">${t.creativeBrief?`<span class="task-info-chip">${currentLang==='ar'?'بريف متاح':'Brief'}</span>`:''}${t.requirements?`<span class="task-info-chip">${currentLang==='ar'?'متطلبات':'Requirements'}</span>`:''}${t.deliverables?`<span class="task-info-chip">${currentLang==='ar'?'تسليمات':'Deliverables'}</span>`:''}</div>
-       ${reference?`<a class="task-reference-link" href="${escapeHtml(reference)}" target="_blank" rel="noopener noreferrer">${currentLang==='ar'?'فتح الريفرنس ↗':'Open Reference ↗'}</a>`:''}
-       <div class="task-status-control"><small>${currentLang==='ar'?'المرحلة':'Stage'}</small><select aria-label="Task status" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value)">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${tr('status.'+x)}</option>`).join('')}</select></div>
-       <div class="task-actions">${linkedOpenButton}${permission().edit?`<button class="iconbtn ${t.status==='Completed'?'task-reopen-action':'task-complete-action'}" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'${t.status==='Completed'?'In Progress':'Completed'}')">${t.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ إنهاء':'✓ Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('task',${realIndex})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="deleteTask(decodeURIComponent('${encodedId}'))">${currentLang==='ar'?'حذف':'Delete'}</button>`:''}</div>
+     const metaCount=[t.creativeBrief,t.requirements,t.deliverables].filter(Boolean).length;
+     return `<article class="taskcard trello-card ${c==='Completed'?'is-completed':''}" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
+       <div class="trello-labels"><span class="trello-label priority-${String(t.priority||'Medium').toLowerCase()}"></span>${t.project?`<span class="trello-project-label">${escapeHtml(t.project)}</span>`:''}</div>
+       <div class="trello-card-title-row"><button class="trello-card-title" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${escapeHtml(t.title||'Task')}</button>${permission().edit?`<button class="trello-edit" type="button" onclick="editRecord('task',${realIndex})" aria-label="${currentLang==='ar'?'تعديل':'Edit'}">✎</button>`:''}</div>
+       ${t.creativeBrief?`<p class="trello-card-brief">${escapeHtml(String(t.creativeBrief).slice(0,90))}${String(t.creativeBrief).length>90?'…':''}</p>`:''}
+       <div class="trello-card-meta">
+         <div class="trello-card-signals">
+           ${t.dueDate?`<span class="trello-due deadline-chip ${deadlineClass(t)}">◷ ${formatDate(t.dueDate)}</span>`:''}
+           ${reference?`<a href="${escapeHtml(reference)}" target="_blank" rel="noopener noreferrer" aria-label="Reference">⌕</a>`:''}
+           ${metaCount?`<span title="${currentLang==='ar'?'معلومات المهمة':'Task details'}">☷ ${metaCount}</span>`:''}
+         </div>
+         <span class="task-owner-avatar trello-avatar" title="${escapeHtml(t.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}">${escapeHtml(ownerInitials)}</span>
+       </div>
+       <div class="trello-card-footer">
+         <select aria-label="${currentLang==='ar'?'حالة المهمة':'Task status'}" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value,{stayOnBoard:true})">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${columnMeta[x].title}</option>`).join('')}</select>
+         <button type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح':'Open'} →</button>
+       </div>
      </article>`;
-   }).join('')||`<div class="task-column-empty"><span>${columnMeta[c].icon}</span><p>${currentLang==='ar'?'لا توجد مهام في هذه المرحلة':'No tasks in this stage'}</p></div>`}</div>
- </section>`}).join('');
+   }).join('')||`<div class="task-column-empty trello-empty"><span>${columnMeta[c].icon}</span><p>${currentLang==='ar'?'لا توجد مهام هنا':'No cards here'}</p></div>`}</div>
+   ${permission().edit?`<button class="trello-add-card" type="button" onclick="openTaskComposer('${c}')">＋ ${currentLang==='ar'?'إضافة مهمة':'Add a card'}</button>`:''}
+  </section>`;
+ }).join('');
 }
+
+function openTaskComposer(status='To Do'){
+ openModal('task');
+ const statusInput=document.querySelector('#form [name="status"]');
+ if(statusInput)statusInput.value=normalizeTaskStatus(status);
+ const titleInput=document.querySelector('#form [name="title"]');
+ setTimeout(()=>titleInput?.focus(),0);
+}
+window.openTaskComposer=openTaskComposer;
 
 function openTaskDetails(key){
  const index=resolveTaskIndex(key);
@@ -1822,7 +1837,7 @@ function showTaskMessage(message,isError=false){
  clearTimeout(window.taskMessageTimer);
  window.taskMessageTimer=setTimeout(()=>box.classList.remove('show'),3000);
 }
-function moveTask(id,status){
+function moveTask(id,status,options={}){
  if(!permission().edit)return;
  const task=tasks.find(t=>t.id===id);
  if(!task)return;
@@ -1854,7 +1869,8 @@ function moveTask(id,status){
      {type:'task-status',priority:task.status==='Completed'?'normal':'high',taskId:task.id}
    );
  }
- if(task.status==='Completed'){navigateTo('completedWork');switchCompletedWorkTab('tasks')}
+ if(options.stayOnBoard){renderTasks()}
+ else if(task.status==='Completed'){navigateTo('completedWork');switchCompletedWorkTab('tasks')}
  else if(document.getElementById('completedWork')?.classList.contains('active'))navigateTo('tasks');
  else renderTasks();
  if(document.getElementById('dashboard')?.classList.contains('active'))renderDashboard();
