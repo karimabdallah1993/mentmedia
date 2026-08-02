@@ -238,3 +238,12 @@ html.dark-mode #work .trello-card small{color:#b3bdd0!important}
   main>header{background:var(--bg)!important}
   .chat-floating-button{bottom:calc(14px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Dark board project labels need full text contrast. */
+html.dark-mode #work .trello-project-label,
+html[data-theme="dark"] #work .trello-project-label{
+  background:#334155!important;
+  border-color:#475569!important;
+  color:#f8fafc!important;
+}
