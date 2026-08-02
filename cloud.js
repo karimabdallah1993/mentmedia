@@ -19,7 +19,7 @@ window.MentCloud = (() => {
           detectSessionInUrl: true,
           storageKey: "ment-auth-session"
         },
-        global: { headers: { "X-Client-Info": "ment-web-v4.2" } }
+        global: { headers: { "X-Client-Info": "ment-web-password-security-v1" } }
       }
     );
     return true;
@@ -40,9 +40,29 @@ window.MentCloud = (() => {
 
   async function resetPassword(email) {
     if (!client) throw new Error("Supabase is not configured.");
-    const redirectTo = location.origin + location.pathname;
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+    const recoveryUrl = new URL(location.pathname || "/", location.origin);
+    recoveryUrl.searchParams.set("password-recovery", "1");
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: recoveryUrl.toString()
+    });
     if (error) throw error;
+  }
+
+  async function updatePassword(newPassword, currentPassword) {
+    if (!client) throw new Error("Supabase is not configured.");
+    const attributes = { password: newPassword };
+    if (currentPassword) attributes.currentPassword = currentPassword;
+    const { data, error } = await client.auth.updateUser(attributes);
+    if (error) throw error;
+    return data.user;
+  }
+
+  function onAuthStateChange(callback) {
+    if (!client) return null;
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (typeof callback === "function") callback(event, session);
+    });
+    return data?.subscription || null;
   }
 
   async function loadProfile(userId) {
@@ -289,7 +309,7 @@ window.MentCloud = (() => {
   }
 
   return {
-    init, configured, signIn, signOut, resetPassword,
+    init, configured, signIn, signOut, resetPassword, updatePassword, onAuthStateChange,
     currentSession, loadState, saveState, loadClients, saveClientRecord, deleteClientRecord, seedDefaultClients, sendTaskNotification, listProfiles, updateProfile,
     loadChatMessages, sendChatMessage, subscribeChatMessages, unsubscribeChat,
     get profile() { return profile; }
