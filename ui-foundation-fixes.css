@@ -1,0 +1,240 @@
+/*
+ * Ment UI foundation fixes
+ * - fully collapsible desktop sidebar
+ * - consistent light/dark design tokens
+ * - readable typography, controls and surfaces across every module
+ */
+
+:root,
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --surface:#ffffff;
+  --surface-soft:#f8fafc;
+  --surface-raised:#ffffff;
+  --surface-hover:#eef2f7;
+  --text:#172033;
+  --text-strong:#0f172a;
+  --muted:#5f6c82;
+  --text-soft:#64748b;
+  --line:#d9e0eb;
+  --border:#d9e0eb;
+  --border-soft:#d9e0eb;
+  --primary:#07145c;
+  --fix-bg:#f5f7fb;
+  --fix-card:#ffffff;
+  --fix-text:#172033;
+  --fix-muted:#5f6c82;
+  --fix-line:#d9e0eb;
+}
+
+html.dark-mode,
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d111b;
+  --card:#161c29;
+  --surface:#161c29;
+  --surface-soft:#111722;
+  --surface-raised:#1b2231;
+  --surface-hover:#232c3e;
+  --text:#edf1f8;
+  --text-strong:#f8fafc;
+  --muted:#aab4c6;
+  --text-soft:#aab4c6;
+  --line:#2f3a4f;
+  --border:#2f3a4f;
+  --border-soft:#2f3a4f;
+  --primary:#6072ff;
+  --fix-bg:#0d111b;
+  --fix-card:#161c29;
+  --fix-text:#edf1f8;
+  --fix-muted:#aab4c6;
+  --fix-line:#2f3a4f;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea{
+  font-family:var(--font-ui,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea{
+  font-family:var(--font-ar,"Cairo","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif);
+}
+
+body{background:var(--bg)!important;color:var(--text)!important}
+main{background:var(--bg);color:var(--text)}
+main>header{color:var(--text)}
+main h1,
+main h2,
+main h3,
+main h4,
+main h5,
+main h6{color:var(--text-strong);letter-spacing:-.018em}
+html[dir="rtl"] main h1,
+html[dir="rtl"] main h2,
+html[dir="rtl"] main h3,
+html[dir="rtl"] main h4,
+html[dir="rtl"] main h5,
+html[dir="rtl"] main h6{letter-spacing:0}
+main p,
+main small,
+main .muted,
+main .eyebrow,
+main .section-subtitle{color:var(--muted)}
+
+input,
+select,
+textarea{
+  background:var(--card)!important;
+  color:var(--text)!important;
+  border-color:var(--border)!important;
+}
+input::placeholder,
+textarea::placeholder{color:var(--muted)!important;opacity:1}
+select option{background:var(--card);color:var(--text)}
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:var(--primary)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)!important;
+  outline:0;
+}
+
+.kpi,
+article,
+.tablewrap,
+.modalbox,
+.work-command-header,
+.work-tabs,
+.work-unified-controls,
+.work-unified-kpis>article,
+.completed-work-head,
+.completed-task-group,
+.projects-command-head,
+.tasks-command-head,
+.finance-overview-head,
+.finance-kpi-grid>div,
+.project-financial-health,
+.ment-chat-shell,
+.ment-chat-head{
+  background-color:var(--card);
+  border-color:var(--border)!important;
+  color:var(--text);
+}
+
+table{color:var(--text)}
+th{color:var(--text-strong)}
+td{color:var(--text)}
+tr{border-color:var(--border)}
+.toolbar,
+.global-search-wrap,
+.breadcrumb{color:var(--text)}
+.iconbtn:not(.primary):not(.danger){color:var(--text)}
+.secondary,
+.ghost{
+  color:var(--text)!important;
+  border-color:var(--border)!important;
+  background:var(--surface-soft)!important;
+}
+
+/* Work board: keep every status readable in both themes. */
+html[data-theme="light"] #work .trello-list{
+  background:#e9edf5!important;
+  border-color:#d5ddea!important;
+}
+html[data-theme="light"] #work .trello-card{
+  background:#ffffff!important;
+  color:#172033!important;
+  border-color:#d6deea!important;
+}
+html[data-theme="light"] #work .trello-card h3,
+html[data-theme="light"] #work .trello-card h4,
+html[data-theme="light"] #work .trello-card strong{color:#111827!important}
+html[data-theme="light"] #work .trello-card p,
+html[data-theme="light"] #work .trello-card small{color:#667085!important}
+html.dark-mode #work .trello-list{
+  background:#161d2b!important;
+  border-color:#2f3a4f!important;
+}
+html.dark-mode #work .trello-card{
+  background:#202636!important;
+  color:#edf1f8!important;
+  border-color:#364158!important;
+}
+html.dark-mode #work .trello-card h3,
+html.dark-mode #work .trello-card h4,
+html.dark-mode #work .trello-card strong{color:#f8fafc!important}
+html.dark-mode #work .trello-card p,
+html.dark-mode #work .trello-card small{color:#b3bdd0!important}
+
+/* Accessible department colors; categories remain unchanged. */
+#work .task-team-badge.team-media,
+.completed-work-page .task-team-badge.team-media{background:#15803d!important;color:#fff!important}
+#work .task-team-badge.team-digital,
+.completed-work-page .task-team-badge.team-digital{background:#7c3aed!important;color:#fff!important}
+#work .task-team-badge.team-art,
+.completed-work-page .task-team-badge.team-art{background:#64748b!important;color:#fff!important}
+#work .task-team-badge.team-performance,
+.completed-work-page .task-team-badge.team-performance{background:#b91c1c!important;color:#fff!important}
+#work .task-team-badge.team-community,
+.completed-work-page .task-team-badge.team-community{background:#c2410c!important;color:#fff!important}
+
+/* The desktop navigation must disappear completely, not remain as a blue strip. */
+@media(min-width:951px){
+  #appSidebar{
+    transition:opacity .18s ease,visibility .18s ease!important;
+  }
+  .sidebar-desktop-toggle{
+    top:auto!important;
+    bottom:22px!important;
+    left:232px!important;
+    z-index:9200!important;
+  }
+  body.sidebar-collapsed #appSidebar{
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    transform:none!important;
+    width:0!important;
+  }
+  body.sidebar-collapsed main{
+    margin-left:0!important;
+    margin-right:0!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  body.sidebar-collapsed .sidebar-desktop-toggle{
+    left:18px!important;
+    right:auto!important;
+  }
+  html[dir="rtl"] .sidebar-desktop-toggle{
+    left:auto!important;
+    right:232px!important;
+  }
+  html[dir="rtl"] body.sidebar-collapsed .sidebar-desktop-toggle{
+    left:auto!important;
+    right:18px!important;
+  }
+}
+
+/* Keep the floating controls clear of mobile safe areas. */
+@media(max-width:950px){
+  .sidebar-desktop-toggle{display:none!important}
+}
+@media(max-width:700px){
+  main h1{font-size:clamp(24px,8vw,30px)}
+  main>header{background:var(--bg)!important}
+  .chat-floating-button{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+}
