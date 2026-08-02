@@ -329,3 +329,26 @@
  .trello-import-card{grid-template-columns:1fr;padding:15px}
  .trello-import-result{grid-column:auto}
 }
+
+
+/* Task team color system */
+#work .task-team-badge,
+.completed-work-page .task-team-badge{
+ display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:999px;
+ color:#fff;font-size:9px;font-weight:900;line-height:1;letter-spacing:.01em;white-space:nowrap;
+}
+#work .task-team-badge.team-media,.completed-work-page .task-team-badge.team-media{background:#22c55e}
+#work .task-team-badge.team-digital,.completed-work-page .task-team-badge.team-digital{background:#8b5cf6}
+#work .task-team-badge.team-art,.completed-work-page .task-team-badge.team-art{background:#94a3b8;color:#111827}
+#work .task-team-badge.team-performance,.completed-work-page .task-team-badge.team-performance{background:#ef4444}
+#work .task-team-badge.team-community,.completed-work-page .task-team-badge.team-community{background:#f97316}
+#work .trello-labels{flex-wrap:wrap}
+#work .trello-project-label{margin-inline-start:auto}
+#work .trello-card.team-card-media,.completed-work-page .completed-task-card.team-card-media{border-inline-start:4px solid #22c55e!important}
+#work .trello-card.team-card-digital,.completed-work-page .completed-task-card.team-card-digital{border-inline-start:4px solid #8b5cf6!important}
+#work .trello-card.team-card-art,.completed-work-page .completed-task-card.team-card-art{border-inline-start:4px solid #94a3b8!important}
+#work .trello-card.team-card-performance,.completed-work-page .completed-task-card.team-card-performance{border-inline-start:4px solid #ef4444!important}
+#work .trello-card.team-card-community,.completed-work-page .completed-task-card.team-card-community{border-inline-start:4px solid #f97316!important}
+.completed-work-page .completed-task-teams{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.dark-mode #work .task-team-badge.team-art,
+.dark-mode .completed-work-page .task-team-badge.team-art{color:#0f172a}

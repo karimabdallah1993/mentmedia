@@ -576,6 +576,45 @@ function taskBoardMeta(key){
  return {icon:item.icon,title:currentLang==='ar'?item.ar:item.en,copy:currentLang==='ar'?item.copyAr:item.copyEn};
 }
 
+const TASK_TEAMS=[
+ {key:'Media',ar:'ميديا',slug:'media',labels:['MEDIA']},
+ {key:'Digital Team',ar:'فريق الديجيتال',slug:'digital',labels:['DIGITAL','DIGITAL TEAM','CONTENT CREATOR','STRATEGIST','EXECUTIVE','EXCUTIVE']},
+ {key:'Art Team',ar:'فريق الآرت',slug:'art',labels:['ART','ART TEAM','DESIGNER','CREATIVE','MOTION','MOTION DESIGNER']},
+ {key:'Performance',ar:'بيرفورمانس',slug:'performance',labels:['PERFORMANCE','MEDIA BUYING','MEDIA BUYER','ADS']},
+ {key:'Community',ar:'كوميونيتي',slug:'community',labels:['COMMUNITY','COMMUNITY MANAGEMENT','COMMUNITY MANAGER']}
+];
+function normalizeTaskTeam(value){
+ const raw=String(value||'').trim().toLowerCase();
+ return TASK_TEAMS.find(team=>team.key.toLowerCase()===raw||team.slug===raw)?.key||'';
+}
+function taskTeamFromLabel(value){
+ const raw=String(value||'').trim().toUpperCase();
+ return TASK_TEAMS.find(team=>team.labels.includes(raw))?.key||'';
+}
+function taskTeams(task){
+ const values=[];
+ const explicit=normalizeTaskTeam(task?.team);
+ if(explicit)values.push(explicit);
+ (Array.isArray(task?.trelloLabels)?task.trelloLabels:[]).forEach(label=>{
+   const team=taskTeamFromLabel(label?.name);
+   if(team&&!values.includes(team))values.push(team);
+ });
+ return values;
+}
+function taskTeamMeta(value){
+ return TASK_TEAMS.find(team=>team.key===value)||null;
+}
+function taskTeamSlug(value){
+ return taskTeamMeta(value)?.slug||'unassigned';
+}
+function taskTeamBadgeMarkup(task){
+ return taskTeams(task).map(team=>{
+   const meta=taskTeamMeta(team);
+   const label=currentLang==='ar'?meta.ar:meta.key;
+   return `<span class="task-team-badge team-${meta.slug}" title="${escapeHtml(label)}">${escapeHtml(label)}</span>`;
+ }).join('');
+}
+
 function normalizeTasksCollection(collection){
  return (Array.isArray(collection)?collection:[]).map(task=>({
    id:task.id || ((typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString()),
@@ -583,6 +622,7 @@ function normalizeTasksCollection(collection){
    autoProjectTask:task.autoProjectTask===true,
    owner:String(task.owner||'').trim(),
    title:String(task.title||'Untitled Task').trim(),
+   team:normalizeTaskTeam(task.team),
    status:normalizeTaskStatus(task.status),
    boardList:normalizeTaskBoardList(task.boardList||task.trelloListName||task.status),
    trelloCardId:String(task.trelloCardId||''),
@@ -1744,7 +1784,8 @@ function renderCompletedTasks(){
    <div class="completed-task-list">${projectTasks.map(task=>{
     const realIndex=tasks.findIndex(item=>item.id===task.id);
     const encodedId=encodeURIComponent(String(task.id||''));
-    return `<article class="completed-task-card"><div class="completed-task-check">✓</div><div><button type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${escapeHtml(task.title||'Task')}</button><small>${escapeHtml(task.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}${task.completedAt?' · '+(currentLang==='ar'?'اكتمل ':'Completed ')+new Date(task.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):(task.dueDate?' · '+formatDate(task.dueDate):'')}</small>${task.deliverables?`<p>${escapeHtml(String(task.deliverables).slice(0,160))}</p>`:''}</div><div class="completed-task-actions"><button class="iconbtn" type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${currentLang==='ar'?'التفاصيل':'Details'}</button>${permission().edit?`<button class="iconbtn task-reopen-action" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'In Progress')">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button>`:''}</div></article>`;
+    const completedTeams=taskTeams(task);
+    return `<article class="completed-task-card ${completedTeams[0]?'task-team-card team-card-'+taskTeamSlug(completedTeams[0]):''}"><div class="completed-task-check">✓</div><div>${taskTeamBadgeMarkup(task)?`<div class="completed-task-teams">${taskTeamBadgeMarkup(task)}</div>`:''}<button type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${escapeHtml(task.title||'Task')}</button><small>${escapeHtml(task.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}${task.completedAt?' · '+(currentLang==='ar'?'اكتمل ':'Completed ')+new Date(task.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):(task.dueDate?' · '+formatDate(task.dueDate):'')}</small>${task.deliverables?`<p>${escapeHtml(String(task.deliverables).slice(0,160))}</p>`:''}</div><div class="completed-task-actions"><button class="iconbtn" type="button" data-task-open="${escapeHtml(routeKey(task,realIndex))}">${currentLang==='ar'?'التفاصيل':'Details'}</button>${permission().edit?`<button class="iconbtn task-reopen-action" type="button" onclick="moveTask(decodeURIComponent('${encodedId}'),'In Progress')">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button>`:''}</div></article>`;
    }).join('')}</div>
   </section>`;
  }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مهام مكتملة':'No completed tasks yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مهمة ستظهر هنا تلقائياً.':'Tasks will appear here automatically when completed.'}</p><button class="primary" type="button" onclick="navigateTo('tasks')">${currentLang==='ar'?'العودة للمهام النشطة':'Back to active tasks'}</button></div>`;
@@ -1759,7 +1800,8 @@ function renderTasks(){
  const projectSelect=document.getElementById('taskProjectFilter');
  const ownerSelect=document.getElementById('taskOwnerFilter');
  const prioritySelect=document.getElementById('taskPriorityFilter');
- const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all';
+ const teamSelect=document.getElementById('taskTeamFilter');
+ const previousProject=projectSelect?.value||'all',previousOwner=ownerSelect?.value||'all',previousTeam=teamSelect?.value||'all';
  const managedTasks=userManagedTasks();
  const activeTasks=managedTasks.filter(task=>task.status!=='Completed');
  const projectNames=[...new Set(managedTasks.map(task=>String(task.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1767,11 +1809,15 @@ function renderTasks(){
  if(projectSelect){projectSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المشروعات':'All projects'}</option>`+projectNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');projectSelect.value=projectNames.includes(previousProject)?previousProject:'all'}
  if(ownerSelect){ownerSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل المسؤولين':'All assignees'}</option>`+ownerNames.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');ownerSelect.value=ownerNames.includes(previousOwner)?previousOwner:'all'}
  if(prioritySelect?.options?.[0])prioritySelect.options[0].textContent=currentLang==='ar'?'كل الأولويات':'All priorities';
+ if(teamSelect){
+   teamSelect.innerHTML=`<option value="all">${currentLang==='ar'?'كل الفرق':'All teams'}</option>`+TASK_TEAMS.map(team=>`<option value="${team.key}">${currentLang==='ar'?team.ar:team.key}</option>`).join('');
+   teamSelect.value=TASK_TEAMS.some(team=>team.key===previousTeam)?previousTeam:'all';
+ }
  const query=String(searchInput?.value||'').trim().toLowerCase();
- const projectFilter=projectSelect?.value||'all',ownerFilter=ownerSelect?.value||'all',priorityFilter=prioritySelect?.value||'all';
+ const projectFilter=projectSelect?.value||'all',ownerFilter=ownerSelect?.value||'all',priorityFilter=prioritySelect?.value||'all',teamFilter=teamSelect?.value||'all';
  const visibleTasks=managedTasks.filter(task=>{
   const haystack=`${task.title||''} ${task.project||''} ${task.owner||''} ${task.collaborators||''} ${task.creativeBrief||''} ${task.requirements||''} ${task.deliverables||''}`.toLowerCase();
-  return (!query||haystack.includes(query))&&(projectFilter==='all'||task.project===projectFilter)&&(ownerFilter==='all'||task.owner===ownerFilter)&&(priorityFilter==='all'||task.priority===priorityFilter);
+  return (!query||haystack.includes(query))&&(projectFilter==='all'||task.project===projectFilter)&&(ownerFilter==='all'||task.owner===ownerFilter)&&(priorityFilter==='all'||task.priority===priorityFilter)&&(teamFilter==='all'||taskTeams(task).includes(teamFilter));
  });
  const now=new Date();
  const overdue=activeTasks.filter(task=>taskDeadlineDate(task)&&taskDeadlineDate(task)<now).length;
@@ -1805,8 +1851,11 @@ function renderTasks(){
      const ownerInitials=String(t.owner||'?').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
      const metaCount=[t.creativeBrief,t.requirements,t.deliverables].filter(Boolean).length;
      const importedLabels=Array.isArray(t.trelloLabels)?t.trelloLabels.filter(label=>label?.name||label?.color).slice(0,4):[];
-     const labelMarkup=importedLabels.length?importedLabels.map(label=>`<span class="trello-label trello-label-imported trello-color-${String(label.color||'default').replace(/[^a-z0-9_-]/gi,'')}" title="${escapeHtml(label.name||'Trello label')}"></span>`).join(''):`<span class="trello-label priority-${String(t.priority||'Medium').toLowerCase()}"></span>`;
-     return `<article class="taskcard trello-card ${c==='Completed'?'is-completed':''}" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
+     const unmappedLabels=importedLabels.filter(label=>!taskTeamFromLabel(label?.name));
+     const teamBadges=taskTeamBadgeMarkup(t);
+     const labelMarkup=teamBadges+(unmappedLabels.length?unmappedLabels.map(label=>`<span class="trello-label trello-label-imported trello-color-${String(label.color||'default').replace(/[^a-z0-9_-]/gi,'')}" title="${escapeHtml(label.name||'Trello label')}"></span>`).join(''):(teamBadges?'':`<span class="trello-label priority-${String(t.priority||'Medium').toLowerCase()}"></span>`));
+     const primaryTeam=taskTeams(t)[0]||'';
+     return `<article class="taskcard trello-card ${primaryTeam?'task-team-card team-card-'+taskTeamSlug(primaryTeam):''} ${c==='Completed'?'is-completed':''}" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
        <div class="trello-labels">${labelMarkup}${t.project?`<span class="trello-project-label">${escapeHtml(t.project)}</span>`:''}</div>
        <div class="trello-card-title-row"><button class="trello-card-title" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${escapeHtml(t.title||'Task')}</button>${permission().edit?`<button class="trello-edit" type="button" onclick="editRecord('task',${realIndex})" aria-label="${currentLang==='ar'?'تعديل':'Edit'}">✎</button>`:''}</div>
        ${t.creativeBrief?`<p class="trello-card-brief">${escapeHtml(String(t.creativeBrief).slice(0,90))}${String(t.creativeBrief).length>90?'…':''}</p>`:''}
@@ -2441,6 +2490,7 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
  task:[tr('form.newTask'),[
  ['title',tr('form.taskTitle'),'text',true],
  ['priority',currentLang==='ar'?'الأولوية':'Priority','priority-select',true],
+ ['team',currentLang==='ar'?'الفريق':'Team','team-select',false],
  ['startDate',currentLang==='ar'?'تاريخ البدء':'Start Date','date',false],
  ['startTime',currentLang==='ar'?'وقت البدء':'Start Time','time',false],
  ['project',tr('form.project'),'project-combobox',false],
@@ -2577,6 +2627,11 @@ function openModal(type,editIndex=null){if(!permission().edit)return;
    if(f[2]==='priority-select'){
      const priorities=['Low','Medium','High','Urgent'];
      return `<label>${f[1]}<select name="${f[0]}">${priorities.map(x=>`<option value="${x}" ${(source?.priority||'Medium')===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+   }
+
+   if(f[2]==='team-select'){
+     const currentTeam=normalizeTaskTeam(source?.[f[0]])||taskTeams(source)[0]||'';
+     return `<label>${f[1]}<select name="${f[0]}"><option value="">${currentLang==='ar'?'تحديد تلقائي من Labels':'Auto from labels'}</option>${TASK_TEAMS.map(team=>`<option value="${team.key}" ${currentTeam===team.key?'selected':''}>${currentLang==='ar'?team.ar:team.key}</option>`).join('')}</select></label>`;
    }
 
    if(f[2]==='task-status'){
@@ -2744,6 +2799,7 @@ async function saveForm(e){
  if(type==='task'){
    const allowedStatuses=['To Do','In Progress','Review','Completed'];
    obj.title=(obj.title||'').trim();
+   obj.team=normalizeTaskTeam(obj.team);
    obj.project=canonicalWorkName(obj.project);
    obj.owner=(obj.owner||'').trim();
    obj.collaborators=(obj.collaborators||'').trim();
