@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
-<title>Ment</title>
+<title>Ment</title>\n<meta name="ment-release" content="password-security-v1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="operations-sprint.css?v=20260727-1">
   <link rel="stylesheet" href="completed-tasks.css?v=20260802-clickable-team-sections-v2">
   <link rel="stylesheet" href="chat.css?v=20260802-floating-chat-v2">
-  <link rel="stylesheet" href="ui-foundation-fixes.css?v=20260802-theme-audit-v2">
+  <link rel="stylesheet" href="ui-foundation-fixes.css?v=20260802-theme-audit-v2">\n  <link rel="stylesheet" href="auth-password.css?v=20260802-password-security-v1">
 </head>
 <body>
 
@@ -452,12 +452,41 @@ const SEED_ROADMAP=[{"day": 1, "week": 1, "title": "Strategic Integration Sessio
 const SEED_PROJECTS=[{"name": "BYD Golf Tournament", "client": "BYD", "type": "Event", "status": "Completed", "revenue": 30000, "cost": 21000}, {"name": "Soueast Suhoor Event", "client": "Soueast", "type": "Event", "status": "Completed", "revenue": 20000, "cost": 13500}, {"name": "Cascade Soma Bay", "client": "PepsiCo", "type": "Event Coverage", "status": "Completed", "revenue": 160000, "cost": 112000}, {"name": "Club One Content Production", "client": "Club One", "type": "Content Production", "status": "In Progress", "revenue": 0, "cost": 0}];
 const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camera", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-002", "name": "DJI Ronin R2", "category": "Stabilizer", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-003", "name": "SmallHD Cine 7", "category": "Monitor", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-004", "name": "Nanlite Forza 720", "category": "Lighting", "condition": "Good", "status": "Available", "assigned": ""}, {"asset": "EQ-005", "name": "ARRI SkyPanel 360", "category": "Lighting", "condition": "Good", "status": "Available", "assigned": ""}];
 </script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<div id="passwordSecurityModal" class="auth-password-modal" hidden aria-hidden="true">
+  <section class="auth-password-card" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="auth-password-head">
+      <div>
+        <h2 id="passwordModalTitle">Change password</h2>
+        <p id="passwordModalSubtitle">Confirm your current password, then choose a new one.</p>
+      </div>
+      <button id="passwordModalClose" class="auth-password-close" type="button" aria-label="Close password dialog">✕</button>
+    </div>
+    <form id="passwordSecurityForm" class="auth-password-form" autocomplete="off">
+      <label id="currentPasswordField">Current password
+        <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password">
+      </label>
+      <label>New password
+        <input id="newPassword" name="newPassword" type="password" minlength="12" autocomplete="new-password" required>
+      </label>
+      <label>Confirm new password
+        <input id="confirmPassword" name="confirmPassword" type="password" minlength="12" autocomplete="new-password" required>
+      </label>
+      <p class="auth-password-help">Use at least 12 characters with uppercase and lowercase letters and a number.</p>
+      <p id="passwordMessage" class="auth-password-message" role="status" aria-live="polite"></p>
+      <div class="auth-password-actions">
+        <button id="passwordCancelBtn" class="iconbtn" type="button">Cancel</button>
+        <button id="passwordSubmitBtn" class="primary" type="submit">Update password</button>
+      </div>
+    </form>
+  </section>
+</div>
+\n<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=20260724v48"></script>
+<script src="cloud.js?v=20260802-password-security-v1"></script>
 <script src="app.js?v=20260802-ui-cleanup-v1"></script>
 <script src="chat.js?v=20260802-team-chat-v1"></script>
-<script src="operations-sprint.js?v=20260729-company-fee-v2"></script>
+<script src="operations-sprint.js?v=20260729-company-fee-v2"></script>\n<script src="auth-password.js?v=20260802-password-security-v1"></script>
 </body>
 </html>
