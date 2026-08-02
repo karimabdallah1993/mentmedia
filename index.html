@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="styles.css?v=20260729-profit-preview-v1">
 <link rel="stylesheet" href="mobile-dashboard-fixes.css?v=20260726v3">
   <link rel="stylesheet" href="operations-sprint.css?v=20260727-1">
-  <link rel="stylesheet" href="completed-tasks.css?v=20260802-trello-import-v2">
+  <link rel="stylesheet" href="completed-tasks.css?v=20260802-task-team-colors-v1">
   <link rel="stylesheet" href="chat.css?v=20260802-team-chat-v1">
 </head>
 <body>
@@ -185,6 +185,7 @@
       <select id="taskProjectFilter" onchange="renderTasks()" aria-label="Filter tasks by project"><option value="all">All projects</option></select>
       <select id="taskOwnerFilter" onchange="renderTasks()" aria-label="Filter tasks by assignee"><option value="all">All assignees</option></select>
       <select id="taskPriorityFilter" onchange="renderTasks()" aria-label="Filter tasks by priority"><option value="all">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <select id="taskTeamFilter" onchange="renderTasks()" aria-label="Filter tasks by team"><option value="all">All teams</option></select>
     </div>
   </div>
   <div class="kanban" id="taskBoard"></div>
@@ -448,7 +449,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js?v=20260724v48"></script>
-<script src="app.js?v=20260802-merge-work-aliases-v2"></script>
+<script src="app.js?v=20260802-task-team-colors-v1"></script>
 <script src="chat.js?v=20260802-team-chat-v1"></script>
 <script src="operations-sprint.js?v=20260729-company-fee-v2"></script>
 </body>
