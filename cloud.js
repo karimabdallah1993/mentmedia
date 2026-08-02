@@ -90,6 +90,13 @@ window.MentCloud = (() => {
     return { user: data.session.user, profile };
   }
 
+  async function hasAuthSession() {
+    if (!client) return false;
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    return Boolean(data.session);
+  }
+
   async function loadState() {
     if (!client || !profile) return null;
     const { data, error } = await client
@@ -310,7 +317,7 @@ window.MentCloud = (() => {
 
   return {
     init, configured, signIn, signOut, resetPassword, updatePassword, onAuthStateChange,
-    currentSession, loadState, saveState, loadClients, saveClientRecord, deleteClientRecord, seedDefaultClients, sendTaskNotification, listProfiles, updateProfile,
+    currentSession, hasAuthSession, loadState, saveState, loadClients, saveClientRecord, deleteClientRecord, seedDefaultClients, sendTaskNotification, listProfiles, updateProfile,
     loadChatMessages, sendChatMessage, subscribeChatMessages, unsubscribeChat,
     get profile() { return profile; }
   };
