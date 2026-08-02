@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20260729-profit-preview-v1">
+<link rel="stylesheet" href="styles.css?v=20260802-ui-cleanup-v1">
 <link rel="stylesheet" href="mobile-dashboard-fixes.css?v=20260726v3">
   <link rel="stylesheet" href="operations-sprint.css?v=20260727-1">
   <link rel="stylesheet" href="completed-tasks.css?v=20260802-clickable-team-sections-v2">
-  <link rel="stylesheet" href="chat.css?v=20260802-team-chat-v1">
+  <link rel="stylesheet" href="chat.css?v=20260802-floating-chat-v2">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
 
 <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-controls="appSidebar" aria-expanded="false">☰</button>
 <div id="mobileMenuOverlay" class="mobile-menu-overlay" aria-hidden="true"></div>
+<button id="sidebarDesktopToggle" class="sidebar-desktop-toggle" type="button" aria-label="Hide sidebar" aria-expanded="true">‹</button>
 
 <aside id="appSidebar">
   <div class="brand"><img src="assets/ment-logo.jpg" alt="MENT" onerror="this.hidden=true"><div><b>MENT</b></div></div>
@@ -48,7 +49,6 @@
     <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="work" data-i18n="nav.work">Work</button>
     <button class="nav" data-page="completedWork" data-i18n="nav.completedWork">Completed Work</button>
-    <button class="nav" data-page="chat" data-i18n="nav.chat">Team Chat</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
@@ -353,7 +353,7 @@
 </section>
 
 
-<section id="chat" class="page">
+<section id="chat" class="page floating-chat-panel" aria-hidden="true" aria-label="Team Chat">
   <div class="ment-chat-shell">
     <div class="ment-chat-rooms" aria-label="Chat rooms">
       <div class="ment-chat-rooms-head">
@@ -377,8 +377,11 @@
           <h2><span aria-hidden="true">#</span> <span data-chat-copy="generalRoom">General</span></h2>
           <p data-chat-copy="chatSubtitle">Talk with the team and keep decisions in one place.</p>
         </div>
-        <div id="chatConnectionStatus" class="ment-chat-connection" role="status" aria-live="polite">
-          <span></span><b data-chat-copy="connecting">Connecting...</b>
+        <div class="ment-chat-head-actions">
+          <div id="chatConnectionStatus" class="ment-chat-connection" role="status" aria-live="polite">
+            <span></span><b data-chat-copy="connecting">Connecting...</b>
+          </div>
+          <button class="chat-floating-close" type="button" aria-label="Close team chat" onclick="toggleFloatingChat(false)">×</button>
         </div>
       </header>
 
@@ -433,6 +436,9 @@
 </section>
 </main>
 
+<button id="chatFloatingButton" class="chat-floating-button" type="button" aria-label="Open team chat" aria-controls="chat" aria-expanded="false" onclick="toggleFloatingChat()">
+  <span class="chat-floating-icon" aria-hidden="true">✦</span><span data-i18n="nav.chat">Team Chat</span>
+</button>
 
 <div id="roadmapDetailsModal" class="modal roadmap-details-modal" aria-hidden="true"><div class="modalbox roadmap-details-box"><div id="roadmapDetailsContent"></div></div></div>
 <div id="calendarEventModal" class="modal calendar-event-modal" aria-hidden="true"><div class="modalbox calendar-event-detail-box"><button class="close" type="button" aria-label="Close" onclick="closeCalendarEventDetails()">×</button><div id="calendarEventDetailContent"></div></div></div>
@@ -449,7 +455,7 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js?v=20260724v48"></script>
-<script src="app.js?v=20260802-auto-team-colors-v3"></script>
+<script src="app.js?v=20260802-ui-cleanup-v1"></script>
 <script src="chat.js?v=20260802-team-chat-v1"></script>
 <script src="operations-sprint.js?v=20260729-company-fee-v2"></script>
 </body>
