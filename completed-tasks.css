@@ -299,3 +299,33 @@
  #work .trello-list{flex:0 0 82vw;width:82vw;min-width:270px!important;max-height:calc(100vh - 190px)}
  #work .trello-edit{opacity:1}
 }
+
+
+/* Trello JSON import and imported-label styling */
+.trello-import-card{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:22px;align-items:center;border:1px solid var(--line);background:linear-gradient(135deg,var(--card),rgba(96,114,255,.07))}
+.trello-import-copy h3{margin:4px 0 8px}
+.trello-import-copy p{margin:0;color:var(--muted);line-height:1.55}
+.trello-import-actions{display:grid;gap:10px;justify-items:stretch}
+.trello-import-button{display:flex;align-items:center;justify-content:center;margin:0;background:var(--navy);color:#fff;text-align:center;cursor:pointer}
+.trello-import-option{display:flex;align-items:center;gap:8px;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(15,23,42,.035);font-size:12px}
+.trello-import-option input{width:auto;margin:0;accent-color:var(--navy)}
+.trello-import-result{grid-column:1/-1;padding:11px 13px;border-radius:9px;background:#dcfce7;color:#166534;font-weight:700}
+.trello-import-result.error{background:#fee2e2;color:#b91c1c}
+#work .trello-label-imported{width:38px}
+#work .trello-color-purple,#work .trello-color-purple_dark,#work .trello-color-purple_light{background:#9f5fef}
+#work .trello-color-blue,#work .trello-color-blue_dark,#work .trello-color-blue_light{background:#579dff}
+#work .trello-color-sky,#work .trello-color-sky_dark,#work .trello-color-sky_light{background:#6cc3e0}
+#work .trello-color-green,#work .trello-color-green_dark,#work .trello-color-green_light{background:#4bce97}
+#work .trello-color-lime,#work .trello-color-lime_dark,#work .trello-color-lime_light{background:#94c748}
+#work .trello-color-yellow,#work .trello-color-yellow_dark,#work .trello-color-yellow_light{background:#e2b203}
+#work .trello-color-orange,#work .trello-color-orange_dark,#work .trello-color-orange_light{background:#faa53d}
+#work .trello-color-red,#work .trello-color-red_dark,#work .trello-color-red_light{background:#f87168}
+#work .trello-color-pink,#work .trello-color-pink_dark,#work .trello-color-pink_light{background:#e774bb}
+#work .trello-color-black,#work .trello-color-black_dark,#work .trello-color-black_light{background:#626f86}
+#work .trello-color-default{background:#8590a2}
+.dark-mode .trello-import-card{background:linear-gradient(135deg,#171d2b,rgba(96,114,255,.09));border-color:#2b3448}
+.dark-mode .trello-import-option{background:rgba(255,255,255,.04);border-color:#39435a}
+@media(max-width:760px){
+ .trello-import-card{grid-template-columns:1fr;padding:15px}
+ .trello-import-result{grid-column:auto}
+}
