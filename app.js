@@ -591,6 +591,17 @@ function taskTeamFromLabel(value){
  const raw=String(value||'').trim().toUpperCase();
  return TASK_TEAMS.find(team=>team.labels.includes(raw))?.key||'';
 }
+function inferTaskTeam(task){
+ const text=[task?.title,task?.description,task?.project,task?.trelloListName]
+   .map(value=>String(value||'').toLowerCase()).join(' ');
+ const rules=[
+  {team:'Performance',words:['performance','media buying','media buyer','media plan','paid ads','ad account','fb account','facebook account']},
+  {team:'Community',words:['community','faq','moderation','inbox management','social listening']},
+  {team:'Art Team',words:['design','visual','artwork','creative','profile picture','social media kit','branding','brand guideline','motion','key visual']},
+  {team:'Media',words:['shoot','shooting','video','reel','podcast','photo','filming','production','footage','material 40 sec','40sec']}
+ ];
+ return rules.find(rule=>rule.words.some(word=>text.includes(word)))?.team||'Digital Team';
+}
 function taskTeams(task){
  const values=[];
  const explicit=normalizeTaskTeam(task?.team);
@@ -599,6 +610,7 @@ function taskTeams(task){
    const team=taskTeamFromLabel(label?.name);
    if(team&&!values.includes(team))values.push(team);
  });
+ if(!values.length)values.push(inferTaskTeam(task));
  return values;
 }
 function taskTeamMeta(value){
