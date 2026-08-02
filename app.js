@@ -503,6 +503,8 @@ function canonicalWorkName(value){
  const name=String(value||'').trim();
  const compact=name.toLowerCase().replace(/[^a-z0-9]/g,'');
  if(compact==='90apex'||compact==='apex90')return '90 APEX';
+ if(['narrariv','narrative','narrtive','narrativ'].includes(compact))return 'Narrativ+';
+ if(compact==='taj'||compact==='tajcrown')return 'TAJ';
  return name;
 }
 
