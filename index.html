@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="mobile-dashboard-fixes.css?v=20260726v3">
   <link rel="stylesheet" href="operations-sprint.css?v=20260727-1">
   <link rel="stylesheet" href="completed-tasks.css?v=20260802-trello-import-v2">
+  <link rel="stylesheet" href="chat.css?v=20260802-team-chat-v1">
 </head>
 <body>
 
@@ -47,6 +48,7 @@
     <button class="nav" data-page="crm" data-i18n="nav.crm">CRM</button>
     <button class="nav" data-page="work" data-i18n="nav.work">Work</button>
     <button class="nav" data-page="completedWork" data-i18n="nav.completedWork">Completed Work</button>
+    <button class="nav" data-page="chat" data-i18n="nav.chat">Team Chat</button>
     <button class="nav" data-page="calendar">Calendar</button>
     <span class="nav-section-title" data-i18n="navSection.resources">Resources</span>
     <button class="nav" data-page="vendors" data-i18n="nav.vendors">Vendors</button>
@@ -349,6 +351,55 @@
   </div>
 </section>
 
+
+<section id="chat" class="page">
+  <div class="ment-chat-shell">
+    <div class="ment-chat-rooms" aria-label="Chat rooms">
+      <div class="ment-chat-rooms-head">
+        <span class="eyebrow">Ment</span>
+        <h2 data-chat-copy="roomsTitle">Conversations</h2>
+      </div>
+      <button class="ment-chat-room active" type="button" aria-current="page">
+        <span class="ment-chat-room-icon">#</span>
+        <span><b data-chat-copy="generalRoom">General</b><small data-chat-copy="generalHelp">All Ment team members</small></span>
+      </button>
+      <div class="ment-chat-room-note">
+        <span class="ment-chat-live-dot" aria-hidden="true"></span>
+        <span data-chat-copy="privateNote">Only active Ment accounts can access this chat.</span>
+      </div>
+    </div>
+
+    <div class="ment-chat-panel">
+      <header class="ment-chat-head">
+        <div>
+          <span class="eyebrow" data-chat-copy="teamChat">Team Chat</span>
+          <h2><span aria-hidden="true">#</span> <span data-chat-copy="generalRoom">General</span></h2>
+          <p data-chat-copy="chatSubtitle">Talk with the team and keep decisions in one place.</p>
+        </div>
+        <div id="chatConnectionStatus" class="ment-chat-connection" role="status" aria-live="polite">
+          <span></span><b data-chat-copy="connecting">Connecting...</b>
+        </div>
+      </header>
+
+      <div id="chatMessages" class="ment-chat-messages" aria-live="polite" aria-label="Team messages">
+        <div class="ment-chat-loading" data-chat-copy="loading">Loading messages...</div>
+      </div>
+
+      <form id="chatComposer" class="ment-chat-composer" onsubmit="return window.MentChat.send(event)">
+        <label class="sr-only" for="chatMessageInput" data-chat-copy="messageLabel">Message</label>
+        <textarea id="chatMessageInput" rows="1" maxlength="2000" placeholder="Write a message..." data-chat-placeholder="messagePlaceholder" required></textarea>
+        <div class="ment-chat-compose-meta">
+          <small data-chat-copy="sendHint">Enter to send · Shift + Enter for a new line</small>
+          <span id="chatCharacterCount">0 / 2000</span>
+        </div>
+        <button id="chatSendButton" class="primary ment-chat-send" type="submit">
+          <span data-chat-copy="send">Send</span><span aria-hidden="true">↗</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
 <section id="data" class="page">
   <article class="recovery-card">
     <h3 data-i18n="data.recovery">Data Recovery</h3>
@@ -397,7 +448,8 @@ const SEED_EQUIPMENT=[{"asset": "EQ-001", "name": "Sony FX6", "category": "Camer
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js?v=20260724v48"></script>
-<script src="app.js?v=20260802-trello-import-v2"></script>
+<script src="app.js?v=20260802-team-chat-v1"></script>
+<script src="chat.js?v=20260802-team-chat-v1"></script>
 <script src="operations-sprint.js?v=20260729-company-fee-v2"></script>
 </body>
 </html>

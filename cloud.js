@@ -226,9 +226,72 @@ window.MentCloud = (() => {
     return data;
   }
 
+
+  async function loadChatMessages(limit = 100) {
+    if (!client || !profile) return [];
+    const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 200);
+    const { data, error } = await client
+      .from("chat_messages")
+      .select("id, organisation_id, sender_id, sender_name, body, reply_to, created_at")
+      .eq("organisation_id", profile.organisation_id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(safeLimit);
+    if (error) throw error;
+    return (data || []).reverse();
+  }
+
+  async function sendChatMessage(body, replyTo = null) {
+    if (!client || !profile) throw new Error("Supabase is not configured.");
+    const cleanBody = String(body || "").trim();
+    if (!cleanBody) throw new Error("Message cannot be empty.");
+    if (cleanBody.length > 2000) throw new Error("Message is too long.");
+    const payload = {
+      organisation_id: profile.organisation_id,
+      sender_id: profile.id,
+      sender_name: profile.full_name || "Ment Team",
+      body: cleanBody,
+      reply_to: replyTo || null
+    };
+    const { data, error } = await client
+      .from("chat_messages")
+      .insert(payload)
+      .select("id, organisation_id, sender_id, sender_name, body, reply_to, created_at")
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  function subscribeChatMessages(onMessage, onStatus) {
+    if (!client || !profile) return null;
+    const channel = client
+      .channel(`ment-chat-${profile.organisation_id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "chat_messages",
+          filter: `organisation_id=eq.${profile.organisation_id}`
+        },
+        payload => {
+          if (payload?.new && typeof onMessage === "function") onMessage(payload.new);
+        }
+      )
+      .subscribe(status => {
+        if (typeof onStatus === "function") onStatus(status);
+      });
+    return channel;
+  }
+
+  async function unsubscribeChat(channel) {
+    if (client && channel) await client.removeChannel(channel);
+  }
+
   return {
     init, configured, signIn, signOut, resetPassword,
     currentSession, loadState, saveState, loadClients, saveClientRecord, deleteClientRecord, seedDefaultClients, sendTaskNotification, listProfiles, updateProfile,
+    loadChatMessages, sendChatMessage, subscribeChatMessages, unsubscribeChat,
     get profile() { return profile; }
   };
 })();
