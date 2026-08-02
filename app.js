@@ -199,6 +199,8 @@ function applyPermissions(){
  document.querySelectorAll('[data-sensitive="finance"]').forEach(el=>{
    el.style.display=p.finance?'':'none';
  });
+ const chatLauncher=document.getElementById('chatFloatingButton');
+ if(chatLauncher)chatLauncher.style.display=p.pages.includes('chat')?'':'none';
  document.body.classList.toggle('read-only',!p.edit);
  document.getElementById('accountName').textContent=currentUser?.name||'';
  document.getElementById('accountRole').textContent=currentUser?.role||'';
@@ -206,6 +208,7 @@ function applyPermissions(){
 }
 function showLogin(){
  setMobileMenu(false);
+ document.body.classList.remove('chat-floating-open');
  document.getElementById('loginScreen').classList.add('show');
  document.querySelector('aside').style.display='none';
  document.querySelector('main').style.display='none';
@@ -906,6 +909,42 @@ function formatDate(value){
  return new Intl.DateTimeFormat(currentLang==='ar'?'ar-EG':'en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);
 }
 
+function setSidebarCollapsed(collapsed,{persist=true}={}){
+ const desktop=window.innerWidth>950;
+ const next=desktop&&Boolean(collapsed);
+ document.body.classList.toggle('sidebar-collapsed',next);
+ const button=document.getElementById('sidebarDesktopToggle');
+ if(button){
+  button.textContent=next?'☰':'‹';
+  button.setAttribute('aria-expanded',String(!next));
+  button.setAttribute('aria-label',next?(currentLang==='ar'?'إظهار القائمة الجانبية':'Show sidebar'):(currentLang==='ar'?'إخفاء القائمة الجانبية':'Hide sidebar'));
+ }
+ if(persist)localStorage.setItem('ment_sidebar_collapsed',next?'1':'0');
+}
+function initSidebarCollapse(){
+ const button=document.getElementById('sidebarDesktopToggle');
+ if(!button)return;
+ const restore=()=>setSidebarCollapsed(localStorage.getItem('ment_sidebar_collapsed')==='1',{persist:false});
+ button.addEventListener('click',()=>setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')));
+ window.addEventListener('resize',restore);
+ restore();
+}
+function toggleFloatingChat(force){
+ const panel=document.getElementById('chat');
+ const launcher=document.getElementById('chatFloatingButton');
+ if(!panel||!launcher||!currentUser)return;
+ const allowed=permission().pages.includes('chat');
+ if(!allowed)return;
+ const open=typeof force==='boolean'?force:!document.body.classList.contains('chat-floating-open');
+ document.body.classList.toggle('chat-floating-open',open);
+ panel.setAttribute('aria-hidden',String(!open));
+ launcher.setAttribute('aria-expanded',String(open));
+ launcher.setAttribute('aria-label',open?(currentLang==='ar'?'إغلاق شات الفريق':'Close team chat'):(currentLang==='ar'?'فتح شات الفريق':'Open team chat'));
+ if(open)window.MentChat?.render();
+}
+function initFloatingChat(){
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('chat-floating-open'))toggleFloatingChat(false)});
+}
 function setMobileMenu(open){
  const sidebar=document.getElementById('appSidebar')||document.querySelector('aside');
  const button=document.getElementById('mobileMenuBtn');
@@ -1116,6 +1155,7 @@ function activatePage(pageId,navId=pageId,{title='',subtitle='',breadcrumbs=[]}=
 }
 
 function navigateTo(id,options={}){
+ if(id==='chat'){toggleFloatingChat(true);return}
  const requestedTab=id==='projects'?'projects':id==='tasks'?'tasks':null;
  const requestedCompletedTab=id==='completedProjects'?'projects':id==='completedTasks'?'tasks':null;
  if(requestedTab)id='work';
@@ -1598,7 +1638,6 @@ function renderCompletedWork(){
 function renderCompletedProjects(){
  const cards=document.getElementById('completedProjectCards');
  if(!cards)return;
- const financeAllowed=permission().finance;
  const searchInput=document.getElementById('completedProjectSearch');
  const clientSelect=document.getElementById('completedProjectClientFilter');
  const query=String(searchInput?.value||'').trim().toLowerCase();
@@ -1615,24 +1654,21 @@ function renderCompletedProjects(){
   const haystack=`${project.name||''} ${project.client||''} ${project.type||''} ${project.brief||''}`.toLowerCase();
   return (!query||haystack.includes(query))&&(client==='all'||project.client===client);
  });
- const totalInvoice=completed.reduce((sum,{project})=>sum+projectTotal(project),0);
- const totalProfit=completed.reduce((sum,{project})=>sum+profit(project),0);
- const totalDepartmentCost=completed.reduce((sum,{project})=>sum+projectDepartmentCost(project),0);
+ const completedTypes=new Set(completed.map(({project})=>String(project.type||'').trim()).filter(Boolean)).size;
+ const completedThisMonth=completed.filter(({project})=>{const date=new Date(project.completedAt||'');const now=new Date();return !Number.isNaN(date.getTime())&&date.getMonth()===now.getMonth()&&date.getFullYear()===now.getFullYear()}).length;
+ const completedTaskCount=userManagedTasks().filter(task=>task.status==='Completed').length;
  const overview=document.getElementById('completedProjectOverviewKpis');
  if(overview)overview.innerHTML=[
   [currentLang==='ar'?'المشروعات المكتملة':'Completed Projects',completed.length,'✓','project-kpi-green'],
-  [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalInvoice):'—','EGP','project-kpi-blue'],
-  [currentLang==='ar'?'مكسب الشركة':'Company Profit',financeAllowed?money(totalProfit):'—','↗',totalProfit<0?'project-kpi-red':'project-kpi-yellow'],
-  [currentLang==='ar'?'تكلفة القسم':'Department Cost',financeAllowed?money(totalDepartmentCost):'—','↘','project-kpi-blue']
+  [currentLang==='ar'?'العملاء':'Clients',clientNames.length,'◎','project-kpi-blue'],
+  [currentLang==='ar'?'أنواع المشروعات':'Project Types',completedTypes,'◆','project-kpi-yellow'],
+  [currentLang==='ar'?'المهام المسلمة':'Delivered Tasks',completedTaskCount,'↗','project-kpi-green']
  ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('completedProjectResultsLabel');
  if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${completed.length} مشروع مكتمل`:`Showing ${visible.length} of ${completed.length} completed projects`;
  if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث في المشروعات المكتملة...':'Search completed project or client...';
 
  cards.innerHTML=visible.map(({project,index},position)=>{
-  const financials=calculateProjectFinancials(project);
-  const revenue=financials.totalInvoice;
-  const margin=Math.round(financials.profitMargin);
   const brief=String(project.brief||'').trim();
   const clientInitial=String(project.client||project.name||'P').trim().charAt(0).toUpperCase();
   const completionDate=project.completedAt?new Date(project.completedAt).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-GB'):'-';
@@ -1645,8 +1681,6 @@ function renderCompletedProjects(){
    </header>
    <div class="project-card-meta"><span>▣ ${escapeHtml(project.type||'-')}</span><span>✓ ${currentLang==='ar'?'اكتمل':'Completed'} ${completionDate}</span></div>
    <p class="project-card-brief">${escapeHtml(brief|| (currentLang==='ar'?'لم تتم إضافة بريف للمشروع بعد.':'No project brief has been added yet.'))}</p>
-   ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.netProfit<0?'negative':''}">${money(financials.netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
-   `:''}
    <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn project-reopen-action" type="button" onclick="setProjectCompletion(${index},false)">${currentLang==='ar'?'إعادة فتح':'Reopen'}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
   </article>`;
  }).join('')||`<div class="project-empty-state"><span>✓</span><h3>${currentLang==='ar'?'لا توجد مشروعات مكتملة':'No completed projects yet'}</h3><p>${currentLang==='ar'?'عند إنهاء أي مشروع سيظهر هنا تلقائياً.':'Projects will appear here automatically when marked complete.'}</p><button class="primary" type="button" onclick="navigateTo('projects')">${currentLang==='ar'?'العودة للمشروعات النشطة':'Back to active projects'}</button></div>`;
@@ -1655,7 +1689,6 @@ function renderCompletedProjects(){
 function renderProjects(){
  const cards=document.getElementById('projectCards');
  if(!cards)return;
- const financeAllowed=permission().finance;
  const searchInput=document.getElementById('projectSearch');
  const statusSelect=document.getElementById('projectStatusFilter');
  const clientSelect=document.getElementById('projectClientFilter');
@@ -1674,15 +1707,15 @@ function renderProjects(){
   return !['Completed','Archived'].includes(project.status)&&(!query||haystack.includes(query))&&(status==='all'||project.status===status)&&(client==='all'||project.client===client);
  });
  const active=activeProjects.length;
- const inProgress=activeProjects.filter(project=>['In Progress','Review'].includes(project.status)).length;
- const totalRevenue=activeProjects.reduce((sum,project)=>sum+projectTotal(project),0);
- const totalCompanyProfit=activeProjects.reduce((sum,project)=>sum+projectCompanyProfit(project),0);
+ const inProgress=activeProjects.filter(project=>project.status==='In Progress').length;
+ const planning=activeProjects.filter(project=>['Planning','To Do'].includes(project.status)).length;
+ const review=activeProjects.filter(project=>project.status==='Review').length;
  const overview=document.getElementById('projectOverviewKpis');
  if(overview)overview.innerHTML=[
-  [currentLang==='ar'?'المشروعات النشطة':'Active Projects',activeProjects.length,'◆','project-kpi-blue'],
-  [currentLang==='ar'?'قيد التنفيذ والمراجعة':'In Progress & Review',inProgress,'↗','project-kpi-yellow'],
-  [currentLang==='ar'?'إجمالي الفواتير':'Total Invoices',financeAllowed?money(totalRevenue):'—','EGP','project-kpi-green'],
-  [currentLang==='ar'?'مكسب الشركة':'Company Profit',financeAllowed?money(totalCompanyProfit):'—','↗',totalCompanyProfit<0?'project-kpi-red':'project-kpi-yellow']
+  [currentLang==='ar'?'المشروعات النشطة':'Active Projects',active,'◆','project-kpi-blue'],
+  [currentLang==='ar'?'قيد التنفيذ':'In Progress',inProgress,'↗','project-kpi-yellow'],
+  [currentLang==='ar'?'تخطيط':'Planning',planning,'◎','project-kpi-blue'],
+  [currentLang==='ar'?'مراجعة':'Review',review,'✓','project-kpi-green']
  ].map(item=>`<article class="project-overview-card ${item[3]}"><span>${item[2]}</span><div><small>${item[0]}</small><b>${item[1]}</b></div></article>`).join('');
  const label=document.getElementById('projectResultsLabel');
  if(label)label.textContent=currentLang==='ar'?`${visible.length} من ${activeProjects.length} مشروع نشط`:`Showing ${visible.length} of ${activeProjects.length} active projects`;
@@ -1694,13 +1727,10 @@ function renderProjects(){
  if(command){
   const heading=command.querySelector('h2'),copy=command.querySelector('p');
   if(heading)heading.textContent=currentLang==='ar'?'مركز إدارة المشروعات':'Project Command Center';
-  if(copy)copy.textContent=currentLang==='ar'?'تابع التنفيذ والصحة المالية والخطوة القادمة لكل مشروع.':'Track delivery, financial health and the next action for every project.';
+  if(copy)copy.textContent=currentLang==='ar'?'تابع التنفيذ والحالة والخطوة القادمة لكل مشروع.':'Track delivery, status and the next action for every project.';
  }
  cards.innerHTML=visible.map(({project,index},position)=>{
   const progress=projectStageProgress(project.status);
-  const financials=calculateProjectFinancials(project);
-  const revenue=financials.totalInvoice,netProfit=financials.netProfit;
-  const margin=Math.round(financials.profitMargin);
   const brief=String(project.brief||'').trim();
   const clientInitial=String(project.client||project.name||'P').trim().charAt(0).toUpperCase();
   return `<article class="project-portfolio-card" style="--card-order:${position}">
@@ -1714,8 +1744,6 @@ function renderProjects(){
    <p class="project-card-brief">${escapeHtml(brief|| (currentLang==='ar'?'لم تتم إضافة بريف للمشروع بعد.':'No project brief has been added yet.'))}</p>
    <div class="project-progress-head"><span>${currentLang==='ar'?'تقدم المشروع':'Project progress'}</span><b>${progress}%</b></div>
    <div class="project-progress-track"><i style="width:${progress}%"></i></div>
-   ${financeAllowed?`<div class="project-finance-grid"><div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Invoice Total'}</small><b>${money(revenue)}</b></div><div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${netProfit<0?'negative':''}">${money(netProfit)}</b></div><div><small>${currentLang==='ar'?'هامش الربح':'Margin'}</small><b>${margin}%</b></div></div>
-   ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من سعر العميل بعد إضافة نسبة الشركة.':'Department cost exceeds client price plus company fee.'}</span></div>`:''}`:''}
    <footer class="project-card-actions"><button class="primary" type="button" onclick="openProjectDetails(${index})">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} <span>→</span></button>${permission().edit?`<button class="iconbtn ${project.status==='Completed'?'project-reopen-action':'project-complete-action'}" type="button" onclick="setProjectCompletion(${index},${project.status==='Completed'?'false':'true'})">${project.status==='Completed'?(currentLang==='ar'?'إعادة فتح':'Reopen'):(currentLang==='ar'?'✓ المشروع خلص':'✓ Mark Complete')}</button><button class="iconbtn" type="button" onclick="editRecord('project',${index})">${currentLang==='ar'?'تعديل':'Edit'}</button><button class="iconbtn danger-soft" type="button" onclick="archiveRecord('projects',${index})">${currentLang==='ar'?'أرشفة':'Archive'}</button>`:''}</footer>
   </article>`;
  }).join('')||`<div class="project-empty-state"><span>⌕</span><h3>${currentLang==='ar'?'لا توجد مشروعات مطابقة':'No matching projects'}</h3><p>${currentLang==='ar'?'جرّب تغيير البحث أو الفلاتر.':'Try changing the search or filters.'}</p><button class="iconbtn" type="button" onclick="document.getElementById('projectSearch').value='';document.getElementById('projectStatusFilter').value='all';document.getElementById('projectClientFilter').value='all';renderProjects()">${currentLang==='ar'?'مسح الفلاتر':'Clear filters'}</button></div>`;
@@ -2278,12 +2306,9 @@ function showClientProjects(clientIndex,activeOnly=false){
  panel.innerHTML=`<div class="client-projects-title"><div><span class="eyebrow">CRM / ${escapeHtml(client.name||'')}</span><h3>${heading} (${related.length})</h3></div>${activeOnly?`<button class="iconbtn" type="button" onclick="showClientProjects(${clientIndex})">${currentLang==='ar'?'عرض كل المشروعات':'View all projects'}</button>`:''}</div>
    <div class="client-project-list">${related.map(project=>{
      const projectIndex=projects.indexOf(project);
-     const companyProfit=projectCompanyProfit(project);
      return `<button class="client-project-card" type="button" onclick="openClientProject(${projectIndex})">
        <span><b>${escapeHtml(project.name||'')}</b><small>${escapeHtml(project.type||'Project')} · ${escapeHtml(project.projectDate||'No date')}</small></span>
        <span><small>${currentLang==='ar'?'الحالة':'Status'}</small><b>${escapeHtml(project.status||'-')}</b></span>
-       <span><small>${currentLang==='ar'?'سعر العميل':'Client Price'}</small><b>${permission().finance?money(projectClientPrice(project)):'Restricted'}</b></span>
-       <span><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${companyProfit<0?'negative':''}">${permission().finance?money(companyProfit):'Restricted'}</b></span>
        <strong class="client-project-open">${currentLang==='ar'?'فتح مساحة المشروع':'Open Workspace'} →</strong>
      </button>`;
    }).join('')||`<div class="empty-state">${activeOnly?(currentLang==='ar'?'لا توجد مشروعات نشطة لهذا العميل':'No active projects for this client'):(currentLang==='ar'?'لا توجد مشروعات لهذا العميل بعد':'No projects for this client yet')}</div>`}</div>`;
@@ -3348,8 +3373,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
  if(!p)return;
  if(!skipHistory)setRoute(`projects/project/${routeKey(p,index)}`);
  const related=tasks.filter(t=>t.project===p.name);
- const financials=calculateProjectFinancials(p);
- const companyProfit=financials.companyProfit;
  const progress=p.status==='Completed'?100:projectWorkspaceTaskProgress(related);
  const completed=related.filter(t=>t.status==='Completed').length;
  const overdue=related.filter(t=>t.status!=='Completed'&&taskDeadlineDate(t)&&taskDeadlineDate(t)<new Date()).length;
@@ -3376,8 +3399,8 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
    <div class="detail-kpis workspace-kpis">
      <div><small>${currentLang==='ar'?'تقدم المهام':'Task Progress'}</small><b>${progress}%</b><span>${completed}/${related.length}</span></div>
      <div><small>${currentLang==='ar'?'المهام المتأخرة':'Overdue Tasks'}</small><b>${overdue}</b></div>
-     <div><small>${currentLang==='ar'?'إجمالي الفاتورة':'Total Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
-     <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(companyProfit)}</b></div>
+     <div><small>${currentLang==='ar'?'المهام المفتوحة':'Open Tasks'}</small><b>${related.length-completed}</b></div>
+     <div><small>${currentLang==='ar'?'المهام المكتملة':'Completed Tasks'}</small><b>${completed}</b></div>
    </div>
 
    <div class="workspace-progress"><i style="width:${progress}%"></i></div>
@@ -3385,7 +3408,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
    <div class="workspace-tabs" role="tablist">
      <button class="workspace-tab-btn active" onclick="switchProjectWorkspaceTab('overview',this)">${currentLang==='ar'?'نظرة عامة':'Overview'}</button>
      <button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('tasks',this)">${currentLang==='ar'?'المهام':'Tasks'} (${related.length})</button>
-     ${permission().finance?`<button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('finance',this)">${currentLang==='ar'?'المالية':'Finance'}</button>`:''}
      <button class="workspace-tab-btn" onclick="switchProjectWorkspaceTab('activity',this)">${currentLang==='ar'?'النشاط':'Activity'}</button>
    </div>
 
@@ -3411,25 +3433,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
      <button class="primary" onclick="openModal('task')">${currentLang==='ar'?'+ إضافة مهمة':'+ Add Task'}</button>
    </section>
 
-   ${permission().finance?`<section class="workspace-tab" data-workspace-tab="finance">
-     <div class="detail-kpis">
-       <div><small>${currentLang==='ar'?'السعر المرسل للعميل':'Client Price'}</small><b>${money(financials.clientPrice)}</b></div>
-       <div><small>${currentLang==='ar'?'نسبة الشركة':'Company Percentage'}</small><b>${financials.companyPercent}%</b></div>
-       <div><small>${currentLang==='ar'?'قيمة نسبة الشركة':'Company Fee'}</small><b>${money(financials.companyFee)}</b></div>
-       <div><small>${currentLang==='ar'?'الإجمالي قبل الضريبة':'Subtotal Before VAT'}</small><b>${money(financials.subtotalBeforeVat)}</b></div>
-       <div><small>VAT</small><b>${money(financials.vat)}</b></div>
-       <div><small>${currentLang==='ar'?'إجمالي فاتورة العميل':'Total Client Invoice'}</small><b>${money(financials.totalInvoice)}</b></div>
-       <div><small>${currentLang==='ar'?'تكلفة القسم للشركة':'Internal Department Cost'}</small><b>${money(financials.departmentCost)}</b></div>
-       <div><small>${currentLang==='ar'?'مكسب الشركة':'Company Profit'}</small><b class="${financials.isLoss?'negative':''}">${money(financials.companyProfit)}</b></div>
-       <div><small>${currentLang==='ar'?'هامش مكسب الشركة':'Company Margin'}</small><b>${Math.round(financials.profitMargin)}%</b></div>
-     </div>
-     ${financials.isLoss?`<div class="result negative"><b>⚠ ${currentLang==='ar'?'تحذير خسارة':'Loss warning'}</b><span>${currentLang==='ar'?'تكلفة القسم أعلى من سعر العميل بعد إضافة نسبة الشركة.':'Department cost exceeds client price plus company fee.'}</span></div>`:''}
-     <article>
-       <div class="report-stat"><span>${currentLang==='ar'?'قاعدة الحساب':'Calculation Basis'}</span><b>${currentLang==='ar'?'مكسب الشركة = سعر العميل + قيمة نسبة الشركة - تكلفة القسم':'Company Profit = Client Price + Company Fee - Department Cost'}</b></div>
-       <div class="report-stat"><span>${currentLang==='ar'?'ملاحظة الضريبة':'VAT Note'}</span><b>${currentLang==='ar'?'الضريبة لا تدخل في المكسب':'VAT is excluded from profit'}</b></div>
-     </article>
-   </section>`:''}
-
    <section class="workspace-tab" data-workspace-tab="activity">
      <div class="activity-list">
        ${activityLog.filter(x=>x.label===p.name || x.meta?.project===p.name).slice(0,30).map(x=>`
@@ -3438,9 +3441,6 @@ function renderProjectWorkspacePage(index,{skipHistory=false}={}){
      </div>
    </section>
 
-   <div class="row-actions workspace-footer-actions">
-     <button class="iconbtn" onclick="exportSingleProjectXlsx(${index})">Export XLSX</button>
-   </div>
  </div>`;
  activatePage('projectWorkspace','work',{
    title:p.name||'Project',
@@ -3929,6 +3929,8 @@ function initDarkMode(){
 
 document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNavigation();
+ initSidebarCollapse();
+ initFloatingChat();
  initQuickAddMenu();
  initModalDismissal();
  initRoadmapDetailsModal();

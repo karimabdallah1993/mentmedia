@@ -2439,3 +2439,23 @@ body.dark-mode .project-form-finance-preview .finance-preview-formula em{
   }
   .project-form-finance-preview .finance-preview-formula{grid-column:1/-1}
 }
+
+
+/* Collapsible desktop navigation and project privacy */
+#appSidebar,main{transition:transform .24s ease,margin .24s ease,width .24s ease}
+.sidebar-desktop-toggle{
+ position:fixed;z-index:9050;top:76px;left:232px;width:36px;height:36px;
+ display:grid;place-items:center;border:1px solid rgba(255,255,255,.24);border-radius:50%;
+ background:var(--yellow);color:var(--navy);font-size:22px;font-weight:900;
+ box-shadow:0 8px 24px rgba(7,20,92,.22);transition:left .24s ease,right .24s ease,transform .18s ease;
+}
+.sidebar-desktop-toggle:hover{transform:scale(1.06)}
+body.sidebar-collapsed #appSidebar{transform:translateX(-105%)}
+body.sidebar-collapsed main{margin-left:0;width:100%}
+body.sidebar-collapsed .sidebar-desktop-toggle{left:14px}
+html[dir="rtl"] .sidebar-desktop-toggle{left:auto;right:232px}
+html[dir="rtl"] body.sidebar-collapsed #appSidebar{transform:translateX(105%)}
+html[dir="rtl"] body.sidebar-collapsed main{margin-right:0}
+html[dir="rtl"] body.sidebar-collapsed .sidebar-desktop-toggle{left:auto;right:14px}
+.client-project-card{grid-template-columns:minmax(220px,2fr) minmax(110px,1fr) minmax(130px,auto)}
+@media(max-width:950px){.sidebar-desktop-toggle{display:none!important}.client-project-card{grid-template-columns:1fr auto}.client-project-open{grid-column:1/-1}}
