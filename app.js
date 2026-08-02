@@ -517,6 +517,39 @@ function normalizeTaskStatus(value){
  return 'To Do';
 }
 
+
+const TASK_BOARD_LISTS=[
+ {key:'To Do',en:'New Tasks',ar:'مهام جديدة',icon:'○',copyEn:'Ready to start',copyAr:'جاهزة للبدء'},
+ {key:'In Progress',en:'In Progress',ar:'قيد التنفيذ',icon:'◐',copyEn:'Work in motion',copyAr:'العمل مستمر'},
+ {key:'Pending',en:'Pending',ar:'معلّق',icon:'◷',copyEn:'Waiting for input',copyAr:'بانتظار مدخلات'},
+ {key:'Review',en:'Pending Feedback',ar:'بانتظار المراجعة',icon:'◎',copyEn:'Awaiting review',copyAr:'بانتظار المراجعة'},
+ {key:'Completed',en:'Done',ar:'تم',icon:'✓',copyEn:'Delivered',copyAr:'تم التسليم'},
+ {key:'Assets',en:'Assets',ar:'الأصول',icon:'▣',copyEn:'References and assets',copyAr:'الملفات والريفرنسات'}
+];
+function normalizeTaskBoardList(value){
+ const raw=String(value||'').trim().toLowerCase();
+ if(['completed','complete','done','finished','تم','مكتمل'].includes(raw))return 'Completed';
+ if(['pending feedback','pendingfeedback','feedback','review','under review','مراجعة','بانتظار المراجعة'].includes(raw))return 'Review';
+ if(['pending','waiting','معلق','معلّق'].includes(raw))return 'Pending';
+ if(['assets','asset','resources','files','الأصول','ملفات'].includes(raw))return 'Assets';
+ if(['in progress','inprogress','working','قيد التنفيذ','جاري التنفيذ'].includes(raw))return 'In Progress';
+ return 'To Do';
+}
+function taskBoardList(task){
+ return normalizeTaskBoardList(task?.boardList||task?.trelloListName||task?.status);
+}
+function taskStatusForBoardList(value){
+ const list=normalizeTaskBoardList(value);
+ if(list==='Completed')return 'Completed';
+ if(list==='In Progress')return 'In Progress';
+ if(['Pending','Review','Assets'].includes(list))return 'Review';
+ return 'To Do';
+}
+function taskBoardMeta(key){
+ const item=TASK_BOARD_LISTS.find(entry=>entry.key===normalizeTaskBoardList(key))||TASK_BOARD_LISTS[0];
+ return {icon:item.icon,title:currentLang==='ar'?item.ar:item.en,copy:currentLang==='ar'?item.copyAr:item.copyEn};
+}
+
 function normalizeTasksCollection(collection){
  return (Array.isArray(collection)?collection:[]).map(task=>({
    id:task.id || ((typeof crypto!=='undefined' && crypto.randomUUID)?crypto.randomUUID():Date.now().toString()),
@@ -525,6 +558,15 @@ function normalizeTasksCollection(collection){
    owner:String(task.owner||'').trim(),
    title:String(task.title||'Untitled Task').trim(),
    status:normalizeTaskStatus(task.status),
+   boardList:normalizeTaskBoardList(task.boardList||task.trelloListName||task.status),
+   trelloCardId:String(task.trelloCardId||''),
+   trelloBoardId:String(task.trelloBoardId||''),
+   trelloBoardName:String(task.trelloBoardName||''),
+   trelloListId:String(task.trelloListId||''),
+   trelloListName:String(task.trelloListName||''),
+   trelloUrl:safeExternalLink(task.trelloUrl||''),
+   trelloLabels:Array.isArray(task.trelloLabels)?task.trelloLabels.slice(0,20).map(label=>({name:String(label?.name||'').slice(0,80),color:String(label?.color||'').replace(/[^a-z0-9_-]/gi,'').slice(0,30)})):[],
+   trelloAttachments:Array.isArray(task.trelloAttachments)?task.trelloAttachments.slice(0,25).map(item=>({name:String(item?.name||'').slice(0,180),url:safeExternalLink(item?.url||'')})).filter(item=>item.url):[],
    project:String(task.project||'General / Internal').trim(),
    dueDate:task.dueDate||'',
    dueTime:task.dueTime||'',
@@ -1682,7 +1724,7 @@ function renderCompletedTasks(){
 
 function renderTasks(){
  syncActiveProjectsToTasks({persist:true});
- const cols=['To Do','In Progress','Review','Completed'];
+ const cols=TASK_BOARD_LISTS.map(item=>item.key);
  const board=document.getElementById('taskBoard');
  if(!board)return;
  const searchInput=document.getElementById('taskSearch');
@@ -1721,15 +1763,10 @@ function renderTasks(){
  if(searchInput)searchInput.placeholder=currentLang==='ar'?'ابحث بالمهمة أو المشروع أو المسؤول...':'Search task, project or assignee...';
  const command=document.querySelector('.tasks-command-head');
  if(command){const heading=command.querySelector('h2'),copy=command.querySelector('p');if(heading)heading.textContent=currentLang==='ar'?'لوحة مهام Ment':'Ment Task Board';if(copy)copy.textContent=currentLang==='ar'?'اسحب المهمة بين القوائم أو غيّر حالتها من الكارت.':'Drag cards between lists or change status from the card.'}
- const columnMeta={
-  'To Do':{icon:'○',title:currentLang==='ar'?'مهام جديدة':'New Tasks',copy:currentLang==='ar'?'جاهزة للبدء':'Ready to start'},
-  'In Progress':{icon:'◐',title:currentLang==='ar'?'قيد التنفيذ':'In Progress',copy:currentLang==='ar'?'العمل مستمر':'Work in motion'},
-  'Review':{icon:'◎',title:currentLang==='ar'?'بانتظار المراجعة':'Pending Feedback',copy:currentLang==='ar'?'بانتظار المراجعة':'Awaiting review'},
-  'Completed':{icon:'✓',title:currentLang==='ar'?'تم':'Done',copy:currentLang==='ar'?'تم التسليم':'Delivered'}
- };
+ const columnMeta=Object.fromEntries(cols.map(key=>[key,taskBoardMeta(key)]));
  board.classList.add('trello-board');
  board.innerHTML=cols.map(c=>{
-  const columnTasks=visibleTasks.filter(task=>task.status===c);
+  const columnTasks=visibleTasks.filter(task=>taskBoardList(task)===c);
   return `<section class="column task-column trello-list status-${projectStatusClass(c)}" data-task-status="${c}" ondragover="taskDragOver(event)" ondragleave="taskDragLeave(event)" ondrop="taskDrop(event,'${c}')">
    <header class="task-column-head trello-list-head"><div><span>${columnMeta[c].icon}</span><h3>${columnMeta[c].title}</h3><b>${columnTasks.length}</b></div><button type="button" aria-label="${currentLang==='ar'?'إضافة مهمة':'Add task'}" onclick="openTaskComposer('${c}')">＋</button></header>
    <small class="trello-list-copy">${columnMeta[c].copy}</small>
@@ -1739,8 +1776,10 @@ function renderTasks(){
      const reference=safeExternalLink(t.referenceUrl);
      const ownerInitials=String(t.owner||'?').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
      const metaCount=[t.creativeBrief,t.requirements,t.deliverables].filter(Boolean).length;
+     const importedLabels=Array.isArray(t.trelloLabels)?t.trelloLabels.filter(label=>label?.name||label?.color).slice(0,4):[];
+     const labelMarkup=importedLabels.length?importedLabels.map(label=>`<span class="trello-label trello-label-imported trello-color-${String(label.color||'default').replace(/[^a-z0-9_-]/gi,'')}" title="${escapeHtml(label.name||'Trello label')}"></span>`).join(''):`<span class="trello-label priority-${String(t.priority||'Medium').toLowerCase()}"></span>`;
      return `<article class="taskcard trello-card ${c==='Completed'?'is-completed':''}" style="--task-order:${position}" draggable="${permission().edit?'true':'false'}" ondragstart="taskDragStart(event,decodeURIComponent('${encodedId}'))" ondragend="taskDragEnd(event)">
-       <div class="trello-labels"><span class="trello-label priority-${String(t.priority||'Medium').toLowerCase()}"></span>${t.project?`<span class="trello-project-label">${escapeHtml(t.project)}</span>`:''}</div>
+       <div class="trello-labels">${labelMarkup}${t.project?`<span class="trello-project-label">${escapeHtml(t.project)}</span>`:''}</div>
        <div class="trello-card-title-row"><button class="trello-card-title" type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${escapeHtml(t.title||'Task')}</button>${permission().edit?`<button class="trello-edit" type="button" onclick="editRecord('task',${realIndex})" aria-label="${currentLang==='ar'?'تعديل':'Edit'}">✎</button>`:''}</div>
        ${t.creativeBrief?`<p class="trello-card-brief">${escapeHtml(String(t.creativeBrief).slice(0,90))}${String(t.creativeBrief).length>90?'…':''}</p>`:''}
        <div class="trello-card-meta">
@@ -1752,7 +1791,7 @@ function renderTasks(){
          <span class="task-owner-avatar trello-avatar" title="${escapeHtml(t.owner|| (currentLang==='ar'?'غير محدد':'Unassigned'))}">${escapeHtml(ownerInitials)}</span>
        </div>
        <div class="trello-card-footer">
-         <select aria-label="${currentLang==='ar'?'حالة المهمة':'Task status'}" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value,{stayOnBoard:true})">${cols.map(x=>`<option value="${x}" ${x===t.status?'selected':''}>${columnMeta[x].title}</option>`).join('')}</select>
+         <select aria-label="${currentLang==='ar'?'حالة المهمة':'Task status'}" onchange="moveTask(decodeURIComponent('${encodedId}'),this.value,{stayOnBoard:true})">${cols.map(x=>`<option value="${x}" ${x===taskBoardList(t)?'selected':''}>${columnMeta[x].title}</option>`).join('')}</select>
          <button type="button" data-task-open="${escapeHtml(routeKey(t,realIndex))}">${currentLang==='ar'?'فتح':'Open'} →</button>
        </div>
      </article>`;
@@ -1764,8 +1803,12 @@ function renderTasks(){
 
 function openTaskComposer(status='To Do'){
  openModal('task');
- const statusInput=document.querySelector('#form [name="status"]');
- if(statusInput)statusInput.value=normalizeTaskStatus(status);
+ const form=document.getElementById('form');
+ const statusInput=form?.querySelector('[name="status"]');
+ if(statusInput)statusInput.value=taskStatusForBoardList(status);
+ let boardInput=form?.querySelector('[name="boardList"]');
+ if(form&&!boardInput){boardInput=document.createElement('input');boardInput.type='hidden';boardInput.name='boardList';form.appendChild(boardInput)}
+ if(boardInput)boardInput.value=normalizeTaskBoardList(status);
  const titleInput=document.querySelector('#form [name="title"]');
  setTimeout(()=>titleInput?.focus(),0);
 }
@@ -1842,7 +1885,9 @@ function moveTask(id,status,options={}){
  const task=tasks.find(t=>t.id===id);
  if(!task)return;
  const previous=task.status;
- task.status=normalizeTaskStatus(status);
+ const previousBoardList=taskBoardList(task);
+ task.boardList=normalizeTaskBoardList(status);
+ task.status=taskStatusForBoardList(task.boardList);
  task.completedAt=task.status==='Completed'?(task.completedAt||new Date().toISOString()):'';
  task.completedBy=task.status==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
  const linkedProjectChange=syncLinkedProjectFromTask(task);
@@ -1856,15 +1901,15 @@ function moveTask(id,status,options={}){
    sourceTask:task.title||''
   });
  }
- if(previous!==task.status){
-   logActivity('task',`changed status from ${previous} to ${task.status}`,task.title||'Task',{
+ if(previous!==task.status||previousBoardList!==task.boardList){
+   logActivity('task',`moved from ${previousBoardList} to ${task.boardList}`,task.title||'Task',{
      taskId:task.id,
      project:task.project||'',
      owner:task.owner||''
    });
    addNotification(
      currentLang==='ar'?'تم تغيير حالة المهمة':'Task status changed',
-     `${task.title}: ${previous} → ${task.status}`,
+     `${task.title}: ${previousBoardList} → ${task.boardList}`,
      task.status==='Completed'?'completedWork':'tasks',
      {type:'task-status',priority:task.status==='Completed'?'normal':'high',taskId:task.id}
    );
@@ -2693,7 +2738,9 @@ async function saveForm(e){
      obj.project=currentLang==='ar'?'عام / داخلي':'General / Internal';
    }
    if(!allowedStatuses.includes(obj.status)) obj.status='To Do';
+   const requestedBoardList=obj.boardList;
    const previousTask=idx===null?null:{...tasks[idx]};
+   obj.boardList=normalizeTaskBoardList(requestedBoardList||(previousTask&&previousTask.status===obj.status?previousTask.boardList:obj.status));
    obj.completedAt=obj.status==='Completed'?(previousTask?.completedAt||new Date().toISOString()):'';
    obj.completedBy=obj.status==='Completed'?(currentUser?.name||currentUser?.email||'User'):'';
    if(idx===null){
@@ -2909,6 +2956,163 @@ function restoreSavedSnapshot(){
    }
  });
  location.reload();
+}
+
+function trelloImportPriority(labels=[]){
+ const names=labels.map(label=>String(label?.name||'').toLowerCase());
+ const colors=labels.map(label=>String(label?.color||'').toLowerCase());
+ if(names.some(name=>/urgent|critical|asap/.test(name))||colors.some(color=>/^red/.test(color)))return 'Urgent';
+ if(names.some(name=>/high|important/.test(name))||colors.some(color=>/^(orange|yellow)/.test(color)))return 'High';
+ if(names.some(name=>/low/.test(name))||colors.some(color=>/^(green|lime)/.test(color)))return 'Low';
+ return 'Medium';
+}
+function trelloImportProject(title,boardName){
+ const value=String(title||'').trim();
+ const match=value.match(/^(.{2,60}?)\s+(?:-|–|—|\|)\s+/);
+ return String(match?.[1]||boardName||'General / Internal').trim();
+}
+function trelloImportDateParts(value){
+ if(!value)return {date:'',time:''};
+ const parsed=new Date(value);
+ if(Number.isNaN(parsed.getTime()))return {date:'',time:''};
+ const iso=parsed.toISOString();
+ return {date:iso.slice(0,10),time:iso.slice(11,16)};
+}
+function trelloImportChecklist(checklists=[]){
+ return checklists.map(checklist=>{
+  const items=Array.isArray(checklist?.checkItems)?checklist.checkItems:[];
+  const lines=items.map(item=>`${String(item?.state||'').toLowerCase()==='complete'?'[x]':'[ ]'} ${String(item?.name||'').trim()}`).filter(Boolean);
+  return [String(checklist?.name||'Checklist').trim(),...lines].join('\n');
+ }).filter(Boolean).join('\n\n');
+}
+function trelloTaskFingerprint(task){
+ return `${String(task?.project||'').trim().toLowerCase()}::${String(task?.title||'').trim().toLowerCase()}`;
+}
+function showTrelloImportResult(message,isError=false){
+ const result=document.getElementById('trelloImportResult');
+ if(!result)return;
+ result.textContent=message;
+ result.classList.toggle('error',isError);
+ result.hidden=false;
+}
+function importTrelloData(event){
+ if(!permission().manageUsers){
+  event.target.value='';
+  return alert(currentLang==='ar'?'استيراد Trello متاح للأدمن فقط.':'Trello import is restricted to administrators.');
+ }
+ const file=event.target.files?.[0];
+ if(!file)return;
+ if(file.size>15*1024*1024){
+  event.target.value='';
+  showTrelloImportResult(currentLang==='ar'?'ملف Trello أكبر من الحد المسموح.':'Trello file is too large.',true);
+  return;
+ }
+ const includeArchived=!!document.getElementById('trelloIncludeArchived')?.checked;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(!data||!Array.isArray(data.cards)||!Array.isArray(data.lists))throw new Error('Invalid Trello export');
+   const boardName=String(data.name||'Trello Board').trim();
+   const listMap=new Map(data.lists.map(list=>[String(list.id),list]));
+   const memberMap=new Map((Array.isArray(data.members)?data.members:[]).map(member=>[String(member.id),String(member.fullName||member.username||'').trim()]));
+   const checklistMap=new Map();
+   (Array.isArray(data.checklists)?data.checklists:[]).forEach(checklist=>{
+    const cardId=String(checklist.idCard||'');
+    if(!checklistMap.has(cardId))checklistMap.set(cardId,[]);
+    checklistMap.get(cardId).push(checklist);
+   });
+   const candidates=data.cards.filter(card=>includeArchived||card.closed!==true);
+   const approved=confirm(currentLang==='ar'
+    ?`سيتم استيراد ${candidates.length} Card من "${boardName}" مع منع التكرار. هل تريد المتابعة؟`
+    :`Import ${candidates.length} cards from "${boardName}" with duplicate protection?`);
+   if(!approved){event.target.value='';return}
+   const trelloIds=new Set(tasks.map(task=>String(task.trelloCardId||'')).filter(Boolean));
+   const fingerprints=new Set(tasks.map(trelloTaskFingerprint));
+   const imported=[];
+   let skipped=0;
+   candidates.forEach(card=>{
+    const trelloCardId=String(card.id||'').trim();
+    const list=listMap.get(String(card.idList||''))||{};
+    const title=String(card.name||'Untitled Trello Card').trim();
+    const project=trelloImportProject(title,boardName);
+    const fingerprint=trelloTaskFingerprint({title,project});
+    if((trelloCardId&&trelloIds.has(trelloCardId))||fingerprints.has(fingerprint)){skipped++;return}
+    const members=(Array.isArray(card.idMembers)?card.idMembers:[]).map(id=>memberMap.get(String(id))).filter(Boolean);
+    const due=trelloImportDateParts(card.due);
+    const start=trelloImportDateParts(card.start);
+    const labels=(Array.isArray(card.labels)?card.labels:[]).map(label=>({name:String(label?.name||'').trim(),color:String(label?.color||'').replace(/[^a-z0-9_-]/gi,'')})).filter(label=>label.name||label.color);
+    const attachments=(Array.isArray(card.attachments)?card.attachments:[]).map(item=>({name:String(item?.name||'Attachment').trim(),url:safeExternalLink(item?.url||'')})).filter(item=>item.url);
+    const boardList=card.closed===true?'Completed':normalizeTaskBoardList(list.name);
+    const status=taskStatusForBoardList(boardList);
+    const checklist=trelloImportChecklist(checklistMap.get(trelloCardId)||[]);
+    const notes=[
+     `${currentLang==='ar'?'مستورد من قائمة Trello':'Imported from Trello list'}: ${String(list.name||'Unknown')}`,
+     labels.length?`${currentLang==='ar'?'التصنيفات':'Labels'}: ${labels.map(label=>label.name||label.color).join(', ')}`:'',
+     attachments.length?`${currentLang==='ar'?'المرفقات':'Attachments'}:\n${attachments.map(item=>`- ${item.name}: ${item.url}`).join('\n')}`:''
+    ].filter(Boolean).join('\n\n');
+    const referenceUrl=attachments[0]?.url||safeExternalLink(card.shortUrl||card.url||'');
+    const completedAt=status==='Completed'?String(card.dateLastActivity||data.dateLastActivity||new Date().toISOString()):'';
+    const task={
+     id:`trello-${trelloCardId||createMentRecordId('card')}`,
+     title,project,
+     owner:members[0]||'',
+     collaborators:members.slice(1).join(', '),
+     priority:trelloImportPriority(labels),
+     status,boardList,
+     startDate:start.date,startTime:start.time,
+     dueDate:due.date,dueTime:due.time,
+     mentionEmail:'',
+     referenceUrl,
+     creativeBrief:String(card.desc||'').trim(),
+     requirements:checklist,
+     deliverables:'',
+     executionNotes:notes,
+     description:'',
+     completedAt,
+     completedBy:status==='Completed'?(currentUser?.name||currentUser?.email||'Trello Import'):'',
+     linkedProjectId:'',
+     autoProjectTask:false,
+     trelloCardId,
+     trelloBoardId:String(data.id||''),
+     trelloBoardName:boardName,
+     trelloListId:String(list.id||card.idList||''),
+     trelloListName:String(list.name||''),
+     trelloUrl:safeExternalLink(card.shortUrl||card.url||''),
+     trelloLabels:labels,
+     trelloAttachments:attachments
+    };
+    imported.push(task);
+    if(trelloCardId)trelloIds.add(trelloCardId);
+    fingerprints.add(fingerprint);
+   });
+   if(imported.length){
+    tasks=normalizeTasksCollection([...tasks,...imported]);
+    db.set('tasks',tasks);
+    logActivity('data','imported',`${boardName}: ${imported.length} Trello cards`,{board:boardName,imported:imported.length,skipped});
+    addNotification(
+     currentLang==='ar'?'تم استيراد Trello':'Trello import completed',
+     currentLang==='ar'?`تمت إضافة ${imported.length} مهمة وتخطي ${skipped} مكررة.`:`${imported.length} tasks added; ${skipped} duplicates skipped.`,
+     'tasks',
+     {type:'trello-import',priority:'normal'}
+    );
+    scheduleCloudSave();
+    renderAll();
+   }
+   showTrelloImportResult(currentLang==='ar'
+    ?`تمت إضافة ${imported.length} مهمة، وتخطي ${skipped} مكررة.`
+    :`${imported.length} tasks added; ${skipped} duplicates skipped.`);
+   event.target.value='';
+   navigateTo('tasks');
+   switchWorkTab('tasks');
+  }catch(error){
+   console.error('Trello import failed',error);
+   event.target.value='';
+   showTrelloImportResult(currentLang==='ar'?'ملف Trello غير صالح أو غير مدعوم.':'Invalid or unsupported Trello export.',true);
+  }
+ };
+ reader.onerror=()=>{event.target.value='';showTrelloImportResult(currentLang==='ar'?'تعذر قراءة الملف.':'Could not read the file.',true)};
+ reader.readAsText(file);
 }
 
 function exportData(){
