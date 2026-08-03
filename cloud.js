@@ -51,7 +51,7 @@ window.MentCloud = (() => {
   async function updatePassword(newPassword, currentPassword) {
     if (!client) throw new Error("Supabase is not configured.");
     const attributes = { password: newPassword };
-    if (currentPassword) attributes.currentPassword = currentPassword;
+    if (currentPassword) attributes.current_password = currentPassword;
     const { data, error } = await client.auth.updateUser(attributes);
     if (error) throw error;
     return data.user;
