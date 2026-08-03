@@ -495,7 +495,17 @@ function scheduleCloudSave(){
    }catch(error){
      console.error(error);
      const el=document.getElementById('cloudStatus');
-     if(el)el.textContent='Cloud save failed';
+     const isConflict=error?.code==='40001'||/another user|reload before saving|concurrent/i.test(String(error?.message||''));
+     if(isConflict){
+       if(el)el.textContent=currentLang==='ar'?'تم تعديل البيانات من مستخدم آخر — جارٍ تحديث النسخة':'Data changed by another user — reloading';
+       showTaskMessage(currentLang==='ar'?'تم تعديل البيانات من مستخدم آخر، تم تحديث النسخة الحالية.':'Another user changed the data; the latest version was loaded.');
+       try{
+         const fresh=await hydrateFromCloud();
+         if(fresh && typeof renderCurrentPage==='function')renderCurrentPage();
+       }catch(reloadError){console.error(reloadError);}
+     }else{
+       if(el)el.textContent='Cloud save failed';
+     }
    }
  },600);
 }
