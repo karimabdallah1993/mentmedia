@@ -97,28 +97,26 @@ window.MentCloud = (() => {
     return Boolean(data.session);
   }
 
+  let lastStateUpdatedAt = null;
+
   async function loadState() {
     if (!client || !profile) return null;
-    const { data, error } = await client
-      .from("organisation_state")
-      .select("state")
-      .eq("organisation_id", profile.organisation_id)
-      .maybeSingle();
+    const { data, error } = await client.rpc("load_organisation_state");
     if (error) throw error;
-    return data?.state || null;
+    const row = Array.isArray(data) ? data[0] : data;
+    lastStateUpdatedAt = row?.updated_at || null;
+    return row?.state || null;
   }
 
   async function saveState(state) {
     if (!client || !profile) return;
-    const { error } = await client
-      .from("organisation_state")
-      .upsert({
-        organisation_id: profile.organisation_id,
-        state,
-        updated_by: profile.id,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "organisation_id" });
+    const { data, error } = await client.rpc("save_organisation_state", {
+      p_state: state,
+      p_expected_updated_at: lastStateUpdatedAt
+    });
     if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    lastStateUpdatedAt = row?.updated_at || lastStateUpdatedAt;
   }
 
 
