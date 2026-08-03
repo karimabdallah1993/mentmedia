@@ -28,8 +28,8 @@ This is an in-database recovery layer. It is not a substitute for Supabase PITR 
 1. **Leaked password protection**: enable it from Supabase Auth settings on a Pro plan or higher.
 2. **State-level access control**: the current JSON state table is shared by organization members. Move sensitive finance data into role-scoped tables or role-aware RPCs before granting non-manager access to financial records.
 3. **Concurrent writes**: add optimistic locking/revision checks so two users cannot overwrite each other's JSON snapshot.
-4. **Task notifications**: deploy and configure the `send-task-notification` Edge Function with a transactional email provider before relying on email alerts.
-5. **CSP**: remove `unsafe-inline` and pin third-party script dependencies with SRI after migrating inline handlers.
+4. **Task notifications**: the authenticated `send-task-notification` Edge Function is deployed. Add `RESEND_API_KEY` and `RESEND_FROM_EMAIL` secrets before relying on email alerts.
+5. **CSP**: a strict policy is now running in Report-Only mode; remove `unsafe-inline` and pin third-party script dependencies with SRI after migrating inline handlers.
 6. **Disaster recovery**: enable Supabase PITR/external encrypted backups for production.
 
 ## Recovery checklist
